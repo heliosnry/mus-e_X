@@ -19,6 +19,7 @@ export default function Chronos() {
   const fil = useRef(null)
   const champ = useRef(null)
   const minuterie = useRef(null)
+  const memoire = useRef({}) // dernier sujet abordé (carte, année) pour les questions de suivi
 
   useEffect(() => () => clearTimeout(minuterie.current), [])
 
@@ -45,8 +46,10 @@ export default function Chronos() {
         possede: banque.possede,
         bonusDisponible: banque.bonusDisponible,
         doublons: banque.doublons,
+        date: new Date(),
       }
-      const reponse = chronos.repondre(texte, contexte)
+      const reponse = chronos.repondre(texte, contexte, memoire.current)
+      memoire.current = reponse.memoire
       const carte = reponse.debloquer ? banque.debloquer(reponse.debloquer) : null
       setMessages((m) => [
         ...m,
@@ -55,6 +58,9 @@ export default function Chronos() {
       setReflechit(false)
     }, 550 + Math.min(texte.length * 12, 600))
   }
+
+  // Suggestions de la dernière réponse de Chronos, sinon les suggestions de départ.
+  const suggestions = [...messages].reverse().find((m) => m.de === 'chronos')?.suggestions ?? SUGGESTIONS
 
   return (
     <>
@@ -118,7 +124,7 @@ export default function Chronos() {
           </ol>
 
           <div className="chronos__suggestions" aria-label="Questions suggérées">
-            {SUGGESTIONS.map((s) => (
+            {suggestions.map((s) => (
               <button key={s} type="button" onClick={() => demander(s)} disabled={reflechit}>
                 {s}
               </button>

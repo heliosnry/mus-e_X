@@ -49,7 +49,11 @@ Tous les réglages (départ, bonus, prix, gains, probabilités) sont dans `src/c
 Bouton « Demander à Chronos » en bas à droite de toutes les pages. Chronos fonctionne **sans IA externe**
 (pas de clé d'API, pas de coût, marche hors ligne) : `src/chronos/cerveau.js` reconnaît le sujet de la question par
 mots-clés (`src/chronos/connaissances.js`) et compose la réponse à partir des fiches, de l'historique boursier, des
-règles des jeux et de la partie du joueur (solde, album, bonus). `npm run check:chronos` vérifie 25 questions types.
+règles des jeux et de la partie du joueur (solde, album, bonus). Il corrige les fautes de frappe
+(`src/chronos/texte.js`, distance de Levenshtein), se souvient du dernier sujet (« qui l'a inventé ? », « et l'année
+suivante ? »), répond aux listes, thèmes, records, définitions et à la petite conversation, et propose des questions
+adaptées à chaque réponse. L'anecdote secrète d'une invention n'est racontée qu'à qui possède sa carte.
+`npm run check:chronos` vérifie 70 questions types, dont des conversations enchaînées.
 
 ## Structure
 

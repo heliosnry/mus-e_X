@@ -17,52 +17,127 @@ const chronos = creerChronos({
 
 // Partie fictive : 3 cartes possédées, bonus disponible.
 const possedees = new Set(['inv_02', 'inv_04', 'sec_22'])
-const ctx = { solde: 340, possede: (id) => possedees.has(id), bonusDisponible: true, doublons: 2 }
+const ctx = { solde: 340, possede: (id) => possedees.has(id), bonusDisponible: true, doublons: 2, date: new Date(2046, 0, 19) }
 const h = () => 0 // hasard figé : toujours la première variante
 
-// [question, texte que la réponse doit contenir]
+// Questions isolées : [question, texte que la réponse doit contenir]
 const CAS = [
+  // Inventions
   ['Raconte-moi CRISPR', 'Ciseaux Génétiques CRISPR-Cas9'],
   ['parle moi des vaccins à ARNm', 'Vaccins à ARNm'],
   ["C'est quoi la fusion nucléaire ?", 'Fusion à gain net'],
-  ['Qui a inventé le bitcoin ?', 'Blockchain'],
+  ['Qui a inventé le bitcoin ?', 'Satoshi Nakamoto'],
   ['et AlphaFold ?', 'AlphaFold 2'],
   ["Qu'est-ce que l'ordinateur quantique", 'Ordinateur quantique'],
+  ['Quand a été inventé le smartphone ?', 'date de 2007'],
+  ["L'anecdote du smartphone", 'Archive secrète'],
+  ["L'anecdote du bitcoin", 'pour ceux qui possèdent sa carte'],
+  ['Où trouver la carte fusion ?', 'Capsule Horizon'],
+  // Fautes de frappe et pluriels
+  ['parle moi du vacin', 'Vaccins à ARNm'],
+  ['le bitcon', 'Blockchain'],
+  ['photosyntese artificielle', 'Photosynthèse artificielle'],
+  ['les batteries au sodium', 'Batterie sodium-ion'],
+  ['la rouelette', 'Roulette Temporelle'],
+  // Cartes secrètes
   ['Le bug de 2038 ?', 'Cette archive est scellée'],
   ['Le concours Lépine de 1901', 'Le Premier Concours Lépine'],
+  // Années
   ["Que s'est-il passé en 2008 ?", 'Crise des subprimes'],
   ['et en 2015', 'Fusée réutilisable'],
   ['2050', 'au-delà de 2046'],
+  // Listes, thèmes, records
+  ['Les inventions de santé ?', 'Santé & biologie (6)'],
+  ["parle moi d'energie", 'Énergie & climat'],
+  ['Liste des inventions', 'Toutes les inventions du musée (20)'],
+  ['Combien y a-t-il d inventions ?', 'expose 20 inventions'],
+  ['les inventions des années 2010', 'années 2010'],
+  ['les inventions entre 2030 et 2040', 'de 2030 à 2040'],
+  ['quelles inventions sont des projections ?', 'Projections de 2026 à 2046'],
+  ['La plus importante invention ?', 'plus fort impact humain'],
+  ['quelle invention est la moins due au hasard', 'plus faible indice de sérendipité'],
+  ['la plus ancienne invention', 'Cellules souches'],
+  ['quelles sont les cartes les plus rares', 'Holographique 2046, 5 %'],
+  ['la pire année en bourse', 'La pire année'],
+  ['la meilleure année de la bourse', 'La meilleure année'],
+  // Raretés et définitions
+  ["C'est quoi une carte holographique ?", 'Prisme arc-en-ciel'],
+  ["c'est quoi la sérendipité ?", 'Horace Walpole'],
+  ["c'est quoi un krach ?", 'effondrement brutal'],
+  ['TCG ?', 'Trading Card Game'],
+  // Jeux et partie
   ['Comment marche la Bourse ?', 'krach'],
   ['comment gagner à la roulette', 'Roulette Temporelle'],
   ['la machine à sous', 'sabliers'],
   ['Il me manque quelles cartes ?', '2/20 cartes'],
   ['Où sont les cartes secrètes ?', '1/5 anomalies'],
   ['combien ai-je d’éclats', '340 Éclats'],
+  ['comment gagner des éclats ?', 'bonus du jour'],
   ['bonus ?', 'bonus du jour vous attend'],
   ['Un conseil ?', 'bonus du jour'],
-  ["c'est quoi les raretés des capsules", 'Holographique 2046 5 %'],
+  ["c'est quoi les taux des capsules", 'Holographique 2046 5 %'],
   ['Qu’y a-t-il dans la capsule Archives ?', 'Chaque capsule contient une carte'],
+  // Petite conversation
   ['Bonjour', 'Bonsoir'],
+  ['ça va ?', 'engrenages'],
+  ['raconte une blague', 'smartphone'],
+  ['es-tu une IA ?', 'guide fait de code'],
+  ['quel jour on est ?', '19 janvier 2046'],
+  ['par où commencer ?', 'itinéraire'],
+  ['au revoir', 'Au revoir'],
   ['Qui es-tu ?', 'Je suis Chronos'],
   ['Qui es-tu vraiment ?', 'Anomalie de récursion'],
   ['blablabla zorglub', 'Mes archives restent muettes'],
 ]
 
+// Conversations : chaque question utilise la mémoire laissée par la précédente.
+const CONVERSATIONS = [
+  [
+    ['Raconte-moi CRISPR', 'CRISPR-Cas9'],
+    ["Qui l'a inventé ?", 'Emmanuelle Charpentier'],
+    ['et quand ?', 'date de 2012'],
+    ["raconte m'en plus", 'pot de yaourt'],
+    ['Où la trouver ?', 'Capsule Archives'],
+  ],
+  [
+    ["Que s'est-il passé en 2019 ?", '2019'],
+    ["et l'année suivante ?", 'Pandémie de Covid-19'],
+    ["et l'année d'avant", '2019'],
+  ],
+  [
+    ['parle moi de la fusion', 'Fusion à gain net'],
+    ['pourquoi ?', 'pour ceux qui possèdent sa carte'],
+    ['et la roulette ?', 'Roulette Temporelle'],
+  ],
+]
+
 let echecs = 0
-for (const [question, attendu] of CAS) {
-  const { texte } = chronos.repondre(question, ctx, h)
-  const ok = texte.includes(attendu)
+let total = 0
+function verifier(question, attendu, memoire) {
+  total++
+  const r = chronos.repondre(question, ctx, memoire, h)
+  const ok = r.texte.includes(attendu)
   if (!ok) echecs++
-  console.log(`${ok ? '✓' : '✗'} ${question.padEnd(42)} ${ok ? '' : `→ attendu « ${attendu} », reçu : ${texte.slice(0, 90)}…`}`)
+  console.log(`${ok ? '✓' : '✗'} ${question.padEnd(46)} ${ok ? '' : `→ attendu « ${attendu} », reçu : ${r.texte.slice(0, 100).replace(/\n/g, ' ')}…`}`)
+  return r.memoire
+}
+
+for (const [question, attendu] of CAS) verifier(question, attendu, {})
+
+console.log('\n— Conversations (avec mémoire) —')
+for (const conversation of CONVERSATIONS) {
+  let memoire = {}
+  for (const [question, attendu] of conversation) memoire = verifier(question, attendu, memoire)
+  console.log('')
 }
 
 // La question secrète doit demander le déblocage de la carte 25/20.
-const secret = chronos.repondre('qui es tu vraiment', ctx, h)
+const secret = chronos.repondre('qui es tu vraiment', ctx, {}, h)
+total++
 if (secret.debloquer !== 'question_chronos') {
   echecs++
   console.log('✗ la question secrète ne débloque pas la carte 25/20')
 }
 
-console.log(echecs ? `\n${echecs} échec(s)` : `\n✓ ${CAS.length} questions comprises`)
+console.log(echecs ? `${echecs} échec(s) sur ${total}` : `✓ ${total} questions comprises`)
 process.exit(echecs ? 1 : 0)
