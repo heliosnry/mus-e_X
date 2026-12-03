@@ -1,37 +1,50 @@
 /* ==========================================================================
-   DESIGN TOKENS — DA « Galerie & Maison » (docs/direction-artistique.md)
-   Source unique de vérité pour les couleurs, typos, espacements et transitions.
-   Règles d'or : zéro ombre, angles droits, jamais de blanc ni de noir purs, transitions lentes.
+   DESIGN TOKENS — DA hybride « CGI × iGaming » (docs/direction-artistique.md)
+   Fond Dark Slate, surfaces structurées, dégradé signature rouge CGI → prune,
+   boutons à biseau 3D, badges LIVE / VIP, chiffres alignés.
    ========================================================================== */
 
 :root {
-  /* --- Palette officielle (quasi monochrome) --- */
-  --albatre: #f9f8f6;        /* Fond principal */
-  --pierre: #f1efea;         /* Fond secondaire : sections alternées, encadrés, pied de page */
-  --encre: #121212;          /* Titres, textes, boutons principaux, filets forts */
-  --mineral: #6e6d6a;        /* Texte secondaire : légendes, dates, sur-titres */
-  --lin: #e2e0d8;            /* Filets et bordures de 1px */
-  --laiton: #9a8468;         /* Accent unique : numérotation, états actifs, soulignements */
+  /* --- Fonds et surfaces --- */
+  --fond: #0e1018;                       /* Dark Slate CGI */
+  --surface: #171a26;                    /* cartes et conteneurs */
+  --surface-haute: #1e2232;              /* survols, champs */
+  --surface-or: #1d192b;                 /* fond des éléments VIP / jackpot */
+  --bord: rgb(255 255 255 / 0.08);       /* bordure fine des blocs */
+  --bord-fort: rgb(255 255 255 / 0.16);
 
-  /* Variantes dérivées (toujours issues de la palette) */
-  --laiton-pale: #e9e3d9;    /* Fonds d'accent très discrets */
-  --encre-douce: #2a2a2a;    /* Survol des boutons pleins */
+  /* --- Couleurs CGI --- */
+  --rouge: #e31937;                      /* Rouge CGI (Crimson) : action */
+  --rouge-sombre: #8e0e22;               /* biseau des boutons primaires */
+  --prune: #6e2585;
+  --violet: #5236ab;
+  --or: #f5b041;                         /* gains, VIP, jackpots */
+  --degrade: linear-gradient(135deg, #e31937 0%, #6e2585 100%);
+  --degrade-texte: linear-gradient(90deg, #ff4d64 0%, #a46bff 100%);
+
+  /* --- Texte --- */
+  --texte: #ffffff;
+  --texte-doux: #a3a8bc;                 /* contraste ≈ 7,5:1 sur le fond */
+  --texte-faible: #6b7088;
+
+  /* --- Lueurs (maîtrisées) --- */
+  --halo-rouge: 0 6px 24px rgb(227 25 55 / 0.4);
+  --halo-violet: 0 6px 24px rgb(82 54 171 / 0.45);
+  --halo-or: 0 6px 24px rgb(245 176 65 / 0.35);
 
   /* --- Typographie --- */
-  --font-titre: "Cormorant Garamond", "Times New Roman", serif;
-  --font-texte: "Inter", "DM Sans", system-ui, sans-serif;
+  --font-titre: "Plus Jakarta Sans", system-ui, sans-serif;  /* titres, scores */
+  --font-texte: "Inter", system-ui, sans-serif;               /* textes, labels UI */
 
-  --fs-xs: 0.6875rem;   /* 11px — sur-titres, menu */
-  --fs-sm: 0.8125rem;   /* 13px — légendes */
-  --fs-base: 1rem;      /* 16px — corps */
-  --fs-lg: 1.25rem;     /* 20px */
-  --fs-h3: 1.625rem;    /* 26px */
-  --fs-h2: clamp(1.75rem, 3vw, 2.5rem);   /* 28 → 40px */
-  --fs-h1: clamp(2.25rem, 5vw, 4rem);     /* 36 → 64px */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-h3: 1.5rem;
+  --fs-h2: clamp(1.6rem, 2.6vw, 2.25rem);
+  --fs-h1: clamp(2.2rem, 4.6vw, 3.75rem);
 
-  --interlettre-menu: 0.14em;
-
-  /* --- Espacements (généreux) --- */
+  /* --- Espacements, rayons, transitions --- */
   --esp-1: 0.25rem;
   --esp-2: 0.5rem;
   --esp-3: 0.75rem;
@@ -40,19 +53,20 @@
   --esp-8: 2rem;
   --esp-12: 3rem;
   --esp-16: 4rem;
-  --esp-24: 6rem;
-  --marge-laterale: clamp(20px, 10vw, 160px); /* 8 à 12 % sur ordinateur, 20px minimum sur mobile */
-  --gouttiere: 32px;
+  --marge-laterale: clamp(16px, 5vw, 72px);
+  --gouttiere: 24px;
 
-  /* --- Filets et transitions --- */
-  --filet: 1px solid var(--lin);
-  --filet-fort: 1px solid var(--encre);
-  --lent: 0.6s ease-out;
-  --tres-lent: 0.7s ease-out;
+  --rayon-sm: 6px;
+  --rayon: 8px;           /* boutons : moderne et tactile, sans effet « jouet » */
+  --rayon-lg: 14px;       /* cartes et panneaux */
+  --rayon-pill: 999px;    /* badges uniquement */
+
+  --rapide: 180ms ease;
+  --moyen: 320ms ease;
 
   /* --- Cartes TCG (ratio 2.5 : 3.5) --- */
   --carte-largeur: 220px;
   --carte-ratio: 2.5 / 3.5;
 
-  color-scheme: light;
+  color-scheme: dark;
 }

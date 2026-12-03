@@ -1,109 +1,95 @@
 /* ==========================================================================
-   BASE — reset léger, typographie éditoriale, utilitaires
+   BASE — reset léger, typographie, utilitaires
    ========================================================================== */
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
-  border-radius: 0; /* Règle d'or : angles stricts partout */
 }
 
-html {
-  -webkit-text-size-adjust: 100%;
-}
+html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--albatre);
-  color: var(--encre);
+  background-color: var(--fond);
+  /* Subtiles lueurs violettes radiales (charte hybride) */
+  background-image:
+    radial-gradient(ellipse 60% 40% at 15% -5%, rgb(82 54 171 / 0.22), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 100% 30%, rgb(110 37 133 / 0.14), transparent 70%),
+    radial-gradient(ellipse 45% 30% at 50% 110%, rgb(227 25 55 / 0.08), transparent 70%);
+  background-attachment: fixed;
+  color: var(--texte);
   font-family: var(--font-texte);
   font-size: var(--fs-base);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: "tnum" 1; /* chiffres de même largeur : soldes et multiplicateurs ne dansent pas */
 }
 
 h1, h2, h3, h4 {
   font-family: var(--font-titre);
-  font-weight: 400;
-  letter-spacing: -0.005em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
   margin: 0 0 var(--esp-4);
 }
-h1 { font-size: var(--fs-h1); font-weight: 300; line-height: 1.05; }
-h2 { font-size: var(--fs-h2); line-height: 1.15; }
-h3 { font-size: var(--fs-h3); line-height: 1.2; }
-h1 em, h2 em { font-style: italic; }
-
-p { margin: 0 0 var(--esp-4); max-width: 60ch; }
-
-a {
-  color: inherit;
-  text-decoration: none;
-  transition: color var(--lent), border-color var(--lent);
+h1 { font-size: var(--fs-h1); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); }
+h1 em, h2 em {
+  font-style: normal;
+  background: var(--degrade-texte);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
+
+p { margin: 0 0 var(--esp-4); max-width: 65ch; }
+
+a { color: inherit; text-decoration: none; transition: color var(--rapide); }
 
 img, svg { display: block; max-width: 100%; }
 
-button {
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
+button { font: inherit; color: inherit; cursor: pointer; }
 
-/* Focus clavier visible partout (accessibilité) */
-:focus-visible {
-  outline: 1px solid var(--encre);
-  outline-offset: 4px;
-}
+:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; border-radius: var(--rayon-sm); }
 
-::selection { background: var(--laiton-pale); }
+::selection { background: rgb(227 25 55 / 0.45); }
 
-/* --- Utilitaires typographiques --- */
+/* --- Utilitaires --- */
 .titre { font-family: var(--font-titre); }
-.mono { font-variant-numeric: tabular-nums; } /* chiffres alignés (l'ancienne police mono n'existe plus) */
-.doux { color: var(--mineral); }
-.or { color: var(--laiton); }
+.mono { font-variant-numeric: tabular-nums; }
+.doux { color: var(--texte-doux); }
+.or { color: var(--or); }
 .petit { font-size: var(--fs-sm); }
 .surtitre {
-  font-family: var(--font-texte);
   font-size: var(--fs-xs);
-  font-weight: 500;
-  letter-spacing: var(--interlettre-menu);
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--mineral);
-  margin-bottom: var(--esp-4);
+  color: var(--texte-doux);
+  margin-bottom: var(--esp-3);
 }
-.numero-editorial {
-  font-family: var(--font-texte);
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  letter-spacing: var(--interlettre-menu);
-  color: var(--laiton);
-}
+.numero-editorial { font-family: var(--font-titre); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--rouge); }
 
-/* --- Encadré (remplace l'ancien « verre dépoli ») : fond Pierre, filet Lin, aucune ombre --- */
+/* --- Bloc structuré (surface + bordure fine) --- */
 .verre {
-  background: var(--albatre);
-  border: var(--filet);
+  background: var(--surface);
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon-lg);
 }
 
-/* --- Zone de schéma technique (trait fin sur Pierre Claire) --- */
+/* --- Zone de schéma technique --- */
 .blueprint {
-  background-color: var(--pierre);
+  background-color: #12152a;
   background-image:
-    linear-gradient(var(--lin) 1px, transparent 1px),
-    linear-gradient(90deg, var(--lin) 1px, transparent 1px);
-  background-size: 24px 24px;
+    linear-gradient(rgb(82 54 171 / 0.25) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(82 54 171 / 0.25) 1px, transparent 1px);
+  background-size: 18px 18px;
 }
 
-.conteneur {
-  width: 100%;
-  padding-inline: var(--marge-laterale);
-  margin-inline: auto;
-  max-width: 1600px;
-}
+.conteneur { width: 100%; max-width: 1360px; margin-inline: auto; padding-inline: var(--marge-laterale); }
 
 .sr-only {
   position: absolute;
@@ -114,7 +100,6 @@ button {
   white-space: nowrap;
 }
 
-/* Respect des préférences de mouvement réduit */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

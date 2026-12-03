@@ -1,7 +1,7 @@
 # Le Salon de la Sérendipité & TCG
 
 Nuit de l'Informatique — Musée des Réussites de l'Humanité (2006–2046).
-Direction artistique « Galerie & Maison » : voir [`docs/direction-artistique.md`](docs/direction-artistique.md).
+Direction artistique « CGI × iGaming » : voir [`docs/direction-artistique.md`](docs/direction-artistique.md).
 
 ## Lancer le projet
 
@@ -44,6 +44,8 @@ Tous les réglages (départ, bonus, prix, gains, probabilités) sont dans `src/c
 - **TCG** : `/boutique` (Capsule Archives 100, Horizon 150, Sérendipité gagnée au casino). Ouverture en plein écran :
   la capsule tremble, éclate (flash + particules aux couleurs de la rareté, rayons pour les cartes rares) puis la carte se retourne ;
   `/album` (20 cartes + 5 anomalies secrètes, recyclage des doublons à 25 Éclats).
+- **Jeux de cartes contre Chronos** : Bataille de Brevets (`/salon/brevets`, poker à 3 cartes avec bluff) et
+  21 Gigawatts (`/salon/gigawatts`, blackjack). Moteur dans `src/casino/cartes.js`, répliques dans `src/casino/repliques.js`.
 - **Casino** (`/salon`) : Roulette Temporelle à 15 cases avec bille (`/salon/roulette`), Bourse de l'Innovation (`/salon/bourse`)
   et machine à sous (`/salon/machine`). À la Bourse, le cours suit une marche aléatoire (hausses ET baisses, tendance
   haussière) et un krach peut tomber à chaque pas de cotation : plus on attend, plus le risque grandit.

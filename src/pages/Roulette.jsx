@@ -9,13 +9,13 @@ const NB = ROULETTE.cases.length
 const ANGLE = 360 / NB
 const DUREE_MS = 4200
 
-// Roue monochrome (charte « Galerie & Maison ») : fond de la case et couleur de son libellé.
+// Roue « CGI × iGaming » : fond de la case et couleur de son libellé.
 const COULEURS = {
-  archives: { fond: '#F9F8F6', texte: '#121212' },
-  horizon: { fond: '#121212', texte: '#F9F8F6' },
-  serendipite: { fond: '#9A8468', texte: '#F9F8F6' },
-  lepine: { fond: '#F1EFEA', texte: '#9A8468' },
-  amnesie: { fond: '#6E6D6A', texte: '#F9F8F6' },
+  archives: { fond: '#171A26', texte: '#FFFFFF' },
+  horizon: { fond: '#5236AB', texte: '#FFFFFF' },
+  serendipite: { fond: '#F5B041', texte: '#1D192B' },
+  lepine: { fond: '#6E2585', texte: '#F5B041' },
+  amnesie: { fond: '#E31937', texte: '#FFFFFF' },
 }
 
 /** Roulette Temporelle : 15 cases, 4 paris, une case Amnésie qui efface tout. */
@@ -84,7 +84,7 @@ export default function Roulette() {
                 <path
                   d={secteur(i)}
                   fill={COULEURS[c.famille].fond}
-                  stroke="#E2E0D8"
+                  stroke="#0E1018"
                   strokeWidth="1"
                   className={!enCours && resultat?.index === i ? 'roue__case--gagnante' : undefined}
                 />
@@ -99,7 +99,7 @@ export default function Roulette() {
                 </text>
               </g>
             ))}
-            <circle r="34" fill="#F9F8F6" stroke="#9A8468" strokeWidth="1" />
+            <circle r="34" fill="#0E1018" stroke="#F5B041" strokeWidth="2" />
             <text className="roue__centre" textAnchor="middle" dominantBaseline="middle">2046</text>
           </svg>
         </div>

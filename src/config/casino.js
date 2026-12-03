@@ -80,3 +80,25 @@ export const COFFRE = {
   delaiMs: 2500, // les 7 clics doivent tenir dans ce délai
   recompense: 500,
 }
+
+/**
+ * Bataille de Brevets — poker à 3 cartes contre Chronos.
+ * Ante, puis Passer (ante perdue), Suivre (+1 ante) ou Relancer (+2 antes, Chronos peut se coucher).
+ */
+export const BREVETS = {
+  gainAbattage: 1.75,         // abattage gagné : mise engagée × 1,75 (la maison garde un petit avantage)
+  primes: { 3: 2, 4: 5 },     // prime sur l'ante : Triplé de Décennie ×2, Suite Chronologique ×5
+  bluff: 0.35,                // main faible : Chronos joue la confiance 35 % du temps
+  franchiseMainForte: 0.75,   // main forte : il montre sa confiance 75 % du temps (sinon il fait le modeste)
+  seuilCoucher: 0.3,          // sous cette force de main, Chronos peut se coucher face à une relance…
+  probaCoucher: 0.3,         // … avec cette probabilité
+}
+
+/** 21 Gigawatts — blackjack : approcher 21 GW sans surchauffer. */
+export const GIGAWATTS = {
+  seuil: 21,
+  chronosSeStabiliseA: 17,    // Chronos tire tant qu'il est sous 17 GW
+  gainNaturel: 2.2,           // 21 en deux modules : mise × 2,2 (6 pour 5)
+  chanceCapsuleNaturel: 0.25, // et 1 chance sur 4 de gagner une Capsule Sérendipité
+  veriteChronos: 0.65,        // quand Chronos commente sa carte cachée, il dit vrai 65 % du temps
+}

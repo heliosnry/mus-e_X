@@ -10,6 +10,8 @@ import Boutique from './pages/Boutique.jsx'
 import Album from './pages/Album.jsx'
 import FailleTemporelle from './pages/FailleTemporelle.jsx'
 import Machine from './pages/Machine.jsx'
+import BatailleBrevets from './pages/BatailleBrevets.jsx'
+import Gigawatts from './pages/Gigawatts.jsx'
 
 export default function App() {
   return (
@@ -25,6 +27,8 @@ export default function App() {
         <Route path="salon/roulette" element={<Roulette />} />
         <Route path="salon/bourse" element={<Bourse />} />
         <Route path="salon/machine" element={<Machine />} />
+        <Route path="salon/brevets" element={<BatailleBrevets />} />
+        <Route path="salon/gigawatts" element={<Gigawatts />} />
         <Route path="boutique" element={<Boutique />} />
         <Route path="album" element={<Album />} />
         {/* Toute URL inexistante → Faille Temporelle (machine à sous cachée) */}

@@ -117,7 +117,7 @@ export default function Layout() {
             <Link to="/charte">Charte graphique</Link>
           </nav>
           {/* Bouton discret « Mode Inspecteur » : branché à l'étape 8 (?jury=1) */}
-          <span className="surtitre pied__version">v0.5 · Galerie &amp; Maison</span>
+          <span className="surtitre pied__version">v0.6 · CGI × iGaming</span>
         </div>
       </footer>
     </>

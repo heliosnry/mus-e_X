@@ -1,26 +1,47 @@
+import { Link } from 'react-router-dom'
 import { ROULETTE } from '../config/casino.js'
 import BonusQuotidien from '../components/BonusQuotidien.jsx'
-import Index from '../components/Index.jsx'
 
+// Cartes de jeu au format vertical 3:4, avec badges (codes iGaming).
 const JEUX = [
+  {
+    to: '/salon/brevets',
+    titre: 'Bataille de Brevets',
+    texte: 'Poker à 3 cartes contre Chronos. Il commente sa main… et bluffe parfois.',
+    visuel: 'carte',
+    badges: [['live', 'Live'], ['nouveau', 'Nouveau']],
+  },
+  {
+    to: '/salon/gigawatts',
+    titre: '21 Gigawatts',
+    texte: 'Approchez 21 GW sans faire surchauffer votre prototype.',
+    visuel: 'carte',
+    badges: [['live', 'Live'], ['nouveau', 'Nouveau']],
+  },
   {
     to: '/salon/roulette',
     titre: 'Roulette Temporelle',
-    texte: `${ROULETTE.cases.length} cases, de 2006 à 2046. Pariez sur une époque, sur la case Sérendipité ou sur le Sceau Lépine. Gare à l'Amnésie.`,
+    texte: `${ROULETTE.cases.length} cases de 2006 à 2046, une case Sérendipité et une case Amnésie.`,
+    visuel: '◎',
+    badges: [['vip', 'Capsule offerte']],
   },
   {
     to: '/salon/bourse',
     titre: "Bourse de l'Innovation",
-    texte: 'Le cours monte, descend, remonte… jusqu’au krach. Encaissez au bon moment pour multiplier votre mise.',
+    texte: 'Le cours monte, descend… jusqu’au krach. Encaissez au bon moment.',
+    visuel: '↗',
+    badges: [['hot', 'Hot']],
   },
   {
     to: '/salon/machine',
     titre: 'Machine à sous',
-    texte: 'Trois rouleaux, six symboles d’inventions. Deux sabliers ⧗ ouvrent une faille temporelle…',
+    texte: 'Trois rouleaux. Deux sabliers ⧗ ouvrent une faille temporelle.',
+    visuel: '⧗',
+    badges: [['vip', 'Jackpot ×50']],
   },
 ]
 
-/** Entrée du Salon de la Sérendipité : l'index des jeux. */
+/** Entrée du Salon de la Sérendipité : la galerie des jeux. */
 export default function Salon() {
   return (
     <div className="conteneur section">
@@ -31,14 +52,41 @@ export default function Salon() {
             Le Salon de la <em>Sérendipité</em>
           </h1>
           <p className="doux">
-            Misez vos Éclats de Mémoire. Les jeux sont réglés pour que la maison garde un léger avantage :
-            jouez pour le plaisir… et pour les cartes secrètes.
+            Misez vos Éclats de Mémoire contre Chronos. Les jeux sont réglés pour que la maison garde un léger
+            avantage : jouez pour le plaisir… et pour les cartes secrètes.
           </p>
         </div>
         <BonusQuotidien />
       </header>
 
-      <Index elements={JEUX} />
+      <ul className="jeux">
+        {JEUX.map((j) => (
+          <li key={j.to}>
+            <Link to={j.to} className="jeu-carte">
+              <span className="jeu-carte__badges">
+                {j.badges.map(([type, texte]) => (
+                  <span key={texte} className={`badge badge--${type}`}>{texte}</span>
+                ))}
+              </span>
+              <span className="jeu-carte__visuel" aria-hidden="true">
+                {j.visuel === 'carte' ? (
+                  <>
+                    <img src="/jeux/chronos-croupier.webp" alt="" className="jeu-carte__croupier" />
+                    <img src="/jeux/dos-carte.webp" alt="" className="jeu-carte__dos" />
+                  </>
+                ) : (
+                  <span className="jeu-carte__glyphe">{j.visuel}</span>
+                )}
+              </span>
+              <span className="jeu-carte__corps">
+                <span className="jeu-carte__titre">{j.titre}</span>
+                <span className="jeu-carte__texte">{j.texte}</span>
+                <span className="jeu-carte__action">Jouer →</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
 
       <p className="doux petit salon__rumeur">
         On raconte aussi qu'un coffre du Concours Lépine dort quelque part dans le musée, et qu'il suffit de frapper

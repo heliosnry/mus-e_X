@@ -175,11 +175,11 @@ function TexteTape({ texte, instantane }) {
   )
 }
 
-/** Avatar de Chronos : monogramme serif dans un carré au filet fin (DA « Galerie & Maison »). */
+/** Avatar de Chronos : le portrait du croupier (la lueur s'anime quand il réfléchit). */
 function AvatarChronos({ actif = false }) {
   return (
     <span className={`avatar-chronos${actif ? ' avatar-chronos--actif' : ''}`} aria-hidden="true">
-      C
+      <img src="/jeux/chronos-croupier.webp" alt="" />
     </span>
   )
 }

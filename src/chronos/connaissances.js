@@ -49,6 +49,8 @@ export const THEMES = [
 
 /** Sujets reconnus, dans l'ordre où Chronos les teste (le premier qui correspond gagne). */
 export const SUJETS = [
+  { id: 'brevets', mots: ['bataille', 'brevets', 'poker', 'bluff', 'bluffer', 'bluffes', 'relancer', 'relance', 'coucher', 'ante'] },
+  { id: 'gigawatts', mots: ['gigawatts', 'gigawatt', 'blackjack', '21', 'surchauffe', 'stabiliser', 'doubler', 'module', 'modules'] },
   { id: 'roulette', mots: ['roulette', 'roue', 'bille', 'amnesie', 'pari', 'parier', 'case', 'cases'] },
   { id: 'bourse', mots: ['bourse', 'krach', 'crash', 'cours', 'marche', 'nova', 'encaisser', 'investir', 'action', 'secteur', 'trading'] },
   { id: 'machine', mots: ['machine', 'slot', 'jackpot', 'rouleau', 'sablier', 'levier'] },

@@ -12,7 +12,7 @@ import { ALIAS, AMBIGUS, DEFINITIONS, MOTS_VIDES, PAROLES, RARETES_MOTS, SUJETS,
 import { creerCorrecteur, decouper, normaliser } from './texte.js'
 import { CAPSULES } from '../config/capsules.js'
 import { RARETES } from '../config/rarities.js'
-import { BANQUE, BOURSE, MACHINE, ROULETTE } from '../config/casino.js'
+import { BANQUE, BOURSE, BREVETS, GIGAWATTS, MACHINE, ROULETTE } from '../config/casino.js'
 
 export { normaliser }
 
@@ -239,6 +239,21 @@ export function creerChronos({ inventions, secretes, historique, evenements }) {
     const manquantes = inventions.filter((c) => !ctx.possede(c.id))
     const secretesTrouvees = secretes.filter((c) => ctx.possede(c.id)).length
     switch (id) {
+      case 'brevets':
+        return {
+          texte: `À la Bataille de Brevets, nous recevons trois inventions chacun. Vous misez une ante, puis vous passez, suivez ou relancez.
+Combinaisons, de la plus forte à la plus faible : Suite Chronologique (trois années consécutives), Triplé de Décennie, Couleur de Domaine, Paire de Décennie, puis la somme d'impact.
+Un abattage gagné rapporte la mise × ${BREVETS.gainAbattage}. Et oui : il m'arrive de bluffer. À vous de lire mon attitude.`,
+          liens: [{ to: '/salon/brevets', label: 'Bataille de Brevets' }],
+          suggestions: ['Comment marche 21 Gigawatts ?', 'Un conseil ?'],
+        }
+      case 'gigawatts':
+        return {
+          texte: `À 21 Gigawatts, chaque carte est un module d'énergie de 2 à 10 GW ; la Sérendipité vaut 11, ou 1 si vous dépassez ${GIGAWATTS.seuil}. Tirez pour vous approcher de ${GIGAWATTS.seuil} sans surchauffer, stabilisez, ou doublez votre mise pour un seul module de plus.
+Je tire jusqu'à ${GIGAWATTS.chronosSeStabiliseA} GW. Je commente parfois ma carte cachée… sans toujours dire la vérité.`,
+          liens: [{ to: '/salon/gigawatts', label: '21 Gigawatts' }],
+          suggestions: ['Comment marche la Bataille de Brevets ?', 'Un conseil ?'],
+        }
       case 'roulette': {
         const paris = Object.values(ROULETTE.paris).map((p) => `${p.nom} ×${p.gain}`).join(' · ')
         return {

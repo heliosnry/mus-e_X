@@ -62,11 +62,15 @@ const CAS = [
   ['la pire année en bourse', 'La pire année'],
   ['la meilleure année de la bourse', 'La meilleure année'],
   // Raretés et définitions
-  ["C'est quoi une carte holographique ?", 'lueur nacrée'],
+  ["C'est quoi une carte holographique ?", 'prisme qui suit le curseur'],
   ["c'est quoi la sérendipité ?", 'Horace Walpole'],
   ["c'est quoi un krach ?", 'effondrement brutal'],
   ['TCG ?', 'Trading Card Game'],
   // Jeux et partie
+  ['comment marche la bataille de brevets', "il m'arrive de bluffer"],
+  ['est-ce que tu bluffes ?', 'Bataille de Brevets'],
+  ['les règles de 21 gigawatts', 'surchauffer'],
+  ['le blackjack', "module d'énergie"],
   ['Comment marche la Bourse ?', 'krach'],
   ['comment gagner à la roulette', 'Roulette Temporelle'],
   ['la machine à sous', 'sabliers'],

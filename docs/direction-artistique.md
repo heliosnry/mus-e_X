@@ -1,63 +1,50 @@
-# Direction artistique — Esthétique Galerie & Maison
+# Direction artistique — Design system hybride « CGI × iGaming »
 
-Charte graphique de référence (remplace la DA « Néo-Sérendipité 2046 » du cahier des charges, §2).
-L'interface s'inspire des catalogues d'exposition et des maisons de couture : silence visuel (espace négatif
-généreux), rigueur typographique et finesse des filets de séparation plutôt qu'effets décoratifs.
+Remplace la charte « Galerie & Maison » (toujours consultable dans l'historique Git).
+Objectif : garder la rigueur et la palette de CGI tout en adoptant l'ergonomie des plateformes de jeu
+(Stake, Betclic, Winamax…) : fond sombre, actions très visibles, sensation tactile.
 
-## 01 — Les 5 règles d'or (sur chaque écran)
+## 1. Synthèse
 
-1. **Zéro ombre portée** : aucun `box-shadow`. La hiérarchie se construit par l'espacement et des filets de `1px`.
-2. **Angles stricts** : `border-radius: 0` pour tous les conteneurs, boutons et visuels.
-3. **Jamais de blanc pur ni de noir pur** : fond blanc cassé galerie `#F9F8F6`, texte noir encre `#121212`.
-4. **Respiration** : marges latérales larges (8 % à 12 % sur ordinateur) et espacements verticaux généreux.
-5. **Transitions lentes** : animations et survols de `0.5s` à `0.7s`, courbe `ease-out`, sans rebond ni clignotement.
-
-## 02 — Palette (quasi monochrome)
-
-| Rôle | Nom | Hex | Usage |
+| Élément | Codes casino / iGaming | Charte CGI | Application hybride |
 |---|---|---|---|
-| Fond principal | Albâtre Galerie | `#F9F8F6` | Arrière-plan global |
-| Fond secondaire | Pierre Claire | `#F1EFEA` | Alternance de sections, encadrés, pied de page |
-| Texte & actions | Encre Charbon | `#121212` | Titres, textes, boutons principaux, filets forts |
-| Texte secondaire | Gris Minéral | `#6E6D6A` | Légendes, dates, métadonnées, sur-titres |
-| Filets & bordures | Lin Doux | `#E2E0D8` | Lignes de séparation de 1px, bordures de tableaux |
-| Accent unique | Laiton Brossé | `#9A8468` | Numérotation éditoriale, états actifs, soulignements subtils |
+| Fond principal | Noir bleuté `#0B0E14` | Blanc / gris clair | Dark Slate CGI `#0E1018` avec subtiles lueurs violettes radiales |
+| Cartes / conteneurs | Gris nuit + bordure fine | Blocs structurés nets | Surfaces `#171A26`, bordure `rgba(255,255,255,0.08)`, grille stricte |
+| Action (CTA) | Vert néon ou or | Rouge `#E31937` | Dégradé signature `#E31937 → #6E2585`, halo rouge maîtrisé |
+| Forme des boutons | Pilule ou 12px, effet 3D | Rectangulaire 4px, plat | Rayon 8px, léger biseau 3D et transition lumineuse |
+| Badges & récompenses | Or métallique, néon | Pictogrammes minimalistes | Pilules rouge CGI pour LIVE, or ambré `#F5B041` pour VIP |
+| Typographie | ExtraBold, condensée, chiffres alignés | Sans-serif institutionnelle | Plus Jakarta Sans (titres, scores) + Inter (textes, labels) |
 
-## 03 — Typographie
+## 2. Palette
 
-| Élément | Police | Taille (ordinateur) | Interligne & casse |
-|---|---|---|---|
-| Titre H1 (hero) | Cormorant Garamond 300 | 56–64px | 1.05, italique ponctuel |
-| Titre H2 (section) | Cormorant Garamond 400 | 32–40px | 1.15 |
-| Sur-titre & menu | Inter 500 | 11–12px | MAJUSCULES, lettres +0.14em |
-| Corps de texte | Inter 400 | 16px | 1.6, 65 caractères max |
+| Rôle | Hex |
+|---|---|
+| Fond Dark Slate | `#0E1018` |
+| Surfaces | `#171A26` (survol `#1E2232`) |
+| Rouge CGI (action, LIVE, pertes, krach) | `#E31937` — biseau `#8E0E22` |
+| Prune CGI (fin du dégradé) | `#6E2585` |
+| Violet CGI (secondaire) | `#5236AB` |
+| Or ambré (gains, VIP, jackpot) | `#F5B041` sur fond `#1D192B` |
+| Texte | `#FFFFFF`, secondaire `#A3A8BC` |
 
-## 04 — Composants
+## 3. Boutons (trois niveaux)
 
-1. **Barre de navigation** : hauteur 80px, filet bas `1px #E2E0D8`. Liens à gauche, logotype serif centré, action
-   unique à droite. Fond transparent en haut, `#F9F8F6` au défilement.
-2. **Grille asymétrique** : 12 colonnes, gouttière 32px ; associer un bloc large (7 col.) à un bloc vertical décalé
-   vers le bas (4 col. + 1 col. vide) plutôt que des rangées de cartes identiques.
-3. **Visuels & survol** : cadre strict, `overflow: hidden` ; au survol, zoom lent à 1.03 en 0.7s.
-4. **Cartel descriptif** : sous chaque visuel, filet supérieur `1px #121212`, titre serif à gauche, catégorie ou date
-   en Gris Minéral à droite.
-5. **Index accordéon** : lignes séparées par `1px #E2E0D8`, numéro (`01`), titre H2 à gauche, signe `+` fin à droite.
+- **Primaire — « Action / Lancer / Débloquer »** (`.btn--plein`) : dégradé rouge CGI → prune, biseau
+  `border-bottom: 3px solid #8E0E22` qui s'enfonce au clic, halo `rgba(227,25,55,0.4)`, rayon 8px.
+- **Secondaire — « Explorer / Détails »** (`.btn--lien`) : fond `rgba(82,54,171,0.16)`, bordure 1px `#5236AB`,
+  texte blanc ; se remplit en violet au survol (180ms).
+- **Spécial — « Jackpot / Récompense / VIP »** (`.btn--vip`) : fond `#1D192B`, bordure et texte or `#F5B041`.
 
-Boutons de référence : bouton plein Encre Charbon en majuscules espacées (« DÉCOUVRIR LA SÉLECTION ») et lien
-souligné avec flèche (« CONSULTER LE CATALOGUE → »).
+## 4. Codes iGaming repris
 
-## 05 — Checklist avant mise en ligne
+- Badges flottants : `LIVE` (rouge, point qui pulse), `NOUVEAU` (violet), `HOT`, `VIP` / jackpot (or).
+- Chiffres alignés (`tabular-nums`) pour soldes, mises, multiplicateurs et totaux.
+- Cartes de jeu verticales 3:4 dans le Salon, micro-élévation au survol.
+- Tables de cartes : tapis de feutre sombre teinté prune, liseré or.
 
-- Contraste minimum 4.5:1 (garanti par `#121212` sur `#F9F8F6`).
-- Paragraphes limités à 65–70 caractères (`max-width: 60ch`).
-- Mobile : grilles sur 1 colonne sous 768px, marges latérales de 20px minimum, H1 réduit à 36px.
+## 5. Éléments fournis
 
-## Adaptation au Salon de la Sérendipité
-
-- **Raretés sans couleurs vives** : elles se distinguent par le cadre et la typographie — Standard (filet Lin),
-  Brevet Lépine (filet Laiton + mention « Certifié Lépine »), Hasard Heureux (double filet Laiton), Holographique
-  2046 (filet Laiton + lueur nacrée lente qui suit le curseur), Anomalie Secrète (carte inversée Encre Charbon).
-- **Gains et pertes** : signalés par le signe (+ / −) et la typographie (Laiton pour un gain, Gris Minéral pour une
-  perte), pas par du vert et du rouge.
-- **Animations** : fondus, montées lentes, tracés de filets et retournements de cartes en 0.6–0.7s `ease-out`.
-  Pas de particules, de secousses ni de clignotements.
+- **Croupier Chronos** (`public/jeux/chronos-croupier.webp`) : zoom léger au survol, zoom et lueur de l'œil
+  doré à chaque réplique.
+- **Dos de carte** (`public/jeux/dos-carte.webp`) : métal brossé noir, cadre argent, accents rouges lumineux.
+  La face des cartes est dessinée en CSS dans le même style (composant `CarteCasino`).

@@ -66,3 +66,62 @@ for (const [id, capsule] of Object.entries(CAPSULES)) {
   const detail = Object.entries(compte).map(([r, n]) => `${r} ${pct(n / N)}`).join(' · ')
   console.log(`Capsule ${id.padEnd(12)} : ${detail}`)
 }
+
+// ---------------------------------------------------------------- Jeux de cartes contre Chronos ---
+import {
+  attitudeChronos, chronosSeCouche, creerPaquetBrevets, evaluerMain, forceMain, melanger,
+  reglerBrevets, reglerGigawatts, tirerModule, totalPrototype, tourChronos,
+} from '../src/casino/cartes.js'
+
+// Bataille de Brevets — stratégie raisonnable : relancer avec une combinaison, suivre avec une bonne
+// somme d'impact, passer sinon. Taux = Éclats rendus / Éclats engagés.
+{
+  const paquet = creerPaquetBrevets(inventions)
+  const M = N / 2
+  let engage = 0
+  let rendu = 0
+  const rangs = [0, 0, 0, 0, 0]
+  for (let i = 0; i < M; i++) {
+    const p = melanger(paquet)
+    const joueur = p.slice(0, 3)
+    const chronos = p.slice(3, 6)
+    rangs[evaluerMain(joueur).rang]++
+    attitudeChronos(chronos) // n'influence que l'affichage
+    const f = forceMain(joueur)
+    const decision = f >= 0.55 ? 'relancer' : f >= 0.2 ? 'suivre' : 'passer'
+    engage += decision === 'relancer' ? 3 : decision === 'suivre' ? 2 : 1
+    const seCouche = decision === 'relancer' && chronosSeCouche(chronos)
+    rendu += reglerBrevets({ decision, ante: 1, joueur, chronos, seCouche }).rendu
+  }
+  console.log(`Bataille de Brevets       : ${pct(rendu / engage)}`)
+  console.log(`  combinaisons : ${['Impact brut', 'Paire', 'Couleur', 'Triplé', 'Suite'].map((n, r) => `${n} ${pct(rangs[r] / M)}`).join(' · ')}`)
+}
+
+// 21 Gigawatts — stratégie de base simplifiée.
+{
+  const M = N / 2
+  let engage = 0
+  let rendu = 0
+  for (let i = 0; i < M; i++) {
+    let mise = 1
+    const joueur = [tirerModule(), tirerModule()]
+    const chronos = [tirerModule(), tirerModule()]
+    const visible = chronos[0].valeur
+    const t0 = totalPrototype(joueur).total
+    if ((t0 === 10 || t0 === 11) && visible <= 9) {
+      mise = 2
+      joueur.push(tirerModule())
+    } else {
+      for (;;) {
+        const { total, souple } = totalPrototype(joueur)
+        const tirer = souple ? total < 18 : total < 12 || (total < 17 && visible >= 7)
+        if (!tirer) break
+        joueur.push(tirerModule())
+      }
+    }
+    engage += mise
+    const finChronos = totalPrototype(joueur).total > 21 ? chronos : tourChronos(chronos)
+    rendu += reglerGigawatts(joueur, finChronos, mise).rendu
+  }
+  console.log(`21 Gigawatts              : ${pct(rendu / engage)} (hors Capsule Sérendipité offerte)`)
+}

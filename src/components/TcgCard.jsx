@@ -82,7 +82,7 @@ function BlueprintSchema({ seed = '' }) {
   const dents = 6 + (n % 5)
   const rayon = 22 + (n % 7)
   return (
-    <svg viewBox="0 0 120 90" fill="none" stroke="#121212" strokeWidth="0.75">
+    <svg viewBox="0 0 120 90" fill="none" stroke="#B9A4FF" strokeWidth="0.9">
       <circle cx="60" cy="45" r={rayon} />
       <circle cx="60" cy="45" r={rayon / 2.4} strokeDasharray="2 2" />
       {Array.from({ length: dents }).map((_, i) => {
