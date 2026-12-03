@@ -1,0 +1,73 @@
+/* ==========================================================================
+   DESIGN TOKENS — DA « Néo-Sérendipité 2046 »
+   Source unique de vérité pour les couleurs, typos, rayons et effets.
+   Toute nouvelle couleur doit d'abord être ajoutée ici.
+   ========================================================================== */
+
+:root {
+  /* --- Palette officielle (cahier des charges §1.A) --- */
+  --obsidienne: #0b0f17;        /* Fond principal : musée nocturne & salon de jeu */
+  --ardoise: #131b2e;           /* Surfaces UI : panneaux vitrés, grilles blueprint */
+  --emeraude: #10b981;          /* Casino & hasard : roulette, gains, rareté Hasard Heureux */
+  --or-lepine: #f59e0b;         /* Monnaie & prestige : Éclats, sceaux, jackpots */
+  --cyan-holo: #38bdf8;         /* IA Chronos, schémas techniques, courbes boursières */
+
+  /* --- Couleurs secondaires (rareté & capsules, §1.B) --- */
+  --acier: #94a3b8;             /* Rareté 1 — Standard */
+  --cuivre: #d97706;            /* Rareté 2 — Brevet Lépine */
+  --violet-plasma: #a855f7;     /* Capsule Horizon (2026–2046) */
+  --rouge-amnesie: #ef4444;     /* Case « Amnésie » de la roulette */
+  --neon-glitch: #f0abfc;       /* Rareté 5 — Anomalie Secrète */
+
+  /* --- Texte --- */
+  --texte: #e2e8f0;             /* Contraste ≈ 15:1 sur Obsidienne */
+  --texte-doux: #94a3b8;        /* Contraste ≈ 7:1 sur Obsidienne */
+  --texte-sombre: #0b0f17;
+
+  /* --- Variantes utilitaires --- */
+  --ardoise-clair: #1e293b;
+  --verre: rgb(19 27 46 / 0.62);
+  --verre-bord: rgb(56 189 248 / 0.16);
+  --grille-blueprint: rgb(56 189 248 / 0.07);
+
+  /* --- Typographie (§1.A) --- */
+  --font-titre: "Space Grotesk", system-ui, sans-serif;   /* Titres & noms d'inventions */
+  --font-texte: "Plus Jakarta Sans", system-ui, sans-serif; /* Lecture des fiches du musée */
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;  /* Dates, multiplicateurs, n° de série */
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.5rem;
+  --fs-3xl: clamp(2.25rem, 5vw, 3.75rem);
+
+  /* --- Espacements, rayons, ombres --- */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-6: 1.5rem;
+  --esp-8: 2rem;
+  --esp-12: 3rem;
+
+  --rayon-sm: 6px;
+  --rayon: 12px;
+  --rayon-lg: 20px;
+  --rayon-pill: 999px;
+
+  --ombre: 0 10px 30px rgb(0 0 0 / 0.45);
+  --halo-cyan: 0 0 18px rgb(56 189 248 / 0.45);
+  --halo-emeraude: 0 0 18px rgb(16 185 129 / 0.5);
+  --halo-or: 0 0 18px rgb(245 158 11 / 0.45);
+
+  --flou-verre: blur(14px) saturate(140%);
+  --transition: 180ms ease;
+
+  /* --- Cartes TCG (ratio 2.5 : 3.5) --- */
+  --carte-largeur: 220px;
+  --carte-ratio: 2.5 / 3.5;
+
+  color-scheme: dark;
+}

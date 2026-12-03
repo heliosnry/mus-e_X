@@ -1,0 +1,127 @@
+/* ==========================================================================
+   BASE — reset léger, typographie, utilitaires (verre dépoli, blueprint)
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--obsidienne);
+  /* Grille blueprint discrète sur tout le musée */
+  background-image:
+    radial-gradient(ellipse at 20% -10%, rgb(56 189 248 / 0.12), transparent 55%),
+    radial-gradient(ellipse at 110% 110%, rgb(16 185 129 / 0.08), transparent 50%),
+    linear-gradient(var(--grille-blueprint) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grille-blueprint) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+  background-attachment: fixed;
+  color: var(--texte);
+  font-family: var(--font-texte);
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-titre);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--esp-3);
+}
+
+h1 { font-size: var(--fs-3xl); }
+h2 { font-size: var(--fs-xl); }
+h3 { font-size: var(--fs-lg); }
+
+p { margin: 0 0 var(--esp-4); }
+
+a {
+  color: var(--cyan-holo);
+  text-decoration: none;
+}
+a:hover { text-decoration: underline; }
+
+img, svg { display: block; max-width: 100%; }
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Focus clavier visible partout (étape 8 : accessibilité) */
+:focus-visible {
+  outline: 2px solid var(--cyan-holo);
+  outline-offset: 3px;
+  border-radius: var(--rayon-sm);
+}
+
+::selection {
+  background: rgb(56 189 248 / 0.35);
+}
+
+/* --- Utilitaires typographiques --- */
+.mono { font-family: var(--font-mono); }
+.titre { font-family: var(--font-titre); }
+.doux { color: var(--texte-doux); }
+.surtitre {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--emeraude);
+}
+
+/* --- Panneau en verre dépoli (Ardoise Technique) --- */
+.verre {
+  background: var(--verre);
+  border: 1px solid var(--verre-bord);
+  border-radius: var(--rayon);
+  backdrop-filter: var(--flou-verre);
+  -webkit-backdrop-filter: var(--flou-verre);
+  box-shadow: var(--ombre);
+}
+
+/* --- Zone blueprint (schémas techniques) --- */
+.blueprint {
+  background-color: #0c2340;
+  background-image:
+    linear-gradient(rgb(56 189 248 / 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(56 189 248 / 0.18) 1px, transparent 1px),
+    linear-gradient(rgb(56 189 248 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(56 189 248 / 0.07) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+}
+
+.conteneur {
+  width: min(1180px, 100% - 2rem);
+  margin-inline: auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Respect des préférences de mouvement réduit */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
