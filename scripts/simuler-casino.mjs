@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { CAPSULES } from '../src/config/capsules.js'
 import { BOURSE, ROULETTE } from '../src/config/casino.js'
 import {
-  gainMachine, gainRoulette, pointDeKrach, tirerCarte, tirerRouleaux, tournerRoulette,
+  gainMachine, gainRoulette, pasBourse, tirerCarte, tirerRouleaux, tournerRoulette,
 } from '../src/casino/moteur.js'
 
 const N = 200_000
@@ -23,11 +23,27 @@ for (const pari of Object.keys(ROULETTE.paris)) {
   console.log(`Roulette, pari ${pari.padEnd(12)} : ${pct(rendu / (N * 100))}`)
 }
 
-// Bourse : stratégie « j'encaisse toujours à ×c ».
-for (const cible of [1.5, 2, 5, BOURSE.cibleSecrete]) {
+// Bourse : deux stratégies, « j'encaisse après n pas » et « j'encaisse dès ×c ».
+function partieBourse(stop) {
+  let cours = 1
+  for (let pas = 1; pas < 5000; pas++) {
+    const r = pasBourse(cours)
+    if (r.krach) return 0
+    cours = r.cours
+    const v = stop(cours, pas)
+    if (v) return v
+  }
+  return cours
+}
+for (const n of [5, 20, 50]) {
   let rendu = 0
-  for (let i = 0; i < N; i++) if (pointDeKrach() >= cible) rendu += cible
-  console.log(`Bourse, encaisse à ×${String(cible).padEnd(5)} : ${pct(rendu / N)}`)
+  for (let i = 0; i < N; i++) rendu += partieBourse((c, pas) => (pas >= n ? c : 0))
+  console.log(`Bourse, encaisse après ${String(n).padEnd(3)} pas : ${pct(rendu / N)}`)
+}
+for (const cible of [1.5, 3, BOURSE.cibleSecrete]) {
+  let rendu = 0
+  for (let i = 0; i < N; i++) rendu += partieBourse((c) => (c >= cible ? cible : 0))
+  console.log(`Bourse, encaisse à ×${String(cible).padEnd(9)} : ${pct(rendu / N)}`)
 }
 
 // Machine à sous.

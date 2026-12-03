@@ -35,8 +35,8 @@ export default function Album() {
       <section aria-labelledby="t-inventions">
         <h2 id="t-inventions" className="sr-only">Inventions</h2>
         <ul className="grille-album">
-          {INVENTIONS.map((c) => (
-            <li key={c.id}>
+          {INVENTIONS.map((c, i) => (
+            <li key={c.id} style={{ '--i': i }}>
               {possede(c.id) ? (
                 <div className="album__emplacement">
                   <TcgCard card={c} numero={c.numero} />
@@ -56,8 +56,8 @@ export default function Album() {
         <h2 id="t-secretes" style={{ color: 'var(--neon-glitch)' }}>Anomalies secrètes</h2>
         <p className="doux">Elles ne sortent d'aucune capsule. Chacune se cache quelque part sur le site.</p>
         <ul className="grille-album">
-          {SECRETES.map((c) => (
-            <li key={c.id}>
+          {SECRETES.map((c, i) => (
+            <li key={c.id} style={{ '--i': i }}>
               <div className="album__emplacement" aria-label={possede(c.id) ? undefined : `Carte secrète ${c.numero} non découverte`}>
                 {possede(c.id) ? (
                   <TcgCard card={c} numero={c.numero} />

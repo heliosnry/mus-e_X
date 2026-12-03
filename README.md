@@ -32,10 +32,13 @@ Tous les réglages (départ, bonus, prix, gains, probabilités) sont dans `src/c
 - **Banque** (`src/banque/`) : 300 Éclats de bienvenue, bonus quotidien de 200 Éclats, sauvegarde `localStorage`
   (clé `salon-serendipite:banque:v2`), synchronisée entre onglets. Le solde ne peut jamais devenir négatif.
   Pour repartir de zéro : `localStorage.removeItem('salon-serendipite:banque:v2')` dans la console.
-- **TCG** : `/boutique` (Capsule Archives 100, Horizon 150, Sérendipité gagnée au casino ; retournement 3D),
+- **TCG** : `/boutique` (Capsule Archives 100, Horizon 150, Sérendipité gagnée au casino). Ouverture en plein écran :
+  la capsule tremble, éclate (flash + particules aux couleurs de la rareté, rayons pour les cartes rares) puis la carte se retourne ;
   `/album` (20 cartes + 5 anomalies secrètes, recyclage des doublons à 25 Éclats).
-- **Casino** (`/salon`) : Roulette Temporelle à 15 cases (`/salon/roulette`) et Bourse de l'Innovation (`/salon/bourse`).
-- **Bonus cachés** : machine à sous sur toute URL inexistante (page 404), Coffre du Concours Lépine (7 clics rapides sur le logo).
+- **Casino** (`/salon`) : Roulette Temporelle à 15 cases avec bille (`/salon/roulette`), Bourse de l'Innovation (`/salon/bourse`)
+  et machine à sous (`/salon/machine`). À la Bourse, le cours suit une marche aléatoire (hausses ET baisses, tendance
+  haussière) et un krach peut tomber à chaque pas de cotation : plus on attend, plus le risque grandit.
+- **Bonus cachés** : la machine à sous se cache aussi sur toute URL inexistante (page 404), Coffre du Concours Lépine (7 clics rapides sur le logo).
 - **Cartes secrètes** : 21/20 = deux sabliers ⌛ à la machine à sous · 22/20 = Coffre Lépine · 23/20 = la bille s'arrête sur ★ ·
   24/20 = encaisser à ×7.77 à la Bourse · 25/20 = IA Chronos (plus tard).
 - La logique des jeux est pure (`src/casino/moteur.js`) : testable sans navigateur.

@@ -96,8 +96,6 @@
 .offre__taux { list-style: none; margin: 0; padding: 0; width: 100%; font-size: var(--fs-xs); display: grid; gap: 2px; }
 .offre__taux li { display: flex; justify-content: space-between; border-bottom: 1px dashed rgb(148 163 184 / 0.15); padding: 2px 0; }
 
-.revelation { display: flex; align-items: center; gap: var(--esp-8); padding: var(--esp-8); flex-wrap: wrap; justify-content: center; }
-.revelation__texte { flex: 1 1 240px; }
 
 /* ---------- Album ---------- */
 .album__actions { display: flex; gap: var(--esp-3); flex-wrap: wrap; }
@@ -259,3 +257,160 @@
 .machine__gains caption { margin-bottom: var(--esp-2); }
 .machine__gains td { padding: 2px var(--esp-3); border-bottom: 1px dashed rgb(148 163 184 / 0.15); }
 .machine__gains td:last-child { text-align: right; color: var(--or-lepine); }
+
+/* ==========================================================================
+   ANIMATIONS DES PAGES — boutique, album, salon, roulette, bourse, machine
+   ========================================================================== */
+
+/* Boutique : les capsules flottent doucement */
+.offre__capsule { animation: flotte 3.2s ease-in-out infinite; }
+.offre--horizon .offre__capsule { animation-delay: -1s; }
+.offre--serendipite .offre__capsule { animation-delay: -2s; }
+@keyframes flotte { 50% { transform: translateY(-10px); } }
+
+/* Album : les cartes apparaissent l'une après l'autre */
+.grille-album li { animation: entree-carte 0.5s ease-out both; animation-delay: calc(var(--i, 0) * 45ms); }
+@keyframes entree-carte { from { opacity: 0; transform: translateY(24px) scale(0.95); } }
+
+/* Salon : icônes vivantes */
+.jeu-tuile--roulette .jeu-tuile__icone { display: inline-block; animation: rayons 6s linear infinite; justify-self: start; }
+.jeu-tuile--bourse .jeu-tuile__icone { animation: bourse-icone 1.8s ease-in-out infinite; }
+.jeu-tuile--machine .jeu-tuile__icone { color: var(--neon-glitch); display: inline-block; justify-self: start; animation: sablier 3s ease-in-out infinite; }
+@keyframes bourse-icone { 0%, 100% { transform: translate(0, 0); } 40% { transform: translate(6px, -8px); } 60% { transform: translate(2px, 2px); } }
+@keyframes sablier { 0%, 40% { rotate: 0deg; } 50%, 90% { rotate: 180deg; } 100% { rotate: 360deg; } }
+.salon__rumeur { font-style: italic; text-align: center; }
+
+/* Roulette : bille, case gagnante */
+.roue__bille-orbite {
+  position: absolute;
+  inset: 3%;
+  z-index: 2;
+  pointer-events: none;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.12, 0.8, 0.25, 1);
+}
+.roue__bille {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #cbd5e1 45%, #64748b);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.6);
+}
+.roue--tourne .roue__bille { animation: rebond 0.18s ease-in-out infinite alternate; }
+@keyframes rebond { to { translate: 0 4px; } }
+.roue__case--gagnante { animation: case-gagnante 0.8s ease-in-out 4 alternate; }
+@keyframes case-gagnante { to { filter: brightness(1.8) drop-shadow(0 0 6px #fff); } }
+
+/* Bourse : flashs vert/rouge, dépêches, krach */
+.graphe__reference { stroke: rgb(226 232 240 / 0.35); stroke-dasharray: 4 4; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.graphe__point { fill: var(--cyan-holo); filter: drop-shadow(0 0 6px var(--cyan-holo)); }
+.graphe--enCours.graphe--hausse .graphe__ligne, .graphe--enCours.graphe--hausse .graphe__point { stroke: var(--emeraude); fill: var(--emeraude); }
+.graphe--enCours.graphe--hausse .graphe__ligne { fill: none; }
+.graphe--enCours.graphe--hausse .graphe__aire { fill: rgb(16 185 129 / 0.12); }
+.graphe--enCours.graphe--baisse .graphe__ligne { stroke: var(--rouge-amnesie); }
+.graphe--enCours.graphe--baisse .graphe__point { fill: var(--rouge-amnesie); }
+.graphe--enCours.graphe--baisse .graphe__aire { fill: rgb(239 68 68 / 0.1); }
+.graphe--enCours.graphe--hausse .graphe__valeur { color: var(--emeraude); }
+.graphe--enCours.graphe--baisse .graphe__valeur { color: var(--rouge-amnesie); }
+.graphe__valeur small.hausse { color: var(--emeraude); }
+.graphe__valeur small.baisse { color: var(--rouge-amnesie); }
+.graphe__valeur small { font-size: var(--fs-base); letter-spacing: 0; }
+.flash-hausse { animation: flash-chiffre-h 0.3s ease-out; }
+.flash-baisse { animation: flash-chiffre-b 0.3s ease-out; }
+@keyframes flash-chiffre-h { from { text-shadow: 0 0 16px var(--emeraude); transform: translateY(-2px); } }
+@keyframes flash-chiffre-b { from { text-shadow: 0 0 16px var(--rouge-amnesie); transform: translateY(2px); } }
+.depeche {
+  position: absolute;
+  top: var(--esp-4);
+  right: var(--esp-6);
+  margin: 0;
+  max-width: 55%;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--rayon-sm);
+  font-size: var(--fs-xs);
+  background: rgb(11 15 23 / 0.8);
+  border: 1px solid var(--verre-bord);
+  animation: depeche 3s ease-out forwards;
+}
+.depeche--hausse { color: var(--emeraude); border-color: rgb(16 185 129 / 0.5); }
+.depeche--baisse { color: var(--rouge-amnesie); border-color: rgb(239 68 68 / 0.5); }
+@keyframes depeche {
+  0% { opacity: 0; transform: translateY(-10px); }
+  10%, 75% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+.graphe--krach { animation: tremblement 0.5s ease-in-out; box-shadow: var(--ombre), 0 0 40px rgb(239 68 68 / 0.45); }
+.graphe--krach .graphe__point { display: none; }
+@keyframes tremblement {
+  0%, 100% { transform: none; }
+  15% { transform: translate(-10px, 4px) rotate(-1deg); }
+  30% { transform: translate(9px, -4px) rotate(1deg); }
+  45% { transform: translate(-7px, 3px); }
+  60% { transform: translate(5px, -2px); }
+  75% { transform: translate(-3px, 1px); }
+}
+.btn--pulse { animation: pulse-bouton 0.9s ease-in-out infinite; }
+@keyframes pulse-bouton { 50% { box-shadow: var(--halo-or), 0 0 0 6px rgb(245 158 11 / 0.15); } }
+
+/* Machine à sous : bandes qui défilent, levier, arrêt avec rebond */
+.machine__corps { position: relative; display: flex; align-items: center; gap: var(--esp-4); }
+.rouleau { overflow: hidden; position: relative; }
+.rouleau::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.55), transparent 30%, transparent 70%, rgb(0 0 0 / 0.55));
+  pointer-events: none;
+}
+.rouleau__bande {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  animation: defile 0.35s linear infinite;
+}
+.rouleau__bande span { height: 110px; display: grid; place-items: center; filter: blur(2px); }
+@keyframes defile { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+.rouleau__symbole { display: block; animation: arret 0.45s cubic-bezier(0.3, 1.8, 0.5, 1); }
+@keyframes arret { from { transform: translateY(-60%); } }
+.machine__levier {
+  position: relative;
+  width: 26px;
+  height: 120px;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.machine__levier:disabled { cursor: not-allowed; }
+.machine__levier::before { /* tige */
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 18px;
+  width: 6px;
+  height: 92px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #475569, #e2e8f0, #475569);
+}
+.machine__manche { /* boule rouge */
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fca5a5, var(--rouge-amnesie) 55%, #7f1d1d);
+  box-shadow: 0 0 10px rgb(239 68 68 / 0.6);
+  animation: levier 0.5s ease-in-out;
+}
+@keyframes levier { 45% { transform: translateY(86px); } }
+.machine--gagne { box-shadow: var(--ombre), 0 0 36px rgb(245 158 11 / 0.5); }
+.machine--gagne .rouleau { border-color: var(--or-lepine); animation: case-gagnante 0.5s ease-in-out 4 alternate; }
+.machine--jackpot { animation: jackpot 0.25s steps(2) 8; }
+@keyframes jackpot { 50% { box-shadow: var(--ombre), 0 0 60px var(--neon-glitch); border-color: var(--neon-glitch); } }
+.machine { position: relative; overflow: visible; }

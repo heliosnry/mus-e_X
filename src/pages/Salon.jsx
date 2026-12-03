@@ -31,10 +31,21 @@ export default function Salon() {
           <span className="jeu-tuile__icone" aria-hidden="true">↗</span>
           <h2>Bourse de l'Innovation</h2>
           <p className="doux">
-            Le cours de l'indice NOVA-40 s'envole… jusqu'au krach. Encaissez à temps pour multiplier votre mise.
+            Le cours monte, descend, remonte… jusqu'au krach. Encaissez au bon moment pour multiplier votre mise.
+          </p>
+        </Link>
+        <Link to="/salon/machine" className="verre jeu-tuile jeu-tuile--machine">
+          <span className="jeu-tuile__icone" aria-hidden="true">⌛</span>
+          <h2>Machine à sous</h2>
+          <p className="doux">
+            Trois rouleaux, six symboles d'inventions. Deux sabliers ⌛ ouvrent une faille temporelle…
           </p>
         </Link>
       </div>
+      <p className="doux petit salon__rumeur">
+        On raconte aussi qu'un coffre du Concours Lépine dort quelque part dans le musée, et qu'il suffit de frapper
+        avec insistance au bon endroit.
+      </p>
     </div>
   )
 }

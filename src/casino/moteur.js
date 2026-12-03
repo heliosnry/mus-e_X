@@ -60,21 +60,22 @@ export function gainRoulette(caseTiree, pari, mise) {
 
 /* ------------------------------------------------------------- Bourse --- */
 
-/** Point où la bourse s'effondre (≥ 1, arrondi au centième). */
-export function pointDeKrach(h = aleatoire) {
-  const u = 1 - h() // ]0, 1]
-  const x = (1 - BOURSE.avantageMaison) / u
-  return Math.min(BOURSE.krachMax, Math.max(1, Math.floor(x * 100) / 100))
+/** Nombre tiré selon une loi normale centrée réduite (méthode de Box-Muller). */
+export function normale(h = aleatoire) {
+  const u = 1 - h() // ]0, 1] : évite log(0)
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * h())
 }
 
-/** Multiplicateur affiché après `ms` millisecondes. */
-export function multiplicateurA(ms) {
-  return Math.floor(Math.exp((BOURSE.vitesse * ms) / 1000) * 100) / 100
-}
-
-/** Temps (ms) nécessaire pour atteindre un multiplicateur donné. */
-export function tempsPour(multiplicateur) {
-  return (Math.log(multiplicateur) / BOURSE.vitesse) * 1000
+/**
+ * Un pas de cotation. Renvoie { cours, krach }.
+ * La dérive est corrigée de σ²/2 pour que la hausse MOYENNE soit exactement `hausseMoyenne`.
+ */
+export function pasBourse(cours, h = aleatoire) {
+  if (h() < BOURSE.pKrach) return { cours: 0, krach: true }
+  const { volatilite: s, hausseMoyenne: g } = BOURSE
+  const derive = Math.log(1 + g) - (s * s) / 2
+  const suivant = cours * Math.exp(derive + s * normale(h))
+  return { cours: Math.max(BOURSE.plancher, suivant), krach: false }
 }
 
 /* ------------------------------------------------------------ Machine --- */

@@ -44,16 +44,21 @@ export const ROULETTE = {
 }
 
 /**
- * Bourse de l'Innovation (jeu « Crash »).
- * Point de krach = (1 − avantage) / U, U uniforme dans ]0,1] → P(krach ≥ x) = (1 − avantage) / x.
- * Le multiplicateur croît en exp(vitesse × secondes).
+ * Bourse de l'Innovation — le cours suit une marche aléatoire (il monte ET il baisse).
+ * À chaque pas : cours × exp(dérive + volatilité × Z), Z tiré selon une loi normale,
+ * puis un krach peut survenir avec la probabilité `pKrach`.
+ * Réglage : (1 + hausseMoyenne) × (1 − pKrach) = 1 − avantageParPas, donc chaque pas
+ * passé sur le marché coûte en moyenne 0,2 % : plus on attend, plus la maison gagne.
  */
 export const BOURSE = {
-  avantageMaison: 0.04,
-  vitesse: 0.09,
-  krachMax: 1000,
-  cibleSecrete: 7.77, // encaisser exactement à ×7.77 débloque la carte 24/20
+  pasMs: 150,            // durée d’un pas de cotation (ms)
+  volatilite: 0.06,      // amplitude des secousses à chaque pas
+  hausseMoyenne: 0.025,  // +2,5 % par pas en moyenne (hors krach)
+  avantageParPas: 0.002,
+  plancher: 0.05,        // le cours ne descend jamais sous ×0.05 (sauf krach)
+  cibleSecrete: 7.77,    // encaisser exactement à ×7.77 débloque la carte 24/20
 }
+BOURSE.pKrach = 1 - (1 - BOURSE.avantageParPas) / (1 + BOURSE.hausseMoyenne)
 
 /** Machine à sous « Faille Temporelle » (page 404). Poids = fréquence sur chaque rouleau. */
 export const MACHINE = {

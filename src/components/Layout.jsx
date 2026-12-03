@@ -3,6 +3,7 @@ import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
 import EclatToken from './EclatToken.jsx'
 import BonusQuotidien from './BonusQuotidien.jsx'
 import CoffreLepine from './CoffreLepine.jsx'
+import CompteurAnime from './CompteurAnime.jsx'
 import { useBanque } from '../banque/contexte.js'
 import { COFFRE } from '../config/casino.js'
 
@@ -63,8 +64,15 @@ export default function Layout() {
             <BonusQuotidien compact />
             <div className="solde" role="status" aria-label={`${solde} Éclats de Mémoire`}>
               <EclatToken size={24} title="" />
-              <span>{solde.toLocaleString('fr-FR')}</span>
+              <CompteurAnime valeur={solde} />
               {/* La clé change à chaque mouvement : React recrée l'élément et l'animation repart. */}
+              {gain && (
+                <span
+                  key={`halo-${gain.cle}`}
+                  className={`solde__halo${gain.montant < 0 ? ' solde__halo--perte' : ''}`}
+                  aria-hidden="true"
+                />
+              )}
               {gain && (
                 <span key={gain.cle} className={`solde__gain${gain.montant < 0 ? ' solde__gain--perte' : ''}`} aria-hidden="true">
                   {gain.montant > 0 ? '+' : ''}

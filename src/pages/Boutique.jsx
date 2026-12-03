@@ -1,23 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useBanque } from '../banque/contexte.js'
 import { CAPSULES } from '../config/capsules.js'
 import { RARETES } from '../config/rarities.js'
 import { tauxCapsule } from '../casino/moteur.js'
 import Capsule from '../components/Capsule.jsx'
-import CarteRetournee from '../components/CarteRetournee.jsx'
+import OuvertureCapsule from '../components/OuvertureCapsule.jsx'
 import BonusQuotidien from '../components/BonusQuotidien.jsx'
 
 /** Boutique des Capsules : achat, ouverture et révélation des cartes. */
 export default function Boutique() {
   const banque = useBanque()
   const [revelation, setRevelation] = useState(null)
-  const zoneRevelation = useRef(null)
-
-  // À chaque ouverture, on fait défiler jusqu'à la carte révélée.
-  useEffect(() => {
-    if (revelation) zoneRevelation.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  }, [revelation])
 
   function ouvrir(type) {
     const carte = type === 'serendipite' ? banque.ouvrirCapsuleGagnee(type) : banque.acheterCapsule(type)
@@ -47,7 +41,9 @@ export default function Boutique() {
           const possible = achetable ? banque.solde >= c.prix : stock > 0
           return (
             <article key={type} className={`verre offre offre--${type}`}>
-              <Capsule type={type} />
+              <div className="offre__capsule">
+                <Capsule type={type} />
+              </div>
               <ul className="offre__taux mono" aria-label="Taux de rareté">
                 {Object.entries(tauxCapsule(c)).map(([r, t]) => (
                   <li key={r}>
@@ -77,21 +73,21 @@ export default function Boutique() {
       </div>
 
       {revelation && (
-        <section ref={zoneRevelation} className="verre revelation" aria-live="polite" aria-labelledby="t-revelation">
-          <CarteRetournee key={revelation.cle} carte={revelation.carte} type={revelation.type} />
-          <div className="revelation__texte">
-            <p className="surtitre" style={{ color: RARETES[revelation.carte.rarity].couleur }}>
-              {revelation.carte.rarity}
-            </p>
-            <h2 id="t-revelation">{revelation.carte.title}</h2>
-            <p className={revelation.nouvelle ? 'or' : 'doux'}>
-              {revelation.nouvelle
-                ? '✦ Nouvelle carte ajoutée à votre album !'
-                : `Doublon : vous en avez maintenant ${banque.collection[revelation.carte.id]}. Recyclez-le dans l'album.`}
-            </p>
-            <Link to="/album" className="btn btn--cyan">Voir l'album</Link>
-          </div>
-        </section>
+        <OuvertureCapsule
+          key={revelation.cle}
+          type={revelation.type}
+          carte={revelation.carte}
+          nouvelle={revelation.nouvelle}
+          exemplaires={banque.collection[revelation.carte.id]}
+          prix={CAPSULES[revelation.type].prix}
+          peutRejouer={
+            CAPSULES[revelation.type].prix !== null
+              ? banque.solde >= CAPSULES[revelation.type].prix
+              : (banque.capsules[revelation.type] ?? 0) > 0
+          }
+          onRejouer={() => ouvrir(revelation.type)}
+          onFermer={() => setRevelation(null)}
+        />
       )}
     </div>
   )

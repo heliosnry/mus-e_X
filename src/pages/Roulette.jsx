@@ -4,6 +4,7 @@ import { useBanque } from '../banque/contexte.js'
 import { MISES, ROULETTE } from '../config/casino.js'
 import { gainRoulette, tournerRoulette } from '../casino/moteur.js'
 import ChoixMise from '../components/ChoixMise.jsx'
+import Explosion from '../components/Explosion.jsx'
 
 const NB = ROULETTE.cases.length
 const ANGLE = 360 / NB
@@ -23,6 +24,7 @@ export default function Roulette() {
   const [pari, setPari] = useState('archives')
   const [mise, setMise] = useState(MISES[1])
   const [rotation, setRotation] = useState(0)
+  const [bille, setBille] = useState(0) // la bille tourne en sens inverse et finit sous le pointeur
   const [enCours, setEnCours] = useState(false)
   const [resultat, setResultat] = useState(null)
   const [historique, setHistorique] = useState([])
@@ -39,6 +41,7 @@ export default function Roulette() {
     const cible = (360 - (index * ANGLE + ANGLE / 2)) % 360
     const actuel = ((rotation % 360) + 360) % 360
     setRotation(rotation + 5 * 360 + ((cible - actuel + 360) % 360))
+    setBille(bille - 8 * 360)
     setEnCours(true)
     setResultat(null)
 
@@ -51,7 +54,7 @@ export default function Roulette() {
       const capsule = gain > 0 && pariJoue === 'serendipite'
       if (capsule) banque.gagnerCapsule('serendipite')
       const secrete = caseTiree.famille === 'serendipite' ? banque.debloquer('roulette_serendipite') : null
-      setResultat({ caseTiree, gain, mise: miseJouee, capsule, secrete })
+      setResultat({ caseTiree, index, gain, mise: miseJouee, capsule, secrete, cle: Date.now() })
       setHistorique((h) => [caseTiree, ...h].slice(0, 12))
       setEnCours(false)
     }, DUREE_MS)
@@ -64,8 +67,11 @@ export default function Roulette() {
       </nav>
 
       <div className="jeu__grille">
-        <div className="roue">
+        <div className={`roue${enCours ? ' roue--tourne' : ''}`}>
           <div className="roue__pointeur" aria-hidden="true" />
+          <div className="roue__bille-orbite" style={{ transform: `rotate(${bille}deg)`, transitionDuration: `${DUREE_MS}ms` }} aria-hidden="true">
+            <span className="roue__bille" />
+          </div>
           <svg
             viewBox="-110 -110 220 220"
             className="roue__disque"
@@ -75,7 +81,13 @@ export default function Roulette() {
           >
             {ROULETTE.cases.map((c, i) => (
               <g key={c.id}>
-                <path d={secteur(i)} fill={COULEURS[c.famille]} stroke="#0b0f17" strokeWidth="1.5" />
+                <path
+                  d={secteur(i)}
+                  fill={COULEURS[c.famille]}
+                  stroke="#0b0f17"
+                  strokeWidth="1.5"
+                  className={!enCours && resultat?.index === i ? 'roue__case--gagnante' : undefined}
+                />
                 <text
                   transform={`rotate(${i * ANGLE + ANGLE / 2}) translate(0 -78) rotate(90)`}
                   className="roue__texte"
@@ -89,6 +101,14 @@ export default function Roulette() {
             <circle r="34" fill="#0b0f17" stroke="#f59e0b" strokeWidth="2" />
             <text className="roue__centre" textAnchor="middle" dominantBaseline="middle">2046</text>
           </svg>
+          {resultat?.gain > 0 && (
+            <Explosion
+              key={resultat.cle}
+              couleurs={resultat.caseTiree.famille === 'serendipite' ? ['#10B981', '#FCD34D', '#F0ABFC'] : ['#F59E0B', '#FCD34D', '#38BDF8']}
+              nombre={resultat.gain >= resultat.mise * 5 ? 60 : 30}
+              portee={240}
+            />
+          )}
         </div>
 
         <div className="verre jeu__panneau">
