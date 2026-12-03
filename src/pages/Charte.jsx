@@ -10,31 +10,31 @@ import { getCarte } from '../data/index.js'
 const EXEMPLES = ['inv_02', 'inv_04', 'inv_09', 'inv_15', 'sec_21'].map(getCarte)
 
 const REGLES = [
-  ['Zéro ombre portée', 'La hiérarchie se construit par l’espacement et des filets de 1px.'],
-  ['Angles stricts', 'Aucun arrondi : conteneurs, boutons et visuels ont des angles droits.'],
-  ['Ni blanc ni noir purs', 'Fond Albâtre Galerie, texte Encre Charbon : un contraste adouci.'],
-  ['Respiration', 'Marges latérales de 8 à 12 % et espacements verticaux généreux.'],
-  ['Transitions lentes', '0,5 à 0,7 s, courbe ease-out, sans rebond ni clignotement.'],
+  ['Fond Dark Slate', 'Fond #0E1018 avec de subtiles lueurs violettes radiales ; surfaces #171A26 à bordure fine.'],
+  ['Dégradé signature', 'Les actions principales passent du rouge CGI #E31937 au prune #6E2585.'],
+  ['Boutons tactiles', 'Rayon de 8px, biseau 3D qui s’enfonce au clic, halo lumineux maîtrisé.'],
+  ['Badges iGaming', 'LIVE en rouge CGI, VIP et jackpots en or ambré #F5B041.'],
+  ['Chiffres alignés', 'Plus Jakarta Sans pour les titres et scores, Inter pour les textes, chiffres tabulaires.'],
 ]
 
-/** Charte graphique « Galerie & Maison » : référence visuelle de tous les composants. */
+/** Charte graphique « CGI × iGaming » : référence visuelle de tous les composants. */
 export default function Charte() {
   return (
     <div className="conteneur section charte">
       <header className="charte__entete">
-        <p className="surtitre">Direction artistique &amp; système de design</p>
+        <p className="surtitre">Direction artistique &amp; design system</p>
         <h1>
-          Charte <em>Galerie &amp; Maison</em>
+          Charte <em>CGI × iGaming</em>
         </h1>
         <p className="hero__chapo">
-          L'interface s'inspire des catalogues d'exposition et des maisons de couture : silence visuel, rigueur
-          typographique et finesse des filets plutôt qu'effets décoratifs.
+          La rigueur et la palette de CGI, l'ergonomie des plateformes de jeu : fond sombre, actions très visibles,
+          sensation tactile.
         </p>
       </header>
 
       <section aria-labelledby="t-regles">
         <p className="numero-editorial">01</p>
-        <h2 id="t-regles">Les cinq règles d'or</h2>
+        <h2 id="t-regles">Les principes</h2>
         <ol className="regles">
           {REGLES.map(([titre, texte]) => (
             <li key={titre}>
@@ -67,7 +67,7 @@ export default function Charte() {
         <h2 id="t-typo">Système typographique</h2>
         <div className="typos">
           <div className="typo">
-            <p className="surtitre">Titres — Cormorant Garamond</p>
+            <p className="surtitre">Titres &amp; scores — Plus Jakarta Sans</p>
             <p className="typo__specimen">
               Ciseaux génétiques <em>CRISPR</em>
             </p>
@@ -85,8 +85,12 @@ export default function Charte() {
         <h2 id="t-composants">Composants</h2>
         <div className="specimens">
           <div className="specimens__boutons">
-            <button className="btn btn--plein" type="button">Découvrir la sélection</button>
-            <button className="btn btn--lien" type="button">Consulter le catalogue</button>
+            <button className="btn btn--plein" type="button">Lancer la partie</button>
+            <button className="btn btn--lien" type="button">Explorer</button>
+            <button className="btn btn--vip" type="button">Jackpot</button>
+            <span className="badge badge--live">Live</span>
+            <span className="badge badge--vip">VIP</span>
+            <span className="badge badge--nouveau">Nouveau</span>
           </div>
           <div className="cartel">
             <span className="cartel__titre">Étude n° 04 — Ciseaux génétiques</span>
@@ -126,7 +130,7 @@ export default function Charte() {
       <section aria-labelledby="t-raretes">
         <p className="numero-editorial">05</p>
         <h2 id="t-raretes">Les cinq niveaux de rareté</h2>
-        <p className="doux">Sans couleurs vives : la rareté se lit dans le cadre et la typographie.</p>
+        <p className="doux">Chaque rareté a son cadre et sa lueur ; survolez la carte Holographique.</p>
         <div className="cartes">
           {EXEMPLES.map((c) => (
             <div key={c.id} className="cartes__item">
