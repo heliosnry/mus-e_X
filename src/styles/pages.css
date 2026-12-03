@@ -367,3 +367,152 @@ main > * { animation: fondu 0.35s ease-out; }
 .machine__gains td { padding: 4px 6px; border-bottom: 1px solid var(--bord); text-align: left; font-variant-numeric: tabular-nums; }
 .machine__gains td .symbole { display: inline; font-size: 1.1rem; }
 @media (max-width: 600px) { .machine__levier { display: none; } .machine { padding: var(--esp-4); } }
+
+/* ==========================================================================
+   v0.7 — Son, Mode Inspecteur, Mines, Atelier, Profil, missions, collections, coulisses
+   ========================================================================== */
+
+/* Bouton Son / Muet (en-tête) et lien Mode Inspecteur (pied de page) */
+.bouton-son {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--rayon);
+  border: 1px solid var(--bord-fort);
+  background: none;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--texte-doux);
+  transition: color var(--rapide), border-color var(--rapide);
+}
+.bouton-son--actif { color: var(--or); border-color: rgb(245 176 65 / 0.5); }
+@media (max-width: 768px) { .bouton-son__texte { display: none; } }
+.pied__inspecteur { padding: 0; border: 0; background: none; color: var(--or); font-size: var(--fs-sm); text-align: left; }
+.pied__inspecteur:hover { text-decoration: underline; }
+
+/* Panneau du jury */
+.jury { max-width: 480px; padding: var(--esp-8); border: 1px solid rgb(245 176 65 / 0.5); color: #fff; box-shadow: var(--halo-or); }
+.jury::backdrop { background: rgb(8 9 14 / 0.8); backdrop-filter: blur(4px); }
+.jury .surtitre { color: var(--or); }
+.jury__actions { display: grid; gap: var(--esp-2); margin: var(--esp-4) 0; }
+.jury a { color: var(--or); }
+
+/* Bandeau « jeu responsable » et missions dans le Salon */
+.jeu-responsable-bandeau {
+  margin-inline: auto;
+  padding: var(--esp-2) var(--esp-4);
+  border-radius: var(--rayon-pill);
+  border: 1px solid var(--bord-fort);
+  background: var(--surface);
+  font-size: var(--fs-xs);
+  color: var(--texte-doux);
+  text-align: center;
+  max-width: none;
+  width: fit-content;
+}
+.jeu-responsable-bandeau a { color: var(--or); }
+.salon__missions { padding: var(--esp-6); }
+.salon__missions h2 { font-size: var(--fs-lg); }
+.jeu-responsable { padding: var(--esp-6); border-color: rgb(245 176 65 / 0.35); }
+.jeu-responsable h2 { font-size: var(--fs-lg); color: var(--or); }
+
+/* Missions */
+.missions { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-2); }
+.mission {
+  display: grid;
+  grid-template-columns: 1fr minmax(110px, 160px) auto;
+  align-items: center;
+  gap: var(--esp-4);
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--rayon);
+  background: var(--surface-haute);
+  border: 1px solid var(--bord);
+}
+.mission--faite { opacity: 0.6; }
+.mission .btn { padding: 0.45rem 0.9rem; }
+@media (max-width: 600px) { .mission { grid-template-columns: 1fr auto; } .mission .jauge-gw { grid-column: 1 / -1; } }
+
+/* Mines */
+.mines { display: grid; grid-template-columns: 1fr minmax(260px, 340px); gap: var(--gouttiere); align-items: start; }
+.mines__grille {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: var(--esp-4);
+  border-radius: 24px;
+  border: 1px solid rgb(245 176 65 / 0.25);
+  background: radial-gradient(ellipse at 50% 50%, rgb(110 37 133 / 0.3), transparent 70%), #141020;
+  max-width: 560px;
+}
+.mines__case {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  border: 1px solid #c8ccd8;
+  background: url(/jeux/dos-carte.webp) center / cover;
+  font-family: var(--font-titre);
+  font-size: clamp(1.1rem, 3.5vw, 2rem);
+  font-weight: 800;
+  transition: transform var(--rapide), box-shadow var(--rapide), filter var(--rapide);
+}
+.mines__case:not(:disabled):hover { transform: translateY(-3px); box-shadow: var(--halo-rouge); }
+.mines__case:disabled { cursor: default; }
+.mines__case--sure { background: linear-gradient(160deg, #2a2c33, #0b0c10); border-color: var(--or); color: var(--or); box-shadow: 0 0 14px rgb(245 176 65 / 0.4); animation: arret 0.35s ease-out; }
+.mines__case--defaut, .mines__case--fatale { background: #2a0a10; border-color: var(--rouge); color: var(--rouge); }
+.mines__case--fatale { box-shadow: var(--halo-rouge); animation: tremble 0.4s ease-in-out; }
+.mines__case--eteinte { filter: brightness(0.45); }
+.mines__multi { margin: 0; font-family: var(--font-titre); font-size: 3rem; font-weight: 800; color: var(--or); line-height: 1; font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .mines { grid-template-columns: 1fr; } }
+
+/* Atelier */
+.etablis { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--gouttiere); }
+.etabli { display: grid; gap: var(--esp-3); padding: var(--esp-6); }
+.etabli__recette { display: flex; align-items: center; gap: var(--esp-2); flex-wrap: wrap; font-family: var(--font-titre); font-weight: 800; }
+.etabli__fleche { color: var(--rouge); }
+.etabli p { margin: 0; }
+.atelier__resultat { display: flex; align-items: center; gap: var(--esp-8); padding: var(--esp-8); flex-wrap: wrap; justify-content: center; }
+
+/* Profil */
+.profil__entete { display: flex; align-items: center; gap: var(--esp-6); padding: var(--esp-6); }
+.profil__entete h1 { margin: 0 0 var(--esp-2); }
+.profil__entete p { margin: 0; }
+.avatar-profil, .avatar-choix__glyphe {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--degrade);
+  font-family: var(--font-titre);
+  font-weight: 800;
+  color: #fff;
+}
+.avatar-profil { width: 88px; height: 88px; font-size: 2.6rem; box-shadow: var(--halo-rouge); }
+.avatars { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--esp-3); }
+.avatar-choix { display: grid; justify-items: center; gap: 6px; padding: var(--esp-3); border-radius: var(--rayon-lg); border: 1px solid var(--bord); background: var(--surface); min-width: 96px; transition: border-color var(--rapide); }
+.avatar-choix__glyphe { width: 52px; height: 52px; font-size: 1.5rem; }
+.avatar-choix__nom { font-size: var(--fs-xs); font-weight: 700; }
+.avatar-choix--actif { border-color: var(--or); box-shadow: var(--halo-or); }
+.avatar-choix:disabled { opacity: 0.4; cursor: not-allowed; }
+.avatar-choix:disabled .avatar-choix__glyphe { background: var(--surface-haute); }
+.stats { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.stats th { text-align: left; font-size: var(--fs-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--texte-doux); padding: var(--esp-2); border-bottom: 1px solid var(--bord-fort); }
+.stats td { padding: var(--esp-2); border-bottom: 1px solid var(--bord); vertical-align: top; }
+.succes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--esp-3); }
+.succes__item { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--esp-3); padding: var(--esp-3) var(--esp-4); border-radius: var(--rayon); background: var(--surface); border: 1px solid var(--bord); opacity: 0.55; }
+.succes__item > span:nth-child(2) { display: grid; }
+.succes__item--obtenu { opacity: 1; border-color: rgb(245 176 65 / 0.45); }
+.succes__icone { font-size: 1.4rem; color: var(--or); }
+
+/* Collections (album) */
+.collections { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--esp-3); }
+.collection { display: grid; gap: var(--esp-2); padding: var(--esp-4); }
+.collection .surtitre { margin: 0; }
+.collection--complete { border-color: rgb(245 176 65 / 0.5); }
+
+/* Coulisses du hasard */
+.coulisses__table td:nth-child(2), .coulisses__table td:nth-child(3) { white-space: nowrap; font-weight: 700; }
+.coulisses__lgn { padding: var(--esp-6); }
+.coulisses__courbe { height: 240px; }
+.coulisses__cible { stroke: var(--or); stroke-width: 1; stroke-dasharray: 6 4; vector-effect: non-scaling-stroke; }
+.coulisses__legende { fill: var(--texte-doux); font-size: 11px; font-family: var(--font-texte); }
+.coulisses__legende--or { fill: var(--or); }

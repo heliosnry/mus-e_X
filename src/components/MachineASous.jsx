@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useBanque } from '../banque/contexte.js'
 import { MACHINE, MISES } from '../config/casino.js'
 import { evaluerGrille, tirerGrille } from '../casino/moteur.js'
+import { jouer } from '../son/sons.js'
 import ChoixMise from './ChoixMise.jsx'
 import CompteurAnime from './CompteurAnime.jsx'
 
@@ -60,7 +61,14 @@ export default function MachineASous() {
       ecrireJackpot(j)
       setJackpot(j)
     }
+    // Mode Inspecteur : le prochain tirage aligne trois 7 sur la ligne du milieu (carte secrète garantie).
     const finale = tirerGrille()
+    if (banque.jury.forcerSecret) {
+      const sept = MACHINE.symboles.find((s) => s.carteSecrete)
+      for (let col = 0; col < 3; col++) finale[col][1] = sept
+      banque.garantirSecret(false)
+    }
+    jouer('rouleaux')
     setLevier((n) => n + 1)
     setTournent(Array(MACHINE.colonnes).fill(true))
     setResultat(null)
@@ -87,6 +95,8 @@ export default function MachineASous() {
     }
     const total = r.gain + gainJackpot
     if (total) b.crediter(total, r.jackpot ? 'Machine à sous : JACKPOT' : 'Machine à sous : gain')
+    if (r.jackpot) jouer('jackpot')
+    b.noter('partie:machine', ...(total ? ['victoire:machine'] : []), ...(r.jackpot ? ['jackpot'] : []), ...(r.troisSept ? ['septs'] : []))
     const secrete = r.troisSept ? b.debloquer('faille_temporelle') : null
     const cases = new Set(r.lignes.flatMap((l) => l.cases.map(([c, rg]) => `${c}-${rg}`)))
     compteur.current += 1

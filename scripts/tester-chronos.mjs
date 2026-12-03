@@ -67,6 +67,11 @@ const CAS = [
   ["c'est quoi un krach ?", 'effondrement brutal'],
   ['TCG ?', 'Trading Card Game'],
   // Jeux et partie
+  ['comment marchent les mines ?', 'défaut de fabrication'],
+  ["c'est quoi l'atelier de fusion", 'trois doublons'],
+  ['quelles sont les missions du jour', 'trois missions'],
+  ['les jeux sont truqués ?', "Rien n'est truqué"],
+  ['comment débloquer des avatars', 'Chaque avatar'],
   ['comment marche la bataille de brevets', "il m'arrive de bluffer"],
   ['est-ce que tu bluffes ?', 'Bataille de Brevets'],
   ['les règles de 21 gigawatts', 'surchauffer'],

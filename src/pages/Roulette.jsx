@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useBanque } from '../banque/contexte.js'
 import { MISES, ROULETTE } from '../config/casino.js'
 import { gainRoulette, tournerRoulette } from '../casino/moteur.js'
+import { jouer } from '../son/sons.js'
 import ChoixMise from '../components/ChoixMise.jsx'
 
 const NB = ROULETTE.cases.length
@@ -43,6 +44,7 @@ export default function Roulette() {
     setRotation(rotation + 5 * 360 + ((cible - actuel + 360) % 360))
     setBille(bille - 8 * 360)
     setEnCours(true)
+    jouer('roue')
     setResultat(null)
 
     // Le pari et la mise sont figés au lancement (on les copie avant l'attente).
@@ -52,6 +54,7 @@ export default function Roulette() {
       const gain = gainRoulette(caseTiree, pariJoue, miseJouee)
       if (gain) banque.crediter(gain, `Roulette : ${caseTiree.label}`)
       const capsule = gain > 0 && pariJoue === 'serendipite'
+      banque.noter('partie:roulette', ...(gain > 0 ? ['victoire:roulette'] : []), ...(capsule ? ['etoile'] : []))
       if (capsule) banque.gagnerCapsule('serendipite')
       const secrete = null // les cartes secrètes de la roulette arrivent avec la nouvelle roulette (étape 5)
       setResultat({ caseTiree, index, gain, mise: miseJouee, capsule, secrete, cle: Date.now() })

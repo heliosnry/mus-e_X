@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { RARETES } from '../config/rarities.js'
 import Capsule from './Capsule.jsx'
 import CarteRetournee from './CarteRetournee.jsx'
+import { jouer } from '../son/sons.js'
 
 // Durées des étapes (ms depuis l'ouverture). Tout est lent et sans rebond (charte « Galerie & Maison »).
 const ETAPES = { ouverture: 1200, carte: 2000, texte: 3000 }
@@ -24,6 +25,7 @@ export default function OuvertureCapsule({ type, carte, nouvelle, exemplaires, p
 
   useEffect(() => {
     if (!dialogue.current.open) dialogue.current.showModal()
+    jouer('capsule')
     const minuteries = Object.entries(ETAPES).map(([nom, ms]) => setTimeout(() => setEtape(nom), ms))
     return () => minuteries.forEach(clearTimeout)
   }, [])

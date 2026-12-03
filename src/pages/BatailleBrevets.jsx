@@ -8,6 +8,7 @@ import {
 } from '../casino/cartes.js'
 import { aleatoire } from '../casino/moteur.js'
 import { replique } from '../casino/repliques.js'
+import { jouer } from '../son/sons.js'
 import ChoixMise from '../components/ChoixMise.jsx'
 import Croupier from '../components/Croupier.jsx'
 import CarteCasino from '../components/CarteCasino.jsx'
@@ -43,6 +44,7 @@ export default function BatailleBrevets() {
     setRevele(false)
     setResultat(null)
     setPhase('decision')
+    jouer('carte')
     const combo = COMBOS_BLUFF[Math.floor(aleatoire() * COMBOS_BLUFF.length)]
     minuteries.current.push(setTimeout(() => dire(replique('brevets', attitude, aleatoire, combo), attitude), 900))
   }
@@ -75,6 +77,13 @@ export default function BatailleBrevets() {
       )
     }
     if (r.rendu) banque.crediter(r.rendu, `Bataille de Brevets : ${r.issue}`)
+    const bluffBattu = r.issue === 'gagne' && donne.attitude === 'confiant' && forceMain(donne.chronos) < 0.5
+    banque.noter(
+      'partie:brevets',
+      ...(decision === 'relancer' ? ['relance:brevets'] : []),
+      ...(['gagne', 'couche'].includes(r.issue) ? ['victoire:brevets'] : []),
+      ...(bluffBattu ? ['bluff'] : []),
+    )
     // « Bluff » = Chronos jouait la confiance avec une main faible (affiché seulement si ses cartes sont dévoilées).
     const bluffVrai = donne.attitude === 'confiant' && forceMain(donne.chronos) < 0.5
     setResultat({ ...r, engage, bluff: bluffVrai && !seCouche && decision !== 'passer' })

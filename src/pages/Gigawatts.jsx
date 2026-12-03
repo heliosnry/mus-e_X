@@ -5,6 +5,7 @@ import { GIGAWATTS, MISES } from '../config/casino.js'
 import { estNaturel, reglerGigawatts, tirerModule, totalPrototype } from '../casino/cartes.js'
 import { aleatoire } from '../casino/moteur.js'
 import { replique } from '../casino/repliques.js'
+import { jouer } from '../son/sons.js'
 import ChoixMise from '../components/ChoixMise.jsx'
 import Croupier from '../components/Croupier.jsx'
 import CarteCasino from '../components/CarteCasino.jsx'
@@ -35,6 +36,7 @@ export default function Gigawatts() {
     const r = reglerGigawatts(mainJoueur, mainChronos, enJeu)
     let capsule = false
     if (r.rendu) banque.crediter(r.rendu, `21 Gigawatts : ${r.issue}`)
+    banque.noter('partie:gigawatts', ...(['gagne', 'naturel'].includes(r.issue) ? ['victoire:gigawatts'] : []), ...(r.issue === 'naturel' ? ['naturel'] : []))
     if (r.issue === 'naturel' && aleatoire() < GIGAWATTS.chanceCapsuleNaturel) {
       banque.gagnerCapsule('serendipite')
       capsule = true
@@ -56,6 +58,7 @@ export default function Gigawatts() {
     setMiseEnJeu(mise)
     setResultat(null)
     setPhase('joueur')
+    jouer('carte')
 
     if (estNaturel(j)) {
       setCacheeVisible(true)

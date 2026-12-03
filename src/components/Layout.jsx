@@ -5,6 +5,8 @@ import BonusQuotidien from './BonusQuotidien.jsx'
 import CoffreLepine from './CoffreLepine.jsx'
 import CompteurAnime from './CompteurAnime.jsx'
 import Chronos from './Chronos.jsx'
+import BoutonSon from './BoutonSon.jsx'
+import PanneauJury from './PanneauJury.jsx'
 import { useBanque } from '../banque/contexte.js'
 import { COFFRE } from '../config/casino.js'
 
@@ -13,6 +15,7 @@ const LIENS = [
   { to: '/salon', label: 'Salon' },
   { to: '/boutique', label: 'Boutique' },
   { to: '/album', label: 'Album' },
+  { to: '/profil', label: 'Profil' },
 ]
 
 /** Coque de l'application : barre de navigation éditoriale, pied de page, Chronos et coffre caché. */
@@ -23,6 +26,11 @@ export default function Layout() {
   const [coffre, setCoffre] = useState(null) // { butin } quand la fenêtre est ouverte
   const [defile, setDefile] = useState(false) // la page a défilé : la barre prend un fond
   const [menuOuvert, setMenuOuvert] = useState(false)
+  // Mode Inspecteur : ouvert d'office si l'adresse contient ?jury=1 (cahier §5).
+  const [jury, setJury] = useState(() => {
+    const auto = new URLSearchParams(window.location.search).get('jury') === '1'
+    return { ouvert: auto, auto }
+  })
 
   // Changement de page : on remonte en haut.
   // Accolades obligatoires : scrollTo renvoie une promesse dans les navigateurs récents,
@@ -78,6 +86,7 @@ export default function Layout() {
           </Link>
 
           <div className="entete__banque">
+            <BoutonSon />
             <BonusQuotidien compact />
             <Link to="/album" className="solde" aria-label={`${solde} Éclats de Mémoire — voir l'album`}>
               <EclatToken size={22} title="" />
@@ -104,6 +113,8 @@ export default function Layout() {
 
       <Chronos />
 
+      {jury.ouvert && <PanneauJury auto={jury.auto} onFermer={() => setJury({ ouvert: false, auto: false })} />}
+
       {coffre && <CoffreLepine butin={coffre.butin} onFermer={() => setCoffre(null)} />}
 
       <footer className="pied">
@@ -111,13 +122,17 @@ export default function Layout() {
           <div>
             <p className="logo__nom">Salon de la Sérendipité</p>
             <p className="doux petit">Nuit de l'Informatique — Musée des Réussites de l'Humanité, 2006–2046.</p>
+            <p className="doux petit">Jeu sans argent réel. Les Éclats de Mémoire n'ont aucune valeur hors du musée.</p>
           </div>
           <nav className="pied__liens" aria-label="Liens secondaires">
             <Link to="/musee">Le Musée</Link>
             <Link to="/charte">Charte graphique</Link>
+            <Link to="/coulisses">Les coulisses du hasard</Link>
+            <Link to="/atelier">Atelier de fusion</Link>
+            <button type="button" className="pied__inspecteur" onClick={() => setJury({ ouvert: true, auto: false })}>Mode Inspecteur</button>
           </nav>
           {/* Bouton discret « Mode Inspecteur » : branché à l'étape 8 (?jury=1) */}
-          <span className="surtitre pied__version">v0.6 · CGI × iGaming</span>
+          <span className="surtitre pied__version">v0.7 · Salon complet</span>
         </div>
       </footer>
     </>

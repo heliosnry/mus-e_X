@@ -3,6 +3,7 @@
  * L'état est sauvegardé dans le localStorage du navigateur : il survit au rechargement de la page.
  */
 import { BANQUE } from '../config/casino.js'
+import { BONUS_COLLECTION, JURY, RECOMPENSE_MISSION } from '../config/progression.js'
 
 export const CLE_STOCKAGE = 'salon-serendipite:banque:v2'
 const TAILLE_JOURNAL = 30
@@ -15,6 +16,13 @@ export const ETAT_INITIAL = {
   dernierBonus: null,          // 'AAAA-MM-JJ' du dernier bonus quotidien
   coffreOuvert: false,         // Coffre Lépine déjà pillé ?
   journal: [{ date: null, montant: BANQUE.depart, motif: 'Éclats de bienvenue' }],
+  // Progression (ajoutée après coup : complétée au chargement des anciennes sauvegardes)
+  compteurs: {},               // événement → nombre (parties, victoires, jackpots…)
+  plusGrosGain: 0,
+  avatar: 'visiteur',
+  missions: { jour: null, depart: {}, reclamees: [] }, // depart = compteurs au début du jour
+  bonusCollection: [],         // ids des collections déjà récompensées
+  jury: { actif: false, forcerSecret: false },
 }
 
 /** Ajoute une ligne au journal et met à jour le solde. */
@@ -30,8 +38,69 @@ function ajouterCarte(etat, id) {
 
 export function reducteur(etat, action) {
   switch (action.type) {
-    case 'crediter':
-      return action.montant > 0 ? mouvement(etat, action.montant, action.motif) : etat
+    case 'crediter': {
+      if (action.montant <= 0) return etat
+      const suivant = mouvement(etat, action.montant, action.motif)
+      return action.jeu ? { ...suivant, plusGrosGain: Math.max(etat.plusGrosGain ?? 0, action.montant) } : suivant
+    }
+
+    case 'noter': {
+      // Événements de jeu : alimentent statistiques, missions et succès.
+      const compteurs = { ...etat.compteurs }
+      for (const e of action.evenements) compteurs[e] = (compteurs[e] ?? 0) + 1
+      return { ...etat, compteurs }
+    }
+
+    case 'nouveauJour':
+      if (etat.missions?.jour === action.jour) return etat
+      return { ...etat, missions: { jour: action.jour, depart: { ...etat.compteurs }, reclamees: [] } }
+
+    case 'reclamerMission': {
+      if (etat.missions.reclamees.includes(action.id)) return etat
+      const reclamees = [...etat.missions.reclamees, action.id]
+      let suivant = mouvement(etat, RECOMPENSE_MISSION, `Mission : ${action.texte}`)
+      suivant = { ...suivant, missions: { ...etat.missions, reclamees }, compteurs: { ...suivant.compteurs, mission: (suivant.compteurs.mission ?? 0) + 1 } }
+      // Les 3 missions du jour accomplies : une Capsule Sérendipité en prime.
+      if (reclamees.length === 3) suivant = { ...suivant, capsules: { ...suivant.capsules, serendipite: (suivant.capsules.serendipite ?? 0) + 1 } }
+      return suivant
+    }
+
+    case 'reclamerCollection': {
+      if (etat.bonusCollection.includes(action.id)) return etat
+      const suivant = mouvement(etat, BONUS_COLLECTION.eclats, `Collection complète : ${action.nom}`)
+      return {
+        ...suivant,
+        bonusCollection: [...etat.bonusCollection, action.id],
+        capsules: { ...suivant.capsules, serendipite: (suivant.capsules.serendipite ?? 0) + (BONUS_COLLECTION.capsule ? 1 : 0) },
+      }
+    }
+
+    case 'choisirAvatar':
+      return { ...etat, avatar: action.id }
+
+    case 'fusionner': {
+      // Retire un exemplaire de chaque doublon consommé (il en reste toujours au moins un), ajoute la nouvelle carte.
+      const collection = { ...etat.collection }
+      for (const id of action.retraits) {
+        if ((collection[id] ?? 0) < 2) return etat
+        collection[id] -= 1
+      }
+      const avecCarte = ajouterCarte({ ...etat, collection }, action.carteId)
+      return { ...avecCarte, compteurs: { ...etat.compteurs, fusion: (etat.compteurs.fusion ?? 0) + 1 } }
+    }
+
+    case 'activerJury':
+      if (etat.jury.actif) return etat
+      return { ...mouvement(etat, JURY.credit, 'Mode Inspecteur (jury)'), jury: { ...etat.jury, actif: true } }
+
+    case 'jurySecret':
+      return { ...etat, jury: { ...etat.jury, forcerSecret: action.valeur } }
+
+    case 'remplirCollection': { // mode jury : ajoute les cartes manquantes
+      const collection = { ...etat.collection }
+      for (const id of action.ids) if (!collection[id]) collection[id] = 1
+      return { ...etat, collection }
+    }
 
     case 'debiter':
       // Jamais de solde négatif : l'opération est refusée.
@@ -104,7 +173,8 @@ export function charger(texte) {
   try {
     const brut = texte !== undefined ? texte : localStorage.getItem(CLE_STOCKAGE)
     const etat = brut ? JSON.parse(brut) : null
-    return estValide(etat) ? etat : ETAT_INITIAL
+    // Les sauvegardes antérieures reçoivent les nouveaux champs avec leur valeur par défaut.
+    return estValide(etat) ? { ...ETAT_INITIAL, ...etat, jury: { ...ETAT_INITIAL.jury, ...etat.jury } } : ETAT_INITIAL
   } catch {
     return ETAT_INITIAL // navigation privée, stockage bloqué, JSON invalide…
   }

@@ -4,6 +4,7 @@ import { useBanque } from '../banque/contexte.js'
 import { BOURSE, MISES } from '../config/casino.js'
 import { EVENEMENTS } from '../data/index.js'
 import { aleatoire, pasBourse } from '../casino/moteur.js'
+import { jouer } from '../son/sons.js'
 import ChoixMise from '../components/ChoixMise.jsx'
 
 const KRACHS = EVENEMENTS.filter((e) => e.type === 'krach')
@@ -46,10 +47,13 @@ export default function Bourse() {
     if (type === 'encaisse') {
       const gain = Math.round(p.mise * valeur)
       banqueRef.current.crediter(gain, `Bourse : encaissé à ${formater(valeur)}`)
+      banqueRef.current.noter('partie:bourse', 'victoire:bourse', ...(valeur >= 3 ? ['bourse:x3'] : []))
       const secrete = valeur.toFixed(2) === BOURSE.cibleSecrete.toFixed(2) ? banqueRef.current.debloquer('bourse_cygne_noir') : null
       setResultat({ type, gain, valeur, mise: p.mise, secrete, cle: Date.now() })
     } else {
       setCours(0)
+      jouer('krach')
+      banqueRef.current.noter('partie:bourse')
       setTrace((t) => [...t, 0])
       setResultat({ type, valeur: p.cours, mise: p.mise, evt: auHasard(KRACHS), cle: Date.now() })
     }

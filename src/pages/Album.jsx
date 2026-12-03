@@ -4,6 +4,7 @@ import { BANQUE } from '../config/casino.js'
 import { INVENTIONS, SECRETES } from '../data/index.js'
 import TcgCard from '../components/TcgCard.jsx'
 import DosCarte from '../components/DosCarte.jsx'
+import Collections from '../components/Collections.jsx'
 
 /** Album d'Archiviste : cartes 01/20 à 20/20, puis les 5 cartes secrètes. */
 export default function Album() {
@@ -28,6 +29,7 @@ export default function Album() {
               Recycler {doublons} doublon{doublons > 1 ? 's' : ''} · +{doublons * BANQUE.recyclageDoublon} Éclats
             </button>
           )}
+          <Link to="/atelier" className="btn btn--vip">Atelier de fusion</Link>
           <Link to="/boutique" className="btn btn--lien">Ouvrir des capsules</Link>
         </div>
       </header>
@@ -51,6 +53,8 @@ export default function Album() {
           ))}
         </ul>
       </section>
+
+      <Collections />
 
       <section aria-labelledby="t-secretes">
         <h2 id="t-secretes">Anomalies secrètes</h2>

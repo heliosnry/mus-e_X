@@ -44,6 +44,14 @@ Tous les réglages (départ, bonus, prix, gains, probabilités) sont dans `src/c
 - **TCG** : `/boutique` (Capsule Archives 100, Horizon 150, Sérendipité gagnée au casino). Ouverture en plein écran :
   la capsule tremble, éclate (flash + particules aux couleurs de la rareté, rayons pour les cartes rares) puis la carte se retourne ;
   `/album` (20 cartes + 5 anomalies secrètes, recyclage des doublons à 25 Éclats).
+- **Mines des brevets** (`/salon/mines`) : grille de 25 brevets, multiplicateur juste à 97 % (`src/casino/mines.js`).
+- **Progression** (`src/config/progression.js`) : missions du jour (Salon, Profil), succès et avatars (`/profil`),
+  bonus de collection (Album), Atelier de fusion 3 doublons → rareté supérieure (`/atelier`).
+- **Les coulisses du hasard** (`/coulisses`) : taux de redistribution simulés dans le navigateur, loi des grands nombres,
+  message « jeu responsable ».
+- **Mode Inspecteur** (`?jury=1` ou lien en pied de page) : +1 000 Éclats, carte secrète garantie au prochain tirage de la
+  machine, album rempli, cartes secrètes révélées, réinitialisation.
+- **Son** (`src/son/sons.js`) : synthétiseur Web Audio, coupé par défaut, bouton Son / Muet dans l'en-tête.
 - **Jeux de cartes contre Chronos** : Bataille de Brevets (`/salon/brevets`, poker à 3 cartes avec bluff) et
   21 Gigawatts (`/salon/gigawatts`, blackjack). Moteur dans `src/casino/cartes.js`, répliques dans `src/casino/repliques.js`.
 - **Casino** (`/salon`) : Roulette Temporelle à 15 cases avec bille (`/salon/roulette`), Bourse de l'Innovation (`/salon/bourse`)

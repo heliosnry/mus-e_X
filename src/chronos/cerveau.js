@@ -239,6 +239,36 @@ export function creerChronos({ inventions, secretes, historique, evenements }) {
     const manquantes = inventions.filter((c) => !ctx.possede(c.id))
     const secretesTrouvees = secretes.filter((c) => ctx.possede(c.id)).length
     switch (id) {
+      case 'mines':
+        return {
+          texte: "Aux Mines des brevets, 25 brevets sont posés face cachée, et quelques-uns cachent un défaut de fabrication. Chaque brevet sûr fait monter le multiplicateur ; un défaut, et la mise est perdue.\nLe calcul est juste : le multiplicateur vaut 0,97 divisé par la probabilité d'avoir survécu jusque-là. Quelle que soit votre stratégie, vous récupérez en moyenne 97 % de la mise.",
+          liens: [{ to: '/salon/mines', label: 'Mines des brevets' }],
+          suggestions: ['Les jeux sont-ils truqués ?', 'Un conseil ?'],
+        }
+      case 'atelier':
+        return {
+          texte: `À l'Atelier du Concours Lépine, trois doublons d'une même rareté se fusionnent en une carte de la rareté supérieure. Vous en avez ${ctx.doublons} en tout. Seuls les exemplaires en trop sont utilisés : vous ne perdez jamais une carte.`,
+          liens: [{ to: '/atelier', label: "Aller à l'atelier" }],
+          suggestions: ['Il me manque quelles cartes ?'],
+        }
+      case 'missions':
+        return {
+          texte: "Chaque jour, trois missions vous attendent : jouer, gagner, ouvrir une capsule… Chacune rapporte 150 Éclats, et les trois réunies offrent une Capsule Sérendipité. Retrouvez-les dans le Salon ou sur votre profil.",
+          liens: [{ to: '/profil', label: 'Mon profil' }],
+          suggestions: ['Quels succès puis-je obtenir ?'],
+        }
+      case 'succes':
+        return {
+          texte: "Votre profil rassemble vos statistiques, vos succès — Premier pas, Jackpot, Bluff démasqué, Roi des 21 Gigawatts… — et vos avatars. Chaque avatar se débloque avec un succès.",
+          liens: [{ to: '/profil', label: 'Mon profil' }],
+          suggestions: ['Quelles sont les missions du jour ?'],
+        }
+      case 'coulisses':
+        return {
+          texte: "Rien n'est truqué, mais tout est réglé : chaque jeu rend un peu moins qu'il ne reçoit, entre 88 et 97 % selon le jeu. La page « Les coulisses du hasard » le prouve en jouant des milliers de parties sous vos yeux. Et rappelez-vous : ici, aucun argent réel.",
+          liens: [{ to: '/coulisses', label: 'Les coulisses du hasard' }],
+          suggestions: ["C'est quoi le taux de redistribution ?"],
+        }
       case 'brevets':
         return {
           texte: `À la Bataille de Brevets, nous recevons trois inventions chacun. Vous misez une ante, puis vous passez, suivez ou relancez.
@@ -409,6 +439,9 @@ Et trois 7 alignés ouvrent une faille temporelle… La machine se cache aussi s
 
     // 5. Listes explicites (« toutes les inventions », « les inventions de santé »).
     if (LISTE.test(q) && !trouverCarte(m)) return avecMemoire(chercherListe(q, m))
+
+    // « Atelier de fusion » ne parle pas de la fusion nucléaire (carte 15/20).
+    if (/\b(atelier|fusionner|fusionne|fusions)\b/.test(q)) return avecMemoire(sujet('atelier', q, ctx, h))
 
     // 6. Une invention précise.
     const carte = trouverCarte(m)

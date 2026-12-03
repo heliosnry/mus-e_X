@@ -49,6 +49,11 @@ export const THEMES = [
 
 /** Sujets reconnus, dans l'ordre où Chronos les teste (le premier qui correspond gagne). */
 export const SUJETS = [
+  { id: 'mines', mots: ['mines', 'mine', 'demineur', 'defaut', 'defauts'] },
+  { id: 'atelier', mots: ['atelier', 'fusion', 'fusionner', 'fusions'] },
+  { id: 'missions', mots: ['mission', 'missions', 'defi', 'defis'] },
+  { id: 'succes', mots: ['succes', 'badge', 'badges', 'trophee', 'trophees', 'avatar', 'avatars', 'profil'] },
+  { id: 'coulisses', mots: ['coulisses', 'triche', 'truque', 'statistiques', 'responsable'] },
   { id: 'brevets', mots: ['bataille', 'brevets', 'poker', 'bluff', 'bluffer', 'bluffes', 'relancer', 'relance', 'coucher', 'ante'] },
   { id: 'gigawatts', mots: ['gigawatts', 'gigawatt', 'blackjack', '21', 'surchauffe', 'stabiliser', 'doubler', 'module', 'modules'] },
   { id: 'roulette', mots: ['roulette', 'roue', 'bille', 'amnesie', 'pari', 'parier', 'case', 'cases'] },

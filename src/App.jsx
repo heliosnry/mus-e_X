@@ -12,6 +12,10 @@ import FailleTemporelle from './pages/FailleTemporelle.jsx'
 import Machine from './pages/Machine.jsx'
 import BatailleBrevets from './pages/BatailleBrevets.jsx'
 import Gigawatts from './pages/Gigawatts.jsx'
+import Mines from './pages/Mines.jsx'
+import Atelier from './pages/Atelier.jsx'
+import Profil from './pages/Profil.jsx'
+import Coulisses from './pages/Coulisses.jsx'
 
 export default function App() {
   return (
@@ -29,6 +33,10 @@ export default function App() {
         <Route path="salon/machine" element={<Machine />} />
         <Route path="salon/brevets" element={<BatailleBrevets />} />
         <Route path="salon/gigawatts" element={<Gigawatts />} />
+        <Route path="salon/mines" element={<Mines />} />
+        <Route path="atelier" element={<Atelier />} />
+        <Route path="profil" element={<Profil />} />
+        <Route path="coulisses" element={<Coulisses />} />
         <Route path="boutique" element={<Boutique />} />
         <Route path="album" element={<Album />} />
         {/* Toute URL inexistante → Faille Temporelle (machine à sous cachée) */}

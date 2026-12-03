@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ROULETTE } from '../config/casino.js'
 import BonusQuotidien from '../components/BonusQuotidien.jsx'
+import Missions from '../components/Missions.jsx'
 
 // Cartes de jeu au format vertical 3:4, avec badges (codes iGaming).
 const JEUX = [
@@ -17,6 +18,13 @@ const JEUX = [
     texte: 'Approchez 21 GW sans faire surchauffer votre prototype.',
     visuel: 'carte',
     badges: [['live', 'Live'], ['nouveau', 'Nouveau']],
+  },
+  {
+    to: '/salon/mines',
+    titre: 'Mines des brevets',
+    texte: 'Retournez des brevets sûrs, encaissez avant le défaut de fabrication.',
+    visuel: '✖',
+    badges: [['hot', 'Hot'], ['nouveau', 'Nouveau']],
   },
   {
     to: '/salon/roulette',
@@ -87,6 +95,16 @@ export default function Salon() {
           </li>
         ))}
       </ul>
+
+      <section className="verre salon__missions" aria-labelledby="t-missions-salon">
+        <h2 id="t-missions-salon">Missions du jour</h2>
+        <Missions compact />
+      </section>
+
+      <p className="jeu-responsable-bandeau">
+        Jeu sans argent réel · les jeux sont réglés pour que la maison gagne à long terme ·{' '}
+        <Link to="/coulisses">voir les vraies probabilités</Link>
+      </p>
 
       <p className="doux petit salon__rumeur">
         On raconte aussi qu'un coffre du Concours Lépine dort quelque part dans le musée, et qu'il suffit de frapper
