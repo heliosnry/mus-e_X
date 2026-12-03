@@ -78,112 +78,184 @@
 /* ---------- Pages à venir ---------- */
 .a-venir { padding: var(--esp-12) var(--esp-8); max-width: 720px; }
 
-/* ---------- Musée (étape 3) ---------- */
-.musee__entete p, .salle header p { max-width: 70ch; }
-
+/* ---------- Éléments communs TCG & casino ---------- */
+.entete-page { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--esp-6); flex-wrap: wrap; }
+.entete-page p { max-width: 68ch; margin-bottom: 0; }
 .fil { font-size: var(--fs-sm); color: var(--texte-doux); }
 .fil a { color: var(--texte-doux); }
 .fil a:hover { color: var(--cyan-holo); }
 
-.progression {
+.gagne { color: var(--emeraude); font-weight: 700; }
+.perdu { color: var(--rouge-amnesie); font-weight: 700; }
+.secret { color: var(--neon-glitch); font-weight: 600; }
+
+/* ---------- Boutique ---------- */
+.capsules-boutique { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--esp-4); }
+.offre { display: grid; justify-items: center; gap: var(--esp-4); padding: var(--esp-8) var(--esp-6); text-align: center; }
+.offre p { margin: 0; }
+.offre__taux { list-style: none; margin: 0; padding: 0; width: 100%; font-size: var(--fs-xs); display: grid; gap: 2px; }
+.offre__taux li { display: flex; justify-content: space-between; border-bottom: 1px dashed rgb(148 163 184 / 0.15); padding: 2px 0; }
+
+.revelation { display: flex; align-items: center; gap: var(--esp-8); padding: var(--esp-8); flex-wrap: wrap; justify-content: center; }
+.revelation__texte { flex: 1 1 240px; }
+
+/* ---------- Album ---------- */
+.album__actions { display: flex; gap: var(--esp-3); flex-wrap: wrap; }
+.grille-album {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--esp-4);
-  padding: var(--esp-6);
+  grid-template-columns: repeat(auto-fill, minmax(var(--carte-largeur), 1fr));
+  gap: var(--esp-8) var(--esp-6);
+  justify-items: center;
 }
-.compteur { display: grid; gap: var(--esp-1); }
-.compteur__valeur { font-size: var(--fs-xl); font-weight: 700; color: var(--or-lepine); }
-.compteur__valeur small { font-size: var(--fs-sm); color: var(--texte-doux); font-weight: 400; }
+.album__emplacement { position: relative; }
+.album__exemplaires {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  z-index: 3;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--rayon-pill);
+  background: var(--or-lepine);
+  color: var(--texte-sombre);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
 
-.salles, .oeuvres { list-style: none; margin-bottom: 0; padding: 0; display: grid; gap: var(--esp-4); }
-.salles { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-.oeuvres { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+/* ---------- Salon : choix du jeu ---------- */
+.jeux { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--esp-4); }
+.jeu-tuile { display: grid; gap: var(--esp-2); padding: var(--esp-8); color: var(--texte); transition: transform var(--transition), box-shadow var(--transition); }
+.jeu-tuile:hover { text-decoration: none; transform: translateY(-3px); box-shadow: var(--ombre), var(--halo-emeraude); }
+.jeu-tuile h2, .jeu-tuile p { margin: 0; }
+.jeu-tuile__icone { font-size: 2.5rem; line-height: 1; color: var(--emeraude); }
+.jeu-tuile--bourse .jeu-tuile__icone { color: var(--cyan-holo); }
 
-.salle-tuile, .oeuvre-tuile {
+/* ---------- Jeux : mise en page ---------- */
+.jeu__grille { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr); gap: var(--esp-6); align-items: start; }
+.jeu__panneau { padding: var(--esp-6); display: grid; gap: var(--esp-4); }
+.jeu__panneau h1, .jeu__panneau p { margin: 0; }
+.jeu__resultat { min-height: 3.2rem; display: grid; gap: var(--esp-1); }
+.jeu__resultat p { margin: 0; }
+@media (max-width: 860px) { .jeu__grille { grid-template-columns: 1fr; } }
+
+.mises, .paris { border: 0; padding: 0; margin: 0; min-width: 0; }
+.mises { display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+.mises legend, .paris legend { margin-bottom: var(--esp-2); padding: 0; }
+.jeton-mise {
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  border: 2px dashed rgb(245 158 11 / 0.6);
+  background: rgb(245 158 11 / 0.08);
+  color: var(--or-lepine);
+  font-weight: 700;
+  transition: transform var(--transition), background var(--transition);
+}
+.jeton-mise:hover:not(:disabled) { transform: translateY(-2px); }
+.jeton-mise--actif { background: var(--or-lepine); color: var(--texte-sombre); border-style: solid; box-shadow: var(--halo-or); }
+.jeton-mise:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.paris { display: grid; gap: var(--esp-2); }
+.pari {
+  --c: var(--cyan-holo);
   display: grid;
-  gap: var(--esp-2);
-  height: 100%;
-  padding: var(--esp-6);
-  color: var(--texte);
-  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
-}
-.salle-tuile:hover, .oeuvre-tuile:hover {
-  text-decoration: none;
-  transform: translateY(-3px);
-  border-color: rgb(56 189 248 / 0.45);
-  box-shadow: var(--ombre), var(--halo-cyan);
-}
-.salle-tuile h2 { margin: 0; }
-.salle-tuile p { margin: 0; font-size: var(--fs-sm); }
-.salle-tuile__periode { font-size: var(--fs-xs); color: var(--cyan-holo); letter-spacing: 0.08em; }
-.salle-tuile--futur .salle-tuile__periode { color: var(--violet-plasma); }
-.salle-tuile__etat, .oeuvre-tuile__etat { font-size: var(--fs-xs); color: var(--texte-doux); }
-
-.oeuvre-tuile { align-content: start; }
-.oeuvre-tuile .doux { font-size: var(--fs-sm); }
-.oeuvre-tuile__meta { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); font-size: var(--fs-xs); color: var(--texte-doux); }
-.oeuvre-tuile--lue { border-color: rgb(16 185 129 / 0.4); }
-.oeuvre-tuile--lue .oeuvre-tuile__etat { color: var(--emeraude); }
-
-.pagination { display: flex; justify-content: space-between; gap: var(--esp-4); flex-wrap: wrap; font-family: var(--font-titre); }
-
-/* Fiche d'œuvre */
-.fiche__grille { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: var(--esp-4); }
-.fiche__texte { padding: var(--esp-8); }
-.fiche__meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--esp-3); font-size: var(--fs-sm); }
-.fiche__description { font-size: var(--fs-lg); line-height: 1.7; max-width: 62ch; }
-.fiche__lue { color: var(--emeraude); margin: 0; }
-.fiche__stats { padding: var(--esp-4); display: grid; gap: var(--esp-4); align-content: start; }
-.fiche__fenetre {
-  aspect-ratio: 4 / 3;
-  border-radius: var(--rayon-sm);
-  display: grid;
-  place-items: center;
-  font-size: var(--fs-2xl);
-  color: rgb(125 211 252 / 0.8);
-}
-.indicateur { display: grid; grid-template-columns: 1fr auto; gap: var(--esp-1) var(--esp-2); font-size: var(--fs-sm); }
-.indicateur .barre { grid-column: 1 / -1; }
-.indicateur--impact .barre__remplie { background: var(--cyan-holo); }
-.indicateur--serendipite .barre__remplie { background: var(--emeraude); }
-
-.archive { padding: var(--esp-6) var(--esp-8); border-color: rgb(245 158 11 / 0.35); scroll-margin-top: 90px; }
-.archive h2 { color: var(--or-lepine); font-size: var(--fs-lg); }
-.archive p { margin: 0; }
-.archive--fermee { border-style: dashed; border-color: rgb(148 163 184 / 0.3); }
-.archive--fermee h2 { color: var(--texte-doux); }
-
-.archive-scellee { border-color: rgb(240 171 252 / 0.4); }
-.archive-scellee blockquote { margin: 0 0 var(--esp-6); color: var(--neon-glitch); }
-
-@media (max-width: 760px) {
-  .fiche__grille { grid-template-columns: 1fr; }
-  .fiche__texte { padding: var(--esp-6); }
-}
-
-/* Quiz de salle */
-.quiz { padding: var(--esp-8); scroll-margin-top: 90px; }
-.quiz__entete { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-4); }
-.quiz__entete h2 { margin: 0; }
-.question { border: 0; padding: 0; margin: 0 0 var(--esp-6); min-width: 0; }
-.question legend { font-family: var(--font-titre); font-weight: 600; margin-bottom: var(--esp-3); padding: 0; }
-.question__choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--esp-2); }
-.choix {
-  display: flex;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: var(--esp-2);
+  gap: var(--esp-3);
   padding: var(--esp-2) var(--esp-3);
   border: 1px solid rgb(148 163 184 / 0.25);
+  border-left: 4px solid var(--c);
   border-radius: var(--rayon-sm);
   cursor: pointer;
-  transition: border-color var(--transition), background var(--transition);
 }
-.choix:hover { border-color: rgb(56 189 248 / 0.5); }
-.choix:has(input:checked) { border-color: var(--cyan-holo); background: rgb(56 189 248 / 0.08); }
-.choix input { accent-color: var(--cyan-holo); }
-.question:disabled .choix { cursor: default; }
-.choix--juste, .choix--juste:has(input:checked) { border-color: var(--emeraude); background: rgb(16 185 129 / 0.12); }
-.choix--faux, .choix--faux:has(input:checked) { border-color: var(--rouge-amnesie); background: rgb(239 68 68 / 0.1); }
-.question__explication { font-size: var(--fs-sm); margin: var(--esp-2) 0 0; }
-.quiz__resultat { display: flex; align-items: center; flex-wrap: wrap; gap: var(--esp-4); }
-.quiz__resultat strong { font-size: var(--fs-xl); color: var(--or-lepine); }
+.pari:has(input:checked) { background: color-mix(in srgb, var(--c) 14%, transparent); border-color: var(--c); }
+.pari input { accent-color: var(--c); }
+.pari--horizon { --c: var(--violet-plasma); }
+.pari--serendipite { --c: var(--emeraude); }
+.pari--lepine { --c: var(--or-lepine); }
+
+.champ { display: grid; gap: var(--esp-1); }
+.champ input {
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--rayon-sm);
+  border: 1px solid rgb(148 163 184 / 0.3);
+  background: var(--obsidienne);
+  color: var(--texte);
+  font-size: var(--fs-base);
+}
+.btn--grand { font-size: var(--fs-lg); padding: 1rem 1.5rem; justify-content: center; }
+
+.historique { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.historique li { padding: 0.1rem 0.45rem; border-radius: var(--rayon-sm); font-size: var(--fs-xs); color: #fff; background: var(--ardoise-clair); }
+.historique--haut { color: var(--emeraude) !important; }
+.historique--bas { color: var(--rouge-amnesie) !important; }
+
+/* ---------- Roulette ---------- */
+.roue { position: relative; width: min(100%, 460px); margin-inline: auto; aspect-ratio: 1; }
+.roue__disque {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px #1e293b, 0 0 0 8px var(--or-lepine), var(--ombre), var(--halo-or);
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.15, 0.85, 0.2, 1);
+}
+.roue__texte { fill: #fff; font-family: var(--font-mono); font-size: 10px; font-weight: 700; }
+.roue__centre { fill: var(--or-lepine); font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
+.roue__pointeur {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  z-index: 2;
+  translate: -50% 0;
+  border: 14px solid transparent;
+  border-top: 24px solid var(--texte);
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6));
+}
+
+/* ---------- Bourse ---------- */
+.graphe { position: relative; padding: var(--esp-4); overflow: hidden; }
+.graphe__svg { width: 100%; height: 320px; display: block; }
+.graphe__grille { stroke: rgb(56 189 248 / 0.1); stroke-width: 1; }
+.graphe__ligne { fill: none; stroke: var(--cyan-holo); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.graphe__aire { fill: rgb(56 189 248 / 0.12); stroke: none; }
+.graphe__valeur {
+  position: absolute;
+  top: var(--esp-6);
+  left: var(--esp-8);
+  font-size: var(--fs-3xl);
+  font-weight: 700;
+  color: var(--cyan-holo);
+  display: grid;
+}
+.graphe__valeur small { font-size: var(--fs-lg); letter-spacing: 0.3em; }
+.graphe__indice { position: absolute; bottom: var(--esp-4); right: var(--esp-6); margin: 0; font-size: var(--fs-xs); }
+.graphe--krach .graphe__ligne { stroke: var(--rouge-amnesie); }
+.graphe--krach .graphe__aire { fill: rgb(239 68 68 / 0.12); }
+.graphe--krach .graphe__valeur { color: var(--rouge-amnesie); animation: glitch-texte 0.6s steps(1) 2; }
+.graphe--encaisse .graphe__ligne { stroke: var(--emeraude); }
+.graphe--encaisse .graphe__valeur { color: var(--emeraude); }
+
+/* ---------- Faille Temporelle (404) ---------- */
+.faille { display: grid; justify-items: center; text-align: center; }
+.faille__titre { animation: glitch-texte 2.4s steps(1) infinite; }
+.machine { display: grid; justify-items: center; gap: var(--esp-6); padding: var(--esp-8); border-color: rgb(240 171 252 / 0.35); width: min(100%, 520px); }
+.machine__rouleaux { display: flex; gap: var(--esp-3); }
+.rouleau {
+  width: 92px;
+  height: 110px;
+  display: grid;
+  place-items: center;
+  font-size: 3rem;
+  border-radius: var(--rayon);
+  background: linear-gradient(180deg, #020617, #1e293b 50%, #020617);
+  border: 2px solid rgb(245 158 11 / 0.5);
+  box-shadow: inset 0 6px 12px rgb(0 0 0 / 0.6);
+}
+.rouleau--tourne span { filter: blur(1.5px); }
+.machine__gains { border-collapse: collapse; font-size: var(--fs-sm); }
+.machine__gains caption { margin-bottom: var(--esp-2); }
+.machine__gains td { padding: 2px var(--esp-3); border-bottom: 1px dashed rgb(148 163 184 / 0.15); }
+.machine__gains td:last-child { text-align: right; color: var(--or-lepine); }

@@ -1,7 +1,10 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, Link, useLocation } from 'react-router-dom'
 import EclatToken from './EclatToken.jsx'
+import BonusQuotidien from './BonusQuotidien.jsx'
+import CoffreLepine from './CoffreLepine.jsx'
 import { useBanque } from '../banque/contexte.js'
+import { COFFRE } from '../config/casino.js'
 
 const LIENS = [
   { to: '/musee', label: 'Musée' },
@@ -13,23 +16,34 @@ const LIENS = [
 
 /** Coque de l'application : en-tête vitré, navigation, solde d'Éclats, pied de page. */
 export default function Layout() {
-  const { solde, gain } = useBanque()
-  const { pathname, hash } = useLocation()
+  const { solde, gain, ouvrirCoffre } = useBanque()
+  const { pathname } = useLocation()
+  const clics = useRef([])
+  const [coffre, setCoffre] = useState(null) // { butin } quand la fenêtre est ouverte
 
-  // Changement de page : on remonte en haut, sauf si le lien vise une ancre (#archives, #quiz).
+  // Changement de page : on remonte en haut.
+  // Accolades obligatoires : scrollTo renvoie une promesse dans les navigateurs récents,
+  // et React prendrait toute valeur renvoyée pour une fonction de nettoyage.
   useEffect(() => {
-    const cible = hash && document.getElementById(hash.slice(1))
-    if (cible) cible.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    else window.scrollTo(0, 0)
-  }, [pathname, hash])
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  // Coffre du Concours Lépine : 7 clics sur le logo en moins de 2,5 secondes.
+  function clicLogo() {
+    const maintenant = Date.now()
+    clics.current = [...clics.current, maintenant].filter((t) => maintenant - t < COFFRE.delaiMs)
+    if (clics.current.length >= COFFRE.clics) {
+      clics.current = []
+      setCoffre({ butin: ouvrirCoffre() })
+    }
+  }
 
   return (
     <>
       <a href="#contenu" className="sr-only">Aller au contenu</a>
       <header className="entete">
         <div className="conteneur entete__inner">
-          {/* Le logo deviendra le déclencheur du Coffre Concours Lépine (7 clics, étape 7) */}
-          <Link to="/" className="logo" aria-label="Accueil — Le Salon de la Sérendipité">
+          <Link to="/" className="logo" aria-label="Accueil — Le Salon de la Sérendipité" onClick={clicLogo}>
             <EclatToken size={38} title="" />
             <span className="logo__nom">
               Salon de la Sérendipité
@@ -45,16 +59,19 @@ export default function Layout() {
             ))}
           </nav>
 
-          <div className="solde" role="status" aria-label={`${solde} Éclats de Mémoire`}>
-            <EclatToken size={24} title="" />
-            <span>{solde.toLocaleString('fr-FR')}</span>
-            {/* La clé change à chaque gain : React recrée l'élément et l'animation repart. */}
-            {gain && (
-              <span key={gain.cle} className={`solde__gain${gain.montant < 0 ? ' solde__gain--perte' : ''}`} aria-hidden="true">
-                {gain.montant > 0 ? '+' : ''}
-                {gain.montant}
-              </span>
-            )}
+          <div className="entete__banque">
+            <BonusQuotidien compact />
+            <div className="solde" role="status" aria-label={`${solde} Éclats de Mémoire`}>
+              <EclatToken size={24} title="" />
+              <span>{solde.toLocaleString('fr-FR')}</span>
+              {/* La clé change à chaque mouvement : React recrée l'élément et l'animation repart. */}
+              {gain && (
+                <span key={gain.cle} className={`solde__gain${gain.montant < 0 ? ' solde__gain--perte' : ''}`} aria-hidden="true">
+                  {gain.montant > 0 ? '+' : ''}
+                  {gain.montant}
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </header>
@@ -63,11 +80,13 @@ export default function Layout() {
         <Outlet />
       </main>
 
+      {coffre && <CoffreLepine butin={coffre.butin} onFermer={() => setCoffre(null)} />}
+
       <footer className="pied">
         <div className="conteneur pied__inner">
           <span>Nuit de l'Informatique — Le Salon de la Sérendipité &amp; TCG (2006–2046)</span>
           {/* Bouton discret « Mode Inspecteur » : branché à l'étape 8 (?jury=1) */}
-          <span className="mono">v0.3 · étape 3</span>
+          <span className="mono">v0.3 · TCG &amp; casino</span>
         </div>
       </footer>
     </>

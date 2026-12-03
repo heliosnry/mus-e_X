@@ -11,6 +11,7 @@ npm run dev      # http://localhost:5173
 npm run build    # build de production dans dist/
 npm run check:data   # vérifie la cohérence des données statiques
 npm run data:market  # régénère market_history.json (déterministe)
+npm run check:casino # simule les jeux et affiche leur taux de redistribution
 ```
 
 ## Données statiques (étape 2)
@@ -23,17 +24,21 @@ npm run data:market  # régénère market_history.json (déterministe)
   Fichier **généré** par `scripts/generer-market-history.mjs` : ne pas l'éditer à la main.
 - `src/data/index.js` : seul point d'accès aux données pour les composants (`getCarte`, `getSalle`, `cartesDeCapsule`…).
 
-## Musée et banque d'Éclats (étape 3)
+## Banque, TCG et casino
 
-- Routes : `/musee` (hall et progression), `/musee/salle/:salleId` (5 œuvres + quiz), `/musee/:id` (fiche ;
-  `#archives` ouvre directement l'archive secrète). Les cartes secrètes `sec_*` affichent une « archive scellée ».
-- Lire une fiche : **+20 Éclats** une seule fois, et l'archive secrète s'ouvre.
-  Quiz de salle sans faute : **+100 Éclats** une seule fois (on peut rejouer).
-- `src/banque/etat.js` : logique pure (réducteur) et sauvegarde dans `localStorage`
-  (clé `salon-serendipite:banque:v1`). Le solde ne peut jamais devenir négatif.
-- `src/banque/BanqueProvider.jsx` + `useBanque()` (`src/banque/contexte.js`) : `solde`, `lire`, `reussirQuiz`,
-  `crediter`, `debiter` (renvoie `false` si le solde est insuffisant, pour la boutique de l'étape 4), `reinitialiser`.
-- Pour repartir de zéro : dans la console du navigateur, `localStorage.removeItem('salon-serendipite:banque:v1')`.
+Tous les réglages (départ, bonus, prix, gains, probabilités) sont dans `src/config/casino.js` et `src/config/capsules.js`.
+`npm run check:casino` simule 200 000 parties par jeu et affiche le taux de redistribution (sous 100 % : la maison gagne).
+
+- **Banque** (`src/banque/`) : 300 Éclats de bienvenue, bonus quotidien de 200 Éclats, sauvegarde `localStorage`
+  (clé `salon-serendipite:banque:v2`), synchronisée entre onglets. Le solde ne peut jamais devenir négatif.
+  Pour repartir de zéro : `localStorage.removeItem('salon-serendipite:banque:v2')` dans la console.
+- **TCG** : `/boutique` (Capsule Archives 100, Horizon 150, Sérendipité gagnée au casino ; retournement 3D),
+  `/album` (20 cartes + 5 anomalies secrètes, recyclage des doublons à 25 Éclats).
+- **Casino** (`/salon`) : Roulette Temporelle à 15 cases (`/salon/roulette`) et Bourse de l'Innovation (`/salon/bourse`).
+- **Bonus cachés** : machine à sous sur toute URL inexistante (page 404), Coffre du Concours Lépine (7 clics rapides sur le logo).
+- **Cartes secrètes** : 21/20 = deux sabliers ⌛ à la machine à sous · 22/20 = Coffre Lépine · 23/20 = la bille s'arrête sur ★ ·
+  24/20 = encaisser à ×7.77 à la Bourse · 25/20 = IA Chronos (plus tard).
+- La logique des jeux est pure (`src/casino/moteur.js`) : testable sans navigateur.
 
 ## Structure
 
@@ -61,9 +66,10 @@ vercel.json          ← routes SPA sur Vercel
 
 - [x] 1. Initialiser le projet et intégrer la DA
 - [x] 2. Données statiques (`museum_data.json`, `market_history.json`)
-- [x] 3. Musée + banque d'Éclats (localStorage)
-- [ ] 4. Boutique, Capsules, Album TCG
-- [ ] 5. Roulette Temporelle + Bourse de l'Innovation
+- [x] 3. Banque d'Éclats (localStorage, bonus quotidien)
+- [x] 4. Boutique, Capsules, Album TCG
+- [x] 5. Roulette Temporelle + Bourse de l'Innovation
+- [x] 7. Bonus casino & cartes secrètes (machine à sous 404, Coffre Lépine)
+- [ ] Musée (salles, fiches, quiz)
 - [ ] 6. IA « Chronos »
-- [ ] 7. Bonus casino & cartes secrètes
 - [ ] 8. Mode jury, accessibilité, déploiement

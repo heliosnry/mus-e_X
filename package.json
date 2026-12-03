@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "data:market": "node scripts/generer-market-history.mjs",
     "check:data": "node scripts/verifier-donnees.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:casino": "node scripts/simuler-casino.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
