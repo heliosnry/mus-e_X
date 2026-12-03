@@ -53,7 +53,7 @@ export default function Roulette() {
       if (gain) banque.crediter(gain, `Roulette : ${caseTiree.label}`)
       const capsule = gain > 0 && pariJoue === 'serendipite'
       if (capsule) banque.gagnerCapsule('serendipite')
-      const secrete = caseTiree.famille === 'serendipite' ? banque.debloquer('roulette_serendipite') : null
+      const secrete = null // les cartes secrètes de la roulette arrivent avec la nouvelle roulette (étape 5)
       setResultat({ caseTiree, index, gain, mise: miseJouee, capsule, secrete, cle: Date.now() })
       setHistorique((h) => [caseTiree, ...h].slice(0, 12))
       setEnCours(false)

@@ -47,7 +47,7 @@ export default function Bourse() {
     if (type === 'encaisse') {
       const gain = Math.round(p.mise * valeur)
       banqueRef.current.crediter(gain, `Bourse : encaissé à ${formater(valeur)}`)
-      const secrete = valeur.toFixed(2) === BOURSE.cibleSecrete.toFixed(2) ? banqueRef.current.debloquer('bourse_777') : null
+      const secrete = valeur.toFixed(2) === BOURSE.cibleSecrete.toFixed(2) ? banqueRef.current.debloquer('bourse_cygne_noir') : null
       setResultat({ type, gain, valeur, mise: p.mise, secrete, cle: Date.now() })
     } else {
       setCours(0)

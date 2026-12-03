@@ -1,11 +1,11 @@
 /**
- * Génère src/data/market_history.json — historique de la « Bourse de l'Innovation ».
+ * Génère src/data/nova_history.json — indice fictif NOVA-40 (2006–2046) utilisé par Chronos.
  *
  * Les séries sont FICTIVES mais reproductibles : même graine → mêmes chiffres.
  * Chaque secteur suit une tendance annuelle + un bruit aléatoire + les chocs
  * des événements listés plus bas (krachs et envolées).
  *
- *   node scripts/generer-market-history.mjs
+ *   node scripts/generer-nova-history.mjs
  */
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -97,7 +97,7 @@ const sortie = {
     annee_charniere: CHARNIERE,
     avertissement:
       "Indices fictifs inspirés d'événements réels jusqu'en 2025, puis projections. Aucune valeur n'est une donnée de marché réelle.",
-    genere_par: 'scripts/generer-market-history.mjs',
+    genere_par: 'scripts/generer-nova-history.mjs',
     graine: GRAINE,
   },
   indices: [
@@ -112,6 +112,6 @@ const sortie = {
   })),
 }
 
-const cible = fileURLToPath(new URL('../src/data/market_history.json', import.meta.url))
+const cible = fileURLToPath(new URL('../src/data/nova_history.json', import.meta.url))
 writeFileSync(cible, JSON.stringify(sortie, null, 2) + '\n')
-console.log(`market_history.json : ${annees.length} années, ${EVENEMENTS.length} événements.`)
+console.log(`nova_history.json : ${annees.length} années, ${EVENEMENTS.length} événements.`)

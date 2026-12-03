@@ -7,7 +7,7 @@ import { creerChronos } from '../src/chronos/cerveau.js'
 
 const lire = (f) => JSON.parse(readFileSync(new URL(`../src/data/${f}`, import.meta.url), 'utf8'))
 const musee = lire('museum_data.json')
-const bourse = lire('market_history.json')
+const bourse = lire('nova_history.json')
 const chronos = creerChronos({
   inventions: musee.inventions,
   secretes: musee.secretes,
@@ -16,7 +16,7 @@ const chronos = creerChronos({
 })
 
 // Partie fictive : 3 cartes possédées, bonus disponible.
-const possedees = new Set(['inv_02', 'inv_04', 'sec_22'])
+const possedees = new Set(['inv_02', 'inv_04', 'sec_23'])
 const ctx = { solde: 340, possede: (id) => possedees.has(id), bonusDisponible: true, doublons: 2, date: new Date(2046, 0, 19) }
 const h = () => 0 // hasard figé : toujours la première variante
 
@@ -41,14 +41,15 @@ const CAS = [
   ['la rouelette', 'Roulette Temporelle'],
   // Cartes secrètes
   ['Le bug de 2038 ?', 'Cette archive est scellée'],
-  ['Le concours Lépine de 1901', 'Le Premier Concours Lépine'],
+  ['le mouvement perpétuel', 'Le Mouvement Perpétuel'],
+  ['la pénicilline de Fleming', 'Cette archive est scellée'],
   // Années
   ["Que s'est-il passé en 2008 ?", 'Crise des subprimes'],
   ['et en 2015', 'Fusée réutilisable'],
   ['2050', 'au-delà de 2046'],
   // Listes, thèmes, records
-  ['Les inventions de santé ?', 'Santé & biologie (6)'],
-  ["parle moi d'energie", 'Énergie & climat'],
+  ['Les inventions de santé ?', 'Santé & Vivant (6)'],
+  ["parle moi d'energie", 'Énergie & Climat (4)'],
   ['Liste des inventions', 'Toutes les inventions du musée (20)'],
   ['Combien y a-t-il d inventions ?', 'expose 20 inventions'],
   ['les inventions des années 2010', 'années 2010'],
@@ -86,7 +87,7 @@ const CAS = [
   ['par où commencer ?', 'itinéraire'],
   ['au revoir', 'Au revoir'],
   ['Qui es-tu ?', 'Je suis Chronos'],
-  ['Qui es-tu vraiment ?', 'Anomalie de récursion'],
+  ['Qui es-tu vraiment ?', 'trois hologrammes'],
   ['blablabla zorglub', 'Mes archives restent muettes'],
 ]
 
@@ -131,13 +132,6 @@ for (const conversation of CONVERSATIONS) {
   console.log('')
 }
 
-// La question secrète doit demander le déblocage de la carte 25/20.
-const secret = chronos.repondre('qui es tu vraiment', ctx, {}, h)
-total++
-if (secret.debloquer !== 'question_chronos') {
-  echecs++
-  console.log('✗ la question secrète ne débloque pas la carte 25/20')
-}
 
 console.log(echecs ? `${echecs} échec(s) sur ${total}` : `✓ ${total} questions comprises`)
 process.exit(echecs ? 1 : 0)

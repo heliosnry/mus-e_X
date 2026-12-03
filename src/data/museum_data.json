@@ -1,432 +1,708 @@
 {
   "meta": {
-    "version": 1,
+    "version": 2,
     "titre": "Musée des Réussites de l'Humanité",
-    "periode": [2006, 2046],
+    "periode": [
+      2006,
+      2046
+    ],
     "annee_charniere": 2026,
     "avertissement": "Les fiches 2006–2025 décrivent des faits historiques. Les fiches 2026–2046 sont des projections fictives créées pour la Nuit de l'Informatique.",
-    "recompenses": { "lecture_oeuvre": 20, "quiz_salle": 100 }
+    "recompenses": {
+      "lecture_oeuvre": 20,
+      "quiz_salle": 100,
+      "quiz_questions": 3,
+      "sauvetage": 50
+    },
+    "eras": [
+      "2006-2016",
+      "2016-2026",
+      "2026-2036",
+      "2036-2046"
+    ],
+    "domaines": [
+      "Santé & Vivant",
+      "Numérique & IA",
+      "Énergie & Climat",
+      "Espace & Matériaux"
+    ]
   },
-
   "salles": [
     {
       "id": "salle_1",
       "numero": 1,
       "nom": "L'Aube Connectée",
-      "periode": [2006, 2012],
-      "description": "Le monde tient dans une poche, la monnaie devient un code et la biologie apprend à se reprogrammer.",
-      "inventions": ["inv_01", "inv_02", "inv_03", "inv_04", "inv_05"],
-      "quiz": [
-        {
-          "question": "Quel chercheur a transformé des cellules de peau en cellules souches pluripotentes en 2006 ?",
-          "choix": ["Shinya Yamanaka", "Craig Venter", "Jennifer Doudna", "Luc Montagnier"],
-          "reponse": 0,
-          "explication": "Shinya Yamanaka a obtenu des cellules iPS avec seulement quatre gènes, ce qui lui a valu le prix Nobel de médecine 2012."
-        },
-        {
-          "question": "Sous quel pseudonyme a été publié le livre blanc de Bitcoin en 2008 ?",
-          "choix": ["Vitalik Buterin", "Satoshi Nakamoto", "Hal Finney", "Ada Lovelace"],
-          "reponse": 1,
-          "explication": "Le document « Bitcoin: A Peer-to-Peer Electronic Cash System » est signé Satoshi Nakamoto, dont l'identité reste inconnue."
-        },
-        {
-          "question": "En étudiant quels organismes a-t-on découvert le système CRISPR ?",
-          "choix": ["Des champignons", "Des bactéries", "Des virus de plantes", "Des levures de boulangerie"],
-          "reponse": 1,
-          "explication": "CRISPR est un système immunitaire bactérien, étudié notamment chez les ferments lactiques utilisés pour le yaourt."
-        }
+      "era": "2006-2016",
+      "periode": [
+        2006,
+        2015
+      ],
+      "description": "Le monde tient dans une poche, la monnaie devient un code, la biologie apprend à se reprogrammer et les fusées reviennent se poser.",
+      "inventions": [
+        "inv_01",
+        "inv_02",
+        "inv_03",
+        "inv_04",
+        "inv_05",
+        "inv_06"
       ]
     },
     {
       "id": "salle_2",
       "numero": 2,
       "nom": "Le Grand Apprentissage",
-      "periode": [2013, 2025],
-      "description": "Les fusées reviennent se poser, les machines apprennent à lire et la médecine accélère comme jamais.",
-      "inventions": ["inv_06", "inv_07", "inv_08", "inv_09", "inv_10"],
-      "quiz": [
-        {
-          "question": "Comment s'intitule l'article de 2017 qui a introduit l'architecture Transformer ?",
-          "choix": ["Deep Blue Thinking", "Attention Is All You Need", "Learning to Learn", "The Imitation Game"],
-          "reponse": 1,
-          "explication": "Publié par une équipe de Google, cet article est à l'origine de la plupart des grands modèles de langage actuels."
-        },
-        {
-          "question": "Quel problème scientifique AlphaFold 2 a-t-il en grande partie résolu en 2020 ?",
-          "choix": ["La prévision météo", "Le repliement des protéines", "La factorisation des grands nombres", "Le séquençage de l'ADN"],
-          "reponse": 1,
-          "explication": "AlphaFold 2 prédit la forme 3D d'une protéine à partir de sa séquence, un défi ouvert depuis 50 ans."
-        },
-        {
-          "question": "Quelle modification de l'ARN a permis de le rendre utilisable comme vaccin ?",
-          "choix": ["Le remplacement de l'uridine par la pseudouridine", "L'ajout de fer", "La congélation à −200 °C", "L'enrobage dans du sucre"],
-          "reponse": 0,
-          "explication": "Katalin Karikó et Drew Weissman ont montré qu'un ARN à pseudouridine n'emballe plus le système immunitaire (Nobel 2023)."
-        }
+      "era": "2016-2026",
+      "periode": [
+        2016,
+        2025
+      ],
+      "description": "Les machines apprennent à lire, à replier les protéines et à converser ; la médecine accélère comme jamais.",
+      "inventions": [
+        "inv_07",
+        "inv_08",
+        "inv_09",
+        "inv_10"
       ]
     },
     {
       "id": "salle_3",
       "numero": 3,
       "nom": "L'Horizon Vert",
-      "periode": [2026, 2034],
+      "era": "2026-2036",
+      "periode": [
+        2026,
+        2035
+      ],
       "description": "Projection : l'énergie se stocke, le béton respire, le plastique se digère et l'étoile artificielle s'allume.",
-      "inventions": ["inv_11", "inv_12", "inv_13", "inv_14", "inv_15"],
-      "quiz": [
-        {
-          "question": "Dans quel lieu a été découverte, en 2016, la bactérie capable de digérer le plastique PET ?",
-          "choix": ["Une fosse océanique", "Un centre de recyclage de bouteilles", "Une forêt tropicale", "Un glacier"],
-          "reponse": 1,
-          "explication": "Ideonella sakaiensis a été trouvée près d'une usine de recyclage à Sakai (Japon) : c'est le point de départ de la fiche 14/20."
-        },
-        {
-          "question": "Quel élément remplace le lithium dans les batteries de la fiche 11/20 ?",
-          "choix": ["Le sodium", "Le plomb", "L'or", "L'hélium"],
-          "reponse": 0,
-          "explication": "Le sodium est abondant (sel marin) et bon marché, ce qui en fait un candidat sérieux pour le stockage de masse."
-        },
-        {
-          "question": "Que signifie « gain net » pour un réacteur à fusion ?",
-          "choix": ["Il ne produit aucun déchet", "Il produit plus d'énergie qu'il n'en consomme", "Il fonctionne sans aimant", "Il est rentable en bourse"],
-          "reponse": 1,
-          "explication": "Le gain net (Q > 1) signifie que la réaction libère plus d'énergie que celle injectée pour la déclencher."
-        }
+      "inventions": [
+        "inv_11",
+        "inv_12",
+        "inv_13",
+        "inv_14",
+        "inv_15"
       ]
     },
     {
       "id": "salle_4",
       "numero": 4,
       "nom": "Le Seuil 2046",
-      "periode": [2035, 2046],
+      "era": "2036-2046",
+      "periode": [
+        2036,
+        2046
+      ],
       "description": "Projection : le calcul devient quantique, le soleil fabrique du carburant et le musée garde la mémoire de tout.",
-      "inventions": ["inv_16", "inv_17", "inv_18", "inv_19", "inv_20"],
-      "quiz": [
-        {
-          "question": "Comment s'appelle l'unité d'information d'un ordinateur quantique ?",
-          "choix": ["Le qubit", "Le quark", "Le pixel", "Le neurone"],
-          "reponse": 0,
-          "explication": "Un qubit peut être dans une superposition de 0 et de 1, ce qui permet certains calculs inaccessibles aux bits classiques."
-        },
-        {
-          "question": "Quel processus naturel la photosynthèse artificielle imite-t-elle ?",
-          "choix": ["La digestion des vaches", "La transformation de lumière, d'eau et de CO₂ par les plantes", "La foudre", "La fermentation du pain"],
-          "reponse": 1,
-          "explication": "Comme une feuille, le dispositif utilise la lumière pour transformer l'eau et le CO₂ en molécules énergétiques."
-        },
-        {
-          "question": "Quelle fiche clôt la collection en 2046 ?",
-          "choix": ["Les Archives de Mémoire Vivante", "Le Bug de l'An 2038", "La Fusion à gain net", "Le Smartphone tactile"],
-          "reponse": 0,
-          "explication": "La fiche 20/20 raconte la naissance du musée que vous visitez ce soir."
-        }
+      "inventions": [
+        "inv_16",
+        "inv_17",
+        "inv_18",
+        "inv_19",
+        "inv_20"
       ]
     }
   ],
-
   "inventions": [
     {
       "id": "inv_01",
       "numero": "01/20",
       "title": "Cellules souches reprogrammées (iPS)",
       "year": 2006,
+      "era": "2006-2016",
+      "domain": "Santé & Vivant",
+      "rarity": "Brevet Lépine",
+      "stats": {
+        "impact": 88,
+        "serendipity": 35
+      },
+      "public_summary": "Quatre gènes suffisent à rajeunir une cellule de peau en cellule capable de tout devenir.",
+      "secret_archive": "L'équipe a d'abord testé 24 gènes candidats en même temps, puis les a retirés un par un pour trouver le quatuor minimal. Une méthode d'élimination presque artisanale.",
+      "quiz": {
+        "question": "Combien de gènes Shinya Yamanaka a-t-il activés pour reprogrammer une cellule adulte ?",
+        "options": [
+          "Quatre",
+          "Quarante",
+          "Un seul"
+        ],
+        "answer_index": 0
+      },
       "salle": "salle_1",
       "capsule": "archives",
       "statut": "historique",
-      "rarity": "Brevet Lépine",
       "origine": "Shinya Yamanaka, université de Kyoto",
-      "stats": { "impact": 88, "serendipity": 35 },
-      "public_summary": "Quatre gènes suffisent à rajeunir une cellule de peau en cellule capable de tout devenir.",
       "description": "En 2006, l'équipe de Shinya Yamanaka montre qu'on peut ramener une cellule adulte à l'état embryonnaire en activant seulement quatre gènes. Ces cellules iPS évitent d'utiliser des embryons et ouvrent la voie à la médecine régénérative personnalisée.",
-      "archive_secrete": "L'équipe a d'abord testé 24 gènes candidats en même temps, puis les a retirés un par un pour trouver le quatuor minimal. Une méthode d'élimination presque artisanale."
+      "projection_2046": "En 2046, chaque nouveau-né dispose d'une réserve de cellules iPS personnelles, prête à réparer un cœur ou une rétine."
     },
     {
       "id": "inv_02",
       "numero": "02/20",
       "title": "Smartphone tactile",
       "year": 2007,
+      "era": "2006-2016",
+      "domain": "Numérique & IA",
+      "rarity": "Standard",
+      "stats": {
+        "impact": 92,
+        "serendipity": 30
+      },
+      "public_summary": "Un écran multitouch remplace le clavier et met internet dans toutes les poches.",
+      "secret_archive": "Le projet tactile était au départ destiné à une tablette. Il a été réorienté vers le téléphone, jugé plus urgent : la tablette n'arrivera qu'en 2010.",
+      "quiz": {
+        "question": "Quelle technologie d'écran l'iPhone de 2007 a-t-il popularisée ?",
+        "options": [
+          "Le stylet obligatoire",
+          "Le multitouch capacitif",
+          "L'écran noir et blanc"
+        ],
+        "answer_index": 1
+      },
       "salle": "salle_1",
       "capsule": "archives",
       "statut": "historique",
-      "rarity": "Standard",
       "origine": "Apple (iPhone), puis toute l'industrie",
-      "stats": { "impact": 92, "serendipity": 30 },
-      "public_summary": "Un écran multitouch remplace le clavier et met internet dans toutes les poches.",
       "description": "Présenté en janvier 2007, l'iPhone popularise l'écran capacitif multitouch et la navigation au doigt. Avec l'arrivée des magasins d'applications en 2008, le téléphone devient un ordinateur de poche.",
-      "archive_secrete": "Le projet tactile était au départ destiné à une tablette. Il a été réorienté vers le téléphone, jugé plus urgent : la tablette n'arrivera qu'en 2010."
+      "projection_2046": "En 2046, le smartphone s'est fondu dans des lunettes et des bagues : l'écran tactile est devenu une pièce de musée."
     },
     {
       "id": "inv_03",
       "numero": "03/20",
       "title": "Blockchain",
       "year": 2008,
+      "era": "2006-2016",
+      "domain": "Numérique & IA",
+      "rarity": "Standard",
+      "stats": {
+        "impact": 70,
+        "serendipity": 25
+      },
+      "public_summary": "Un registre partagé et infalsifiable permet d'échanger de la valeur sans banque centrale.",
+      "secret_archive": "Le tout premier bloc contient un titre du journal The Times du 3 janvier 2009 sur un nouveau sauvetage des banques : un message glissé en pleine crise financière.",
+      "quiz": {
+        "question": "Sous quel pseudonyme a été publié le livre blanc de Bitcoin en 2008 ?",
+        "options": [
+          "Ada Lovelace",
+          "Alan Turing",
+          "Satoshi Nakamoto"
+        ],
+        "answer_index": 2
+      },
       "salle": "salle_1",
       "capsule": "archives",
       "statut": "historique",
-      "rarity": "Standard",
       "origine": "Satoshi Nakamoto (pseudonyme)",
-      "stats": { "impact": 70, "serendipity": 25 },
-      "public_summary": "Un registre partagé et infalsifiable permet d'échanger de la valeur sans banque centrale.",
       "description": "Le livre blanc de Bitcoin (octobre 2008) décrit un registre de transactions copié chez tous les participants et sécurisé par la cryptographie. Le premier bloc est miné le 3 janvier 2009.",
-      "archive_secrete": "Le tout premier bloc contient un titre du journal The Times du 3 janvier 2009 sur un nouveau sauvetage des banques : un message glissé en pleine crise financière."
+      "projection_2046": "En 2046, les registres distribués certifient diplômes, cadastres et votes : la spéculation a cédé la place à la traçabilité."
     },
     {
       "id": "inv_04",
       "numero": "04/20",
       "title": "Ciseaux Génétiques CRISPR-Cas9",
       "year": 2012,
+      "era": "2006-2016",
+      "domain": "Santé & Vivant",
+      "rarity": "Brevet Lépine",
+      "stats": {
+        "impact": 96,
+        "serendipity": 78
+      },
+      "public_summary": "Outil moléculaire permettant de modifier l'ADN avec une précision inédite.",
+      "secret_archive": "Le système CRISPR a d'abord intéressé des industriels du yaourt : ils voulaient protéger leurs ferments lactiques des virus. La révolution génétique est sortie d'un pot de yaourt.",
+      "quiz": {
+        "question": "Quel organisme a inspiré la découverte du système CRISPR-Cas9 ?",
+        "options": [
+          "Les bactéries",
+          "Les tardigrades",
+          "Les champignons"
+        ],
+        "answer_index": 0
+      },
       "salle": "salle_1",
       "capsule": "archives",
       "statut": "historique",
-      "rarity": "Brevet Lépine",
       "origine": "Emmanuelle Charpentier et Jennifer Doudna",
-      "stats": { "impact": 96, "serendipity": 78 },
-      "public_summary": "Outil moléculaire permettant de modifier l'ADN avec une précision inédite.",
       "description": "En 2012, Emmanuelle Charpentier et Jennifer Doudna montrent qu'un mécanisme de défense bactérien peut être programmé pour couper l'ADN à un endroit choisi. Elles reçoivent le prix Nobel de chimie 2020.",
-      "archive_secrete": "Le système CRISPR a d'abord intéressé des industriels du yaourt : ils voulaient protéger leurs ferments lactiques des virus. La révolution génétique est sortie d'un pot de yaourt."
+      "projection_2046": "En 2046, plusieurs maladies génétiques rares se soignent en une injection, et des cultures résistent seules à la sécheresse."
     },
     {
       "id": "inv_05",
       "numero": "05/20",
       "title": "Apprentissage profond sur GPU",
       "year": 2012,
+      "era": "2006-2016",
+      "domain": "Numérique & IA",
+      "rarity": "Hasard Heureux",
+      "stats": {
+        "impact": 90,
+        "serendipity": 72
+      },
+      "public_summary": "Des cartes graphiques de jeu vidéo apprennent à reconnaître des images mieux que tous les algorithmes.",
+      "secret_archive": "Les GPU ont été conçus pour afficher des jeux vidéo, pas pour l'IA. Leur capacité à faire des milliers de petits calculs en parallèle s'est révélée parfaite pour entraîner des neurones artificiels.",
+      "quiz": {
+        "question": "Pour quel usage les cartes graphiques (GPU) avaient-elles été conçues à l’origine ?",
+        "options": [
+          "La prévision météo",
+          "Les jeux vidéo",
+          "Les calculatrices de poche"
+        ],
+        "answer_index": 1
+      },
       "salle": "salle_1",
       "capsule": "archives",
       "statut": "historique",
-      "rarity": "Hasard Heureux",
       "origine": "Alex Krizhevsky, Ilya Sutskever et Geoffrey Hinton (AlexNet)",
-      "stats": { "impact": 90, "serendipity": 72 },
-      "public_summary": "Des cartes graphiques de jeu vidéo apprennent à reconnaître des images mieux que tous les algorithmes.",
       "description": "En 2012, le réseau de neurones AlexNet écrase la compétition de reconnaissance d'images ImageNet. Il a été entraîné sur deux cartes graphiques grand public, ce qui lance la vague de l'apprentissage profond.",
-      "archive_secrete": "Les GPU ont été conçus pour afficher des jeux vidéo, pas pour l'IA. Leur capacité à faire des milliers de petits calculs en parallèle s'est révélée parfaite pour entraîner des neurones artificiels."
+      "projection_2046": "En 2046, des puces inspirées du cerveau apprennent en consommant mille fois moins que les GPU de 2012."
     },
     {
       "id": "inv_06",
       "numero": "06/20",
       "title": "Fusée réutilisable",
       "year": 2015,
-      "salle": "salle_2",
+      "era": "2006-2016",
+      "domain": "Espace & Matériaux",
+      "rarity": "Standard",
+      "stats": {
+        "impact": 74,
+        "serendipity": 20
+      },
+      "public_summary": "Le premier étage d'une fusée orbitale revient se poser debout et repart voler.",
+      "secret_archive": "Avant la réussite, plusieurs étages ont explosé sur la barge d'atterrissage. Les vidéos de ces échecs ont été publiées sous forme de bêtisier.",
+      "quiz": {
+        "question": "Qu'a réussi la fusée Falcon 9 en décembre 2015 ?",
+        "options": [
+          "Atteindre Mars",
+          "Décoller sans carburant",
+          "Poser son premier étage à la verticale"
+        ],
+        "answer_index": 2
+      },
+      "salle": "salle_1",
       "capsule": "archives",
       "statut": "historique",
-      "rarity": "Standard",
       "origine": "SpaceX (Falcon 9)",
-      "stats": { "impact": 74, "serendipity": 20 },
-      "public_summary": "Le premier étage d'une fusée orbitale revient se poser debout et repart voler.",
       "description": "Le 21 décembre 2015, le premier étage d'une Falcon 9 se pose verticalement après avoir lancé des satellites. Réutiliser les lanceurs fait chuter le coût d'accès à l'espace.",
-      "archive_secrete": "Avant la réussite, plusieurs étages ont explosé sur la barge d'atterrissage. Les vidéos de ces échecs ont été publiées sous forme de bêtisier."
+      "projection_2046": "En 2046, une fusée décolle chaque heure quelque part dans le monde : l'orbite basse est devenue une zone industrielle."
     },
     {
       "id": "inv_07",
       "numero": "07/20",
       "title": "Architecture Transformer",
       "year": 2017,
+      "era": "2016-2026",
+      "domain": "Numérique & IA",
+      "rarity": "Brevet Lépine",
+      "stats": {
+        "impact": 93,
+        "serendipity": 48
+      },
+      "public_summary": "Le mécanisme d'attention permet aux machines de lire une phrase entière d'un coup.",
+      "secret_archive": "Le modèle visait d'abord la traduction automatique. Personne n'imaginait qu'il servirait à écrire, coder ou dialoguer quelques années plus tard.",
+      "quiz": {
+        "question": "Quel est le titre de l'article de 2017 qui a introduit l'architecture Transformer ?",
+        "options": [
+          "Attention Is All You Need",
+          "Deep Blue Thinking",
+          "The Imitation Game"
+        ],
+        "answer_index": 0
+      },
       "salle": "salle_2",
       "capsule": "archives",
       "statut": "historique",
-      "rarity": "Brevet Lépine",
       "origine": "Équipe de recherche de Google (8 auteurs)",
-      "stats": { "impact": 93, "serendipity": 48 },
-      "public_summary": "Le mécanisme d'attention permet aux machines de lire une phrase entière d'un coup.",
       "description": "L'article « Attention Is All You Need » propose une architecture de réseau qui traite tous les mots d'un texte en parallèle et pèse leurs relations. Elle devient la base des grands modèles de langage.",
-      "archive_secrete": "Le modèle visait d'abord la traduction automatique. Personne n'imaginait qu'il servirait à écrire, coder ou dialoguer quelques années plus tard."
+      "projection_2046": "En 2046, l'architecture Transformer s'enseigne au lycée, comme la machine à vapeur au XXe siècle."
     },
     {
       "id": "inv_08",
       "numero": "08/20",
       "title": "AlphaFold 2",
       "year": 2020,
+      "era": "2016-2026",
+      "domain": "Santé & Vivant",
+      "rarity": "Standard",
+      "stats": {
+        "impact": 87,
+        "serendipity": 28
+      },
+      "public_summary": "Une IA prédit la forme 3D des protéines, un casse-tête vieux de 50 ans.",
+      "secret_archive": "Avant AlphaFold, des milliers de joueurs pliaient des protéines à la main dans le jeu en ligne Foldit pour aider les chercheurs.",
+      "quiz": {
+        "question": "Que prédit AlphaFold 2 ?",
+        "options": [
+          "La météo à dix jours",
+          "La forme 3D des protéines",
+          "Le cours de la bourse"
+        ],
+        "answer_index": 1
+      },
       "salle": "salle_2",
       "capsule": "archives",
       "statut": "historique",
-      "rarity": "Standard",
       "origine": "DeepMind (Demis Hassabis, John Jumper)",
-      "stats": { "impact": 87, "serendipity": 28 },
-      "public_summary": "Une IA prédit la forme 3D des protéines, un casse-tête vieux de 50 ans.",
       "description": "Lors de la compétition CASP14 fin 2020, AlphaFold 2 prédit la structure des protéines avec une précision proche de l'expérience. Plus de 200 millions de structures sont ensuite publiées gratuitement.",
-      "archive_secrete": "Avant AlphaFold, des milliers de joueurs pliaient des protéines à la main dans le jeu en ligne Foldit pour aider les chercheurs."
+      "projection_2046": "En 2046, on dessine sur ordinateur des protéines inédites : enzymes dépolluantes et médicaments sur mesure."
     },
     {
       "id": "inv_09",
       "numero": "09/20",
       "title": "Vaccins à ARNm",
       "year": 2020,
+      "era": "2016-2026",
+      "domain": "Santé & Vivant",
+      "rarity": "Hasard Heureux",
+      "stats": {
+        "impact": 94,
+        "serendipity": 82
+      },
+      "public_summary": "Des décennies de recherche discrète deviennent une réponse mondiale en moins d'un an.",
+      "secret_archive": "Katalin Karikó et Drew Weissman se sont rencontrés devant une photocopieuse de l'université de Pennsylvanie. Leur collaboration a mené au prix Nobel 2023.",
+      "quiz": {
+        "question": "Quelle modification a rendu l'ARN messager utilisable comme vaccin ?",
+        "options": [
+          "Le congeler à −200 °C",
+          "L'enrober de sucre",
+          "Remplacer l'uridine par la pseudouridine"
+        ],
+        "answer_index": 2
+      },
       "salle": "salle_2",
       "capsule": "archives",
       "statut": "historique",
-      "rarity": "Hasard Heureux",
       "origine": "Katalin Karikó et Drew Weissman, puis BioNTech et Moderna",
-      "stats": { "impact": 94, "serendipity": 82 },
-      "public_summary": "Des décennies de recherche discrète deviennent une réponse mondiale en moins d'un an.",
       "description": "Un ARN messager enveloppé dans une gouttelette de lipides apprend aux cellules à fabriquer une protéine du virus. Les premiers vaccins sont autorisés en décembre 2020, moins d'un an après l'identification du SARS-CoV-2.",
-      "archive_secrete": "Katalin Karikó et Drew Weissman se sont rencontrés devant une photocopieuse de l'université de Pennsylvanie. Leur collaboration a mené au prix Nobel 2023."
+      "projection_2046": "En 2046, des vaccins ARNm personnalisés entraînent le système immunitaire contre les cancers de chaque patient."
     },
     {
       "id": "inv_10",
       "numero": "10/20",
       "title": "IA générative conversationnelle",
       "year": 2022,
+      "era": "2016-2026",
+      "domain": "Numérique & IA",
+      "rarity": "Holographique 2046",
+      "stats": {
+        "impact": 97,
+        "serendipity": 60
+      },
+      "public_summary": "On parle à une machine en langage naturel et elle répond, explique, code et crée.",
+      "secret_archive": "Plusieurs capacités (raisonner étape par étape, traduire des langues rares) n'avaient pas été programmées : elles sont apparues en augmentant la taille des modèles. C'est l'ancêtre lointain de Chronos, le guide du musée.",
+      "quiz": {
+        "question": "Sur quoi reposent les assistants conversationnels arrivés fin 2022 ?",
+        "options": [
+          "De grands modèles de langage",
+          "Des dictionnaires papier numérisés",
+          "Des opérateurs humains cachés"
+        ],
+        "answer_index": 0
+      },
       "salle": "salle_2",
       "capsule": "archives",
       "statut": "historique",
-      "rarity": "Holographique 2046",
       "origine": "Laboratoires d'IA (OpenAI, Anthropic, Google…)",
-      "stats": { "impact": 97, "serendipity": 60 },
-      "public_summary": "On parle à une machine en langage naturel et elle répond, explique, code et crée.",
       "description": "Fin 2022, les assistants conversationnels fondés sur de grands modèles de langage arrivent auprès du grand public et atteignent des centaines de millions d'utilisateurs en quelques mois.",
-      "archive_secrete": "Plusieurs capacités (raisonner étape par étape, traduire des langues rares) n'avaient pas été programmées : elles sont apparues en augmentant la taille des modèles. C'est l'ancêtre lointain de Chronos, le guide du musée."
+      "projection_2046": "En 2046, chaque élève a un tuteur IA, et chaque musée, un guide comme Chronos."
     },
-
     {
       "id": "inv_11",
       "numero": "11/20",
       "title": "Batterie sodium-ion grand public",
       "year": 2027,
+      "era": "2026-2036",
+      "domain": "Énergie & Climat",
+      "rarity": "Standard",
+      "stats": {
+        "impact": 72,
+        "serendipity": 22
+      },
+      "public_summary": "Le sel de mer remplace le lithium : les batteries deviennent bon marché et abondantes.",
+      "secret_archive": "Le sodium était étudié dès les années 1980, puis abandonné au profit du lithium. Il a fallu quarante ans pour qu'on lui redonne sa chance.",
+      "quiz": {
+        "question": "Quel élément remplace le lithium dans les batteries de la fiche 11/20 ?",
+        "options": [
+          "Le plomb",
+          "Le sodium",
+          "L'or"
+        ],
+        "answer_index": 1
+      },
       "salle": "salle_3",
       "capsule": "horizon",
       "statut": "projection",
-      "rarity": "Standard",
       "origine": "Projection : consortium industriel international",
-      "stats": { "impact": 72, "serendipity": 22 },
-      "public_summary": "Le sel de mer remplace le lithium : les batteries deviennent bon marché et abondantes.",
       "description": "Projection : les batteries au sodium équipent les voitures citadines et les maisons. Moins denses que le lithium, elles sont bien moins chères et ne dépendent plus de mines rares.",
-      "archive_secrete": "Le sodium était étudié dès les années 1980, puis abandonné au profit du lithium. Il a fallu quarante ans pour qu'on lui redonne sa chance."
+      "projection_2046": "En 2046, des batteries au sodium stockent l'énergie solaire du jour pour éclairer les villes la nuit."
     },
     {
       "id": "inv_12",
       "numero": "12/20",
       "title": "Traducteur vocal universel",
       "year": 2028,
+      "era": "2026-2036",
+      "domain": "Numérique & IA",
+      "rarity": "Standard",
+      "stats": {
+        "impact": 80,
+        "serendipity": 18
+      },
+      "public_summary": "Une oreillette traduit n'importe quelle conversation en temps réel, avec la voix de la personne.",
+      "secret_archive": "Les premières versions traduisaient aussi les bruits de fond : un aboiement devenait parfois « bonjour » en finnois.",
+      "quiz": {
+        "question": "Que conserve le traducteur vocal universel lorsqu'il traduit ?",
+        "options": [
+          "L'accent du fabricant",
+          "Les bruits de fond",
+          "Le timbre de voix de l'interlocuteur"
+        ],
+        "answer_index": 2
+      },
       "salle": "salle_3",
       "capsule": "horizon",
       "statut": "projection",
-      "rarity": "Standard",
       "origine": "Projection : écouteurs et modèles de langage embarqués",
-      "stats": { "impact": 80, "serendipity": 18 },
-      "public_summary": "Une oreillette traduit n'importe quelle conversation en temps réel, avec la voix de la personne.",
       "description": "Projection : des écouteurs traduisent instantanément plus de 200 langues sans connexion internet, en conservant le timbre de voix de l'interlocuteur.",
-      "archive_secrete": "Les premières versions traduisaient aussi les bruits de fond : un aboiement devenait parfois « bonjour » en finnois."
+      "projection_2046": "En 2046, plus aucune langue ne sépare les gens : les langues rares connaissent même un renouveau."
     },
     {
       "id": "inv_13",
       "numero": "13/20",
       "title": "Béton capteur de CO₂",
       "year": 2030,
+      "era": "2026-2036",
+      "domain": "Espace & Matériaux",
+      "rarity": "Brevet Lépine",
+      "stats": {
+        "impact": 84,
+        "serendipity": 40
+      },
+      "public_summary": "Un ciment qui absorbe le carbone de l'air en durcissant transforme les villes en puits de carbone.",
+      "secret_archive": "La formule aurait été trouvée en étudiant les mortiers romains, qui continuent de se renforcer avec le temps.",
+      "quiz": {
+        "question": "Quelle part des émissions mondiales de CO₂ le ciment représente-t-il environ ?",
+        "options": [
+          "8 %",
+          "0,1 %",
+          "50 %"
+        ],
+        "answer_index": 0
+      },
       "salle": "salle_3",
       "capsule": "horizon",
       "statut": "projection",
-      "rarity": "Brevet Lépine",
       "origine": "Projection : laboratoires de génie civil",
-      "stats": { "impact": 84, "serendipity": 40 },
-      "public_summary": "Un ciment qui absorbe le carbone de l'air en durcissant transforme les villes en puits de carbone.",
       "description": "Projection : un liant minéral piège le CO₂ atmosphérique pendant sa prise. Le secteur du ciment, responsable d'environ 8 % des émissions mondiales, devient neutre puis négatif.",
-      "archive_secrete": "La formule aurait été trouvée en étudiant les mortiers romains, qui continuent de se renforcer avec le temps."
+      "projection_2046": "En 2046, les nouveaux quartiers captent plus de CO₂ qu'il n'en a fallu pour les construire."
     },
     {
       "id": "inv_14",
       "numero": "14/20",
       "title": "Enzyme mangeuse de plastique",
       "year": 2032,
+      "era": "2026-2036",
+      "domain": "Énergie & Climat",
+      "rarity": "Hasard Heureux",
+      "stats": {
+        "impact": 86,
+        "serendipity": 88
+      },
+      "public_summary": "Des enzymes industrielles digèrent les bouteilles et les recyclent à l'infini.",
+      "secret_archive": "Point de départ réel : en 2016, des chercheurs japonais trouvent près d'une usine de recyclage une bactérie qui se nourrit de bouteilles. En 2018, une équipe rend l'enzyme plus efficace… par une mutation accidentelle.",
+      "quiz": {
+        "question": "Où a été découverte, en 2016, la bactérie capable de digérer le plastique PET ?",
+        "options": [
+          "Au fond d'un volcan",
+          "Près d'une usine de recyclage",
+          "Dans un glacier"
+        ],
+        "answer_index": 1
+      },
       "salle": "salle_3",
       "capsule": "horizon",
       "statut": "projection",
-      "rarity": "Hasard Heureux",
       "origine": "Projection, à partir de la bactérie Ideonella sakaiensis découverte en 2016",
-      "stats": { "impact": 86, "serendipity": 88 },
-      "public_summary": "Des enzymes industrielles digèrent les bouteilles et les recyclent à l'infini.",
       "description": "Projection : des usines utilisent des enzymes optimisées pour décomposer le plastique PET en ses briques de base, qui redeviennent un plastique neuf de qualité identique.",
-      "archive_secrete": "Point de départ réel : en 2016, des chercheurs japonais trouvent près d'une usine de recyclage une bactérie qui se nourrit de bouteilles. En 2018, une équipe rend l'enzyme plus efficace… par une mutation accidentelle."
+      "projection_2046": "En 2046, les anciennes décharges de plastique sont exploitées comme des mines de matière première."
     },
     {
       "id": "inv_15",
       "numero": "15/20",
       "title": "Fusion à gain net",
       "year": 2034,
+      "era": "2026-2036",
+      "domain": "Énergie & Climat",
+      "rarity": "Holographique 2046",
+      "stats": {
+        "impact": 99,
+        "serendipity": 55
+      },
+      "public_summary": "Projection 2046 : la première centrale de démonstration injecte du courant sur le réseau.",
+      "secret_archive": "Le 5 décembre 2022, le laser du NIF a pour la première fois tiré plus d'énergie de la cible qu'il n'en avait apporté. Douze ans plus tard, l'étoile artificielle alimente une ville.",
+      "quiz": {
+        "question": "Que signifie « gain net » pour un réacteur à fusion ?",
+        "options": [
+          "Ne produire aucun déchet",
+          "Être rentable en bourse",
+          "Produire plus d'énergie qu'il n'en consomme"
+        ],
+        "answer_index": 2
+      },
       "salle": "salle_3",
       "capsule": "horizon",
       "statut": "projection",
-      "rarity": "Holographique 2046",
       "origine": "Projection, dans la lignée de l'ignition obtenue au NIF (États-Unis) en 2022",
-      "stats": { "impact": 99, "serendipity": 55 },
-      "public_summary": "Projection 2046 : la première centrale de démonstration injecte du courant sur le réseau.",
       "description": "Projection : une centrale de démonstration produit durablement plus d'électricité qu'elle n'en consomme, en fusionnant des noyaux d'hydrogène comme le Soleil.",
-      "archive_secrete": "Le 5 décembre 2022, le laser du NIF a pour la première fois tiré plus d'énergie de la cible qu'il n'en avait apporté. Douze ans plus tard, l'étoile artificielle alimente une ville."
+      "projection_2046": "En 2046, une dizaine de centrales à fusion alimentent les réseaux électriques européens."
     },
     {
       "id": "inv_16",
       "numero": "16/20",
       "title": "Ordinateur quantique tolérant aux fautes",
       "year": 2036,
+      "era": "2036-2046",
+      "domain": "Numérique & IA",
+      "rarity": "Standard",
+      "stats": {
+        "impact": 85,
+        "serendipity": 30
+      },
+      "public_summary": "Des milliers de qubits corrigent leurs propres erreurs et simulent la chimie de la matière.",
+      "secret_archive": "Pour protéger un seul qubit « logique » fiable, il faut des centaines de qubits physiques qui se surveillent mutuellement.",
+      "quiz": {
+        "question": "Comment s'appelle l'unité d'information d'un ordinateur quantique ?",
+        "options": [
+          "Le qubit",
+          "Le quark",
+          "Le pixel"
+        ],
+        "answer_index": 0
+      },
       "salle": "salle_4",
       "capsule": "horizon",
       "statut": "projection",
-      "rarity": "Standard",
       "origine": "Projection : laboratoires publics et privés",
-      "stats": { "impact": 85, "serendipity": 30 },
-      "public_summary": "Des milliers de qubits corrigent leurs propres erreurs et simulent la chimie de la matière.",
       "description": "Projection : un calculateur quantique corrige ses erreurs en continu et simule des molécules impossibles à calculer autrement, accélérant la conception de médicaments et de matériaux.",
-      "archive_secrete": "Pour protéger un seul qubit « logique » fiable, il faut des centaines de qubits physiques qui se surveillent mutuellement."
+      "projection_2046": "En 2046, la chimie se fait d'abord sur ordinateur quantique, puis seulement au laboratoire."
     },
     {
       "id": "inv_17",
       "numero": "17/20",
       "title": "Photosynthèse artificielle",
       "year": 2038,
+      "era": "2036-2046",
+      "domain": "Énergie & Climat",
+      "rarity": "Hasard Heureux",
+      "stats": {
+        "impact": 90,
+        "serendipity": 79
+      },
+      "public_summary": "Des feuilles synthétiques transforment soleil, eau et CO₂ en carburant liquide.",
+      "secret_archive": "Le catalyseur décisif serait né d'une erreur de pipetage : une stagiaire aurait doublé la dose de cobalt et multiplié le rendement par trois.",
+      "quiz": {
+        "question": "Que fabrique la photosynthèse artificielle de la fiche 17/20 ?",
+        "options": [
+          "Du sucre en poudre",
+          "Du carburant à partir de lumière, d'eau et de CO₂",
+          "De l'électricité statique"
+        ],
+        "answer_index": 1
+      },
       "salle": "salle_4",
       "capsule": "horizon",
       "statut": "projection",
-      "rarity": "Hasard Heureux",
       "origine": "Projection : chimistes et biologistes de synthèse",
-      "stats": { "impact": 90, "serendipity": 79 },
-      "public_summary": "Des feuilles synthétiques transforment soleil, eau et CO₂ en carburant liquide.",
       "description": "Projection : des panneaux imitent la feuille végétale et fabriquent directement du carburant à partir de lumière, d'eau et de CO₂, stockable pour l'hiver.",
-      "archive_secrete": "Le catalyseur décisif serait né d'une erreur de pipetage : une stagiaire aurait doublé la dose de cobalt et multiplié le rendement par trois."
+      "projection_2046": "En 2046, les toits des villes produisent le carburant liquide des avions et des navires."
     },
     {
       "id": "inv_18",
       "numero": "18/20",
       "title": "Interface cerveau-machine médicale",
       "year": 2040,
+      "era": "2036-2046",
+      "domain": "Santé & Vivant",
+      "rarity": "Brevet Lépine",
+      "stats": {
+        "impact": 82,
+        "serendipity": 34
+      },
+      "public_summary": "Des personnes paralysées écrivent, parlent et marchent de nouveau par la pensée.",
+      "secret_archive": "Les premiers patients ont appris plus vite que la machine : leur cerveau s'est adapté à l'algorithme autant que l'algorithme à leur cerveau.",
+      "quiz": {
+        "question": "Que décode l'implant d'une interface cerveau-machine médicale ?",
+        "options": [
+          "Les rêves",
+          "La température du corps",
+          "L'intention de mouvement"
+        ],
+        "answer_index": 2
+      },
       "salle": "salle_4",
       "capsule": "horizon",
       "statut": "projection",
-      "rarity": "Brevet Lépine",
       "origine": "Projection : neurochirurgie et neurosciences",
-      "stats": { "impact": 82, "serendipity": 34 },
-      "public_summary": "Des personnes paralysées écrivent, parlent et marchent de nouveau par la pensée.",
       "description": "Projection : un implant de la taille d'une pièce de monnaie décode l'intention de mouvement et pilote un exosquelette ou une voix de synthèse, sans fil et pour des années.",
-      "archive_secrete": "Les premiers patients ont appris plus vite que la machine : leur cerveau s'est adapté à l'algorithme autant que l'algorithme à leur cerveau."
+      "projection_2046": "En 2046, les implants rendent la parole aux patients atteints de la maladie de Charcot."
     },
     {
       "id": "inv_19",
       "numero": "19/20",
       "title": "Organes bio-imprimés",
       "year": 2043,
+      "era": "2036-2046",
+      "domain": "Santé & Vivant",
+      "rarity": "Brevet Lépine",
+      "stats": {
+        "impact": 95,
+        "serendipity": 42
+      },
+      "public_summary": "Un rein imprimé avec vos propres cellules met fin aux listes d'attente de greffe.",
+      "secret_archive": "La boucle est bouclée : sans les quatre gènes de Yamanaka en 2006, cette fiche n'existerait pas.",
+      "quiz": {
+        "question": "De quelles cellules sont faits les organes bio-imprimés de la fiche 19/20 ?",
+        "options": [
+          "Des cellules du patient, reprogrammées (iPS)",
+          "De cellules d'animaux",
+          "De plastique recyclé"
+        ],
+        "answer_index": 0
+      },
       "salle": "salle_4",
       "capsule": "horizon",
       "statut": "projection",
-      "rarity": "Brevet Lépine",
       "origine": "Projection, héritière des cellules iPS (fiche 01/20)",
-      "stats": { "impact": 95, "serendipity": 42 },
-      "public_summary": "Un rein imprimé avec vos propres cellules met fin aux listes d'attente de greffe.",
       "description": "Projection : des imprimantes déposent couche par couche des cellules du patient, issues de cellules iPS, pour fabriquer un organe compatible sans traitement anti-rejet.",
-      "archive_secrete": "La boucle est bouclée : sans les quatre gènes de Yamanaka en 2006, cette fiche n'existerait pas."
+      "projection_2046": "En 2046, les listes d’attente de greffe ont disparu dans les pays équipés de bio-imprimantes."
     },
     {
       "id": "inv_20",
       "numero": "20/20",
       "title": "Archives de Mémoire Vivante",
       "year": 2046,
+      "era": "2036-2046",
+      "domain": "Numérique & IA",
+      "rarity": "Standard",
+      "stats": {
+        "impact": 76,
+        "serendipity": 64
+      },
+      "public_summary": "Le musée que vous visitez ce soir : quarante ans d'inventions racontés par leur hasard.",
+      "secret_archive": "Chaque Éclat de Mémoire que vous gagnez représente un souvenir sauvé. Collectionnez-les bien.",
+      "quiz": {
+        "question": "Quelle IA guide les visiteurs du Musée des Réussites de l’Humanité ?",
+        "options": [
+          "Hermès",
+          "Chronos",
+          "Atlas"
+        ],
+        "answer_index": 1
+      },
       "salle": "salle_4",
       "capsule": "horizon",
       "statut": "projection",
-      "rarity": "Standard",
       "origine": "Projection : le Musée des Réussites de l'Humanité",
-      "stats": { "impact": 76, "serendipity": 64 },
-      "public_summary": "Le musée que vous visitez ce soir : quarante ans d'inventions racontés par leur hasard.",
       "description": "Projection : le Musée des Réussites de l'Humanité ouvre ses portes en 2046 et rassemble les inventions de 2006 à 2046, guidé par l'IA Chronos.",
-      "archive_secrete": "Chaque Éclat de Mémoire que vous gagnez représente un souvenir sauvé. Collectionnez-les bien."
+      "projection_2046": "En 2046, le musée ouvre ses portes : chaque Éclat de Mémoire gagné y est un souvenir sauvé."
     }
   ],
-
   "secretes": [
     {
       "id": "sec_21",
@@ -435,58 +711,83 @@
       "year": 2038,
       "rarity": "Anomalie Secrète",
       "declencheur": "faille_temporelle",
-      "indice": "Perdez-vous dans une page qui n'existe pas…",
-      "stats": { "impact": 66, "serendipity": 99 },
+      "probabilite": "1,5 % (7-7-7)",
+      "indice": "Perdez-vous dans une page qui n'existe pas… et alignez trois 7.",
+      "stats": {
+        "impact": 66,
+        "serendipity": 99
+      },
       "public_summary": "Le 19 janvier 2038, les horloges Unix 32 bits retournent en 1901. Faille temporelle détectée.",
-      "archive_secrete": "Fait réel : un entier signé sur 32 bits compte au maximum 2 147 483 647 secondes depuis le 1er janvier 1970. Ce compteur déborde le 19 janvier 2038 à 03:14:07 UTC."
+      "secret_archive": "Fait réel : un entier signé sur 32 bits compte au maximum 2 147 483 647 secondes depuis le 1er janvier 1970. Ce compteur déborde le 19 janvier 2038 à 03:14:07 UTC."
     },
     {
       "id": "sec_22",
       "numero": "22/20",
-      "title": "Le Premier Concours Lépine",
-      "year": 1901,
+      "title": "Le Hasard de la Pénicilline",
+      "year": 1928,
       "rarity": "Anomalie Secrète",
-      "declencheur": "coffre_lepine",
-      "indice": "Le sceau du musée cède à qui frappe sept fois.",
-      "stats": { "impact": 58, "serendipity": 70 },
-      "public_summary": "Une carte venue d'avant le musée : le préfet Lépine invite les petits inventeurs de Paris.",
-      "archive_secrete": "Fait réel : en 1901, le préfet de police Louis Lépine crée un concours pour soutenir les fabricants de jouets et de petits objets parisiens. Il existe toujours."
+      "declencheur": "bouton_serendipite",
+      "probabilite": "1 %",
+      "indice": "Laissez le jeton de la Sérendipité choisir votre chemin dans le musée.",
+      "stats": {
+        "impact": 98,
+        "serendipity": 100
+      },
+      "public_summary": "Une boîte de culture oubliée pendant les vacances donne naissance au premier antibiotique.",
+      "secret_archive": "Fait réel : en rentrant de congés en septembre 1928, Alexander Fleming remarque qu'une moisissure a tué les bactéries autour d'elle. C'est la pénicilline, produite en masse à partir des années 1940."
     },
     {
       "id": "sec_23",
       "numero": "23/20",
-      "title": "La Moisissure de Fleming",
-      "year": 1928,
+      "title": "Le Mouvement Perpétuel",
+      "year": 1775,
       "rarity": "Anomalie Secrète",
-      "declencheur": "roulette_serendipite",
-      "indice": "La roue du hasard s'arrête parfois là où personne ne l'attend.",
-      "stats": { "impact": 98, "serendipity": 100 },
-      "public_summary": "Une boîte de culture oubliée pendant les vacances donne naissance au premier antibiotique.",
-      "archive_secrete": "Fait réel : en rentrant de congés en septembre 1928, Alexander Fleming remarque qu'une moisissure a tué les bactéries autour d'elle. C'est la pénicilline."
+      "declencheur": "coffre_lepine",
+      "probabilite": "2 %",
+      "indice": "Le sceau du musée cède à qui frappe sept fois… ou à qui écrit son nom.",
+      "stats": {
+        "impact": 3,
+        "serendipity": 95
+      },
+      "public_summary": "L'invention que tout inventeur rêve de déposer… et qu'aucun concours n'a jamais pu primer.",
+      "secret_archive": "Fait réel : dès 1775, l'Académie royale des sciences de Paris décide de ne plus examiner les projets de mouvement perpétuel. Une machine qui produirait du travail sans fin, sans source d'énergie, est impossible : la thermodynamique l'expliquera au siècle suivant."
     },
     {
       "id": "sec_24",
       "numero": "24/20",
-      "title": "Le Micro-ondes Fondant",
-      "year": 1945,
+      "title": "Le Cygne Noir de 2008",
+      "year": 2008,
       "rarity": "Anomalie Secrète",
-      "declencheur": "bourse_777",
-      "indice": "Encaissez au moment exact où la Bourse affiche trois sept.",
-      "stats": { "impact": 61, "serendipity": 97 },
-      "public_summary": "Une barre chocolatée fond dans une poche près d'un radar : la cuisine change pour toujours.",
-      "archive_secrete": "Fait réel : l'ingénieur Percy Spencer remarque qu'une friandise a fondu dans sa poche alors qu'il travaille près d'un magnétron. Le four à micro-ondes est breveté peu après."
+      "declencheur": "bourse_cygne_noir",
+      "probabilite": "Réflexe",
+      "bonus": {
+        "type": "bourse",
+        "valeur": 0.05,
+        "texte": "+5 % sur les gains de la Bourse"
+      },
+      "indice": "Encaissez au tout dernier instant avant la chute… ou quand la Bourse affiche trois sept.",
+      "stats": {
+        "impact": 90,
+        "serendipity": 85
+      },
+      "public_summary": "L'événement que personne n'avait prévu, et que tout le monde explique après coup.",
+      "secret_archive": "Fait réel : le « cygne noir » est une idée popularisée par Nassim Nicholas Taleb en 2007 : un événement très improbable, à l'impact énorme, qu'on juge prévisible une fois survenu. La crise financière de 2008 en est devenue l'exemple le plus cité."
     },
     {
       "id": "sec_25",
       "numero": "25/20",
-      "title": "Chronos",
+      "title": "L'Inventeur de 2046",
       "year": 2046,
       "rarity": "Anomalie Secrète",
-      "declencheur": "question_chronos",
-      "indice": "Demandez à Chronos qui il est vraiment.",
-      "stats": { "impact": 77, "serendipity": 91 },
-      "public_summary": "Le guide du musée se découvre lui-même dans les archives. Anomalie de récursion.",
-      "archive_secrete": "Chronos est né en 2046 d'une simple question posée par un visiteur. Personne ne se souvient laquelle."
+      "declencheur": "god_pack",
+      "probabilite": "0,5 %",
+      "indice": "Une capsule ordinaire peut contenir trois hologrammes… et un visage.",
+      "stats": {
+        "impact": 77,
+        "serendipity": 91
+      },
+      "public_summary": "Le dernier inventeur du catalogue : celui ou celle qui tient cette carte.",
+      "secret_archive": "Tout musée des réussites garde une vitrine vide, réservée à la prochaine. Celle-ci porte votre nom."
     }
   ]
 }

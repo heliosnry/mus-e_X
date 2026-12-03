@@ -10,20 +10,28 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # build de production dans dist/
 npm run check:data   # vérifie la cohérence des données statiques
-npm run data:market  # régénère market_history.json (déterministe)
+npm run data:nova    # régénère nova_history.json (indice fictif, déterministe)
 npm run check:casino # simule les jeux et affiche leur taux de redistribution
 npm run check:chronos # vérifie que Chronos comprend les questions types
 ```
 
-## Données statiques (étape 2)
+## Données statiques
 
-- `src/data/museum_data.json` : 4 salles (avec quiz), 20 inventions `01/20`–`20/20`
-  (Capsule Archives 2006–2025 = faits historiques, Capsule Horizon 2026–2046 = projections fictives)
-  et 5 cartes secrètes `21/20`–`25/20`, chacune liée à un déclencheur (404, coffre Lépine, roulette, bourse, Chronos).
-  Chaque capsule contient 4 Standard, 3 Brevet Lépine, 2 Hasard Heureux et 1 Holographique 2046.
-- `src/data/market_history.json` : indice NOVA-40 et 4 secteurs, de 2006 à 2046 (base 100), plus les krachs et envolées.
-  Fichier **généré** par `scripts/generer-market-history.mjs` : ne pas l'éditer à la main.
-- `src/data/index.js` : seul point d'accès aux données pour les composants (`getCarte`, `getSalle`, `cartesDeCapsule`…).
+Le cahier des charges complet est dans [`docs/cahier-des-charges.md`](docs/cahier-des-charges.md).
+
+- `src/data/museum_data.json` : format unifié du cahier (`id`, `title`, `year`, `era`, `domain`, `rarity`, `stats`,
+  `public_summary`, `secret_archive`, `quiz` à 3 choix) + `projection_2046`, `origine`, `description`.
+  20 inventions `01/20`–`20/20` (2006–2025 = faits historiques, 2026–2046 = projections), 4 salles = 4 ères
+  (2006-2016, 2016-2026, 2026-2036, 2036-2046) et 5 cartes secrètes `21/20`–`25/20` avec leur déclencheur du cahier.
+- `src/data/market_history.json` : **vraies** courbes boursières mensuelles 2006–2026 (NVIDIA, Moderna, First Solar,
+  Apple, Tesla, Bitcoin, Nasdaq, Illumina), anonymisées en indices du musée, avec le texte que Chronos révèle en fin de
+  partie. Exporté **une seule fois** par `scripts/exporter_market_history.py` (yfinance) ; le site ne se connecte jamais à
+  Yahoo Finance.
+- `src/data/nova_history.json` : indice fictif NOVA-40 (2006–2046), utilisé par Chronos pour raconter chaque année.
+  Généré par `npm run data:nova`.
+- `src/data/index.js` : seul point d'accès aux données pour les composants.
+
+Pour réexporter les courbes : `pip install yfinance` puis `python scripts/exporter_market_history.py`.
 
 ## Banque, TCG et casino
 

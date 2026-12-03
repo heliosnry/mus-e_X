@@ -27,9 +27,10 @@ export const ALIAS = {
   inv_19: ['organe', 'bioimpression', 'imprime', 'rein', 'greffe', 'transplantation'],
   inv_20: ['archives', 'memoire', 'vivante'],
   sec_21: ['2038', 'bug', 'unix', 'faille'],
-  sec_22: ['concours', '1901', 'prefet'],
-  sec_23: ['fleming', 'penicilline', 'moisissure', '1928', 'antibiotique'],
-  sec_24: ['ondes', 'spencer', '1945', 'magnetron', 'microonde'],
+  sec_22: ['fleming', 'penicilline', 'moisissure', '1928', 'antibiotique'],
+  sec_23: ['mouvement', 'perpetuel', 'perpetuelle', '1775', 'thermodynamique'],
+  sec_24: ['cygne', 'noir', 'taleb', 'subprimes'],
+  sec_25: ['inventeur', 'visage', 'vitrine'],
 }
 
 /** Mots qui désignent aussi autre chose (une rareté, une capsule, un gain…) : ils comptent moitié. */
@@ -38,12 +39,12 @@ export const AMBIGUS = new Set([
   'machine', 'google', 'apple', 'ecran', 'assistant', 'centrale', 'stockage', 'langue', 'feuille', 'etoile',
 ])
 
-/** Thèmes : pour « les inventions de santé », « parle-moi d'énergie »… */
+/** Thèmes : pour « les inventions de santé », « parle-moi d'énergie »… `domaine` = champ `domain` des données. */
 export const THEMES = [
-  { id: 'sante', nom: 'Santé & biologie', mots: ['sante', 'medecine', 'medical', 'medicale', 'biologie', 'maladie', 'soigner', 'hopital', 'bio'], cartes: ['inv_01', 'inv_04', 'inv_08', 'inv_09', 'inv_18', 'inv_19'] },
-  { id: 'numerique', nom: 'Numérique & IA', mots: ['numerique', 'informatique', 'ia', 'intelligence', 'ordinateur', 'internet', 'technologie', 'tech', 'logiciel', 'robot'], cartes: ['inv_02', 'inv_03', 'inv_05', 'inv_07', 'inv_10', 'inv_12', 'inv_16', 'inv_20'] },
-  { id: 'energie', nom: 'Énergie & climat', mots: ['energie', 'climat', 'ecologie', 'environnement', 'planete', 'vert', 'verte', 'pollution', 'electricite'], cartes: ['inv_11', 'inv_13', 'inv_14', 'inv_15', 'inv_17'] },
-  { id: 'espace', nom: 'Espace', mots: ['espace', 'spatial', 'spatiale', 'astronomie', 'satellite', 'satellites', 'lune', 'mars'], cartes: ['inv_06'] },
+  { domaine: 'Santé & Vivant', mots: ['sante', 'medecine', 'medical', 'medicale', 'biologie', 'maladie', 'soigner', 'hopital', 'bio', 'vivant'] },
+  { domaine: 'Numérique & IA', mots: ['numerique', 'informatique', 'ia', 'intelligence', 'ordinateur', 'internet', 'technologie', 'tech', 'logiciel', 'robot'] },
+  { domaine: 'Énergie & Climat', mots: ['energie', 'climat', 'ecologie', 'environnement', 'planete', 'vert', 'verte', 'pollution', 'electricite'] },
+  { domaine: 'Espace & Matériaux', mots: ['espace', 'spatial', 'spatiale', 'astronomie', 'satellite', 'materiau', 'materiaux', 'construction'] },
 ]
 
 /** Sujets reconnus, dans l'ordre où Chronos les teste (le premier qui correspond gagne). */

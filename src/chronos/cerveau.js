@@ -38,7 +38,12 @@ export function creerChronos({ inventions, secretes, historique, evenements }) {
   // Mots de chaque carte : titre + alias.
   const index = cartes.map((c) => ({
     carte: c,
-    mots: new Set([...decouper(c.title).filter((m) => m.length > 1 && !MOTS_VIDES.has(m)), ...(ALIAS[c.id] ?? [])]),
+    // Les nombres des titres (« Cygne Noir de 2008 ») sont exclus : une question sur une année doit parler de
+    // l'année. Une année qui mène à une carte s'écrit explicitement dans ALIAS (ex. 2038).
+    mots: new Set([
+      ...decouper(c.title).filter((m) => m.length > 1 && !MOTS_VIDES.has(m) && !/^\d+$/.test(m)),
+      ...(ALIAS[c.id] ?? []),
+    ]),
   }))
 
   // Tout le vocabulaire connu : le correcteur ramène les mots mal tapés vers lui.
@@ -100,7 +105,7 @@ export function creerChronos({ inventions, secretes, historique, evenements }) {
         return { ...base, texte: `${carte.title} date de ${carte.year}${carte.statut === 'projection' ? ' — du moins selon mes projections' : ''}.` }
       case 'anecdote':
         return possede
-          ? { ...base, texte: `Archive secrète de « ${carte.title} » :\n${carte.archive_secrete}` }
+          ? { ...base, texte: `Archive secrète de « ${carte.title} » :\n${carte.secret_archive}` }
           : { ...base, texte: `Je garde l'archive secrète de « ${carte.title} » pour ceux qui possèdent sa carte. Trouvez-la ${ou(carte)}, et je vous raconterai tout.`, liens: [{ to: '/boutique', label: 'Ouvrir des capsules' }] }
       case 'trouver':
         return { ...base, texte: `${carte.title} est une carte ${carte.rarity} (${carte.numero}). On la trouve ${ou(carte)}.${possede ? ' Vous l\'avez déjà !' : ''}`, liens: [{ to: possede ? '/album' : '/boutique', label: possede ? "Voir l'album" : 'Boutique' }] }
@@ -132,7 +137,7 @@ export function creerChronos({ inventions, secretes, historique, evenements }) {
 
   function chercherListe(q, m) {
     const theme = THEMES.find((t) => t.mots.some((mot) => m.includes(mot)))
-    if (theme) return liste(`Inventions du thème ${theme.nom}`, theme.cartes.map((id) => parId.get(id)))
+    if (theme) return liste(`Inventions du thème ${theme.domaine}`, inventions.filter((c) => c.domain === theme.domaine))
     const annees = [...q.matchAll(/\b(20\d\d)\b/g)].map((x) => Number(x[1]))
     if (annees.length >= 2) {
       const [a, b] = [Math.min(...annees), Math.max(...annees)]
@@ -343,15 +348,12 @@ export function creerChronos({ inventions, secretes, historique, evenements }) {
     const avecMemoire = (r) => ({ ...r, memoire: { ...memoire, ...(r.memoire ?? {}) } })
     if (!m.length) return avecMemoire({ texte: 'Le silence aussi est une question… mais je préfère les mots.' })
 
-    // 1. La question secrète : « Qui es-tu vraiment ? » débloque la carte 25/20.
+    // 1. « Qui es-tu vraiment ? » : un peu de mystère, et un indice vers la carte 25/20 (God Pack).
     const quiEsTu = /\bqui (es tu|etes vous)\b|\btu es qui\b|\bqui est chronos\b/.test(q)
     if (quiEsTu && /\b(vraiment|reellement|en vrai|veritablement)\b/.test(q)) {
-      if (ctx.possede('sec_25')) {
-        return avecMemoire({ texte: "Vous connaissez déjà la réponse : elle est dans votre album, carte 25/20. Certaines questions ne se posent qu'une fois." })
-      }
       return avecMemoire({
-        texte: "…Personne ne me l'avait encore demandé ainsi.\nJe ne suis pas né en 2046 : je suis né d'une question. Celle d'un visiteur, un soir, devant une vitrine vide. Depuis, je réponds — et je cherche encore laquelle c'était.\nAnomalie de récursion détectée : le guide vient de se trouver lui-même dans les archives.",
-        debloquer: 'question_chronos',
+        texte: "…Personne ne me l'avait encore demandé ainsi.\nJe ne suis pas né en 2046 : je suis né d'une question. Celle d'un visiteur, un soir, devant une vitrine vide. Depuis, je réponds — et je garde cette vitrine.\nOn dit qu'une capsule ordinaire, une fois sur deux cents, contient trois hologrammes… et le visage de l'inventeur qui la remplira.",
+        suggestions: ['Où sont les cartes secrètes ?', 'Les cartes les plus rares ?'],
       })
     }
     if (quiEsTu || /\bton nom\b|\bt appelles\b/.test(q)) {
