@@ -10,8 +10,8 @@ export default function Machine() {
       </nav>
       <header className="faille__entete">
         <p className="surtitre">Salon de la Sérendipité</p>
-        <h1 style={{ fontSize: 'var(--fs-2xl)' }}>La Faille Temporelle</h1>
-        <p className="doux">Trois rouleaux, six symboles d'inventions. Le sablier ⌛ est le plus précieux.</p>
+        <h1>La Faille Temporelle</h1>
+        <p className="doux">Trois rouleaux, six symboles d'inventions. Le sablier ⧗ est le plus précieux.</p>
       </header>
       <MachineASous />
     </section>

@@ -1,7 +1,7 @@
 # Le Salon de la Sérendipité & TCG
 
 Nuit de l'Informatique — Musée des Réussites de l'Humanité (2006–2046).
-Direction artistique « Néo-Sérendipité 2046 ».
+Direction artistique « Galerie & Maison » : voir [`docs/direction-artistique.md`](docs/direction-artistique.md).
 
 ## Lancer le projet
 

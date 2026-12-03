@@ -298,7 +298,7 @@ export function creerChronos({ inventions, secretes, historique, evenements }) {
       }
       case 'bonus':
         return ctx.bonusDisponible
-          ? { texte: `Votre bonus du jour vous attend : ${BANQUE.bonusQuotidien} Éclats. Cliquez sur le petit cadeau 🎁 à côté de votre solde.` }
+          ? { texte: `Votre bonus du jour vous attend : ${BANQUE.bonusQuotidien} Éclats. Cliquez sur « Bonus » à côté de votre solde.` }
           : { texte: `Vous avez déjà reçu votre bonus aujourd'hui. Revenez demain : ${BANQUE.bonusQuotidien} Éclats vous attendront.` }
       case 'solde':
         return {
@@ -327,7 +327,7 @@ export function creerChronos({ inventions, secretes, historique, evenements }) {
 
   function debut(ctx) {
     return {
-      texte: `Par où commencer ? Voici mon itinéraire :\n1. ${ctx.bonusDisponible ? 'Réclamez votre bonus du jour (le cadeau 🎁 près du solde).' : 'Votre bonus du jour est déjà réclamé : bien joué.'}\n2. Ouvrez une capsule à la boutique pour commencer votre album.\n3. Tentez votre chance au Salon : roulette, bourse ou machine à sous.\n4. Cherchez les 5 anomalies secrètes cachées sur le site.\n5. Et posez-moi toutes vos questions sur les inventions.`,
+      texte: `Par où commencer ? Voici mon itinéraire :\n1. ${ctx.bonusDisponible ? 'Réclamez votre bonus du jour (le lien « Bonus » près du solde).' : 'Votre bonus du jour est déjà réclamé : bien joué.'}\n2. Ouvrez une capsule à la boutique pour commencer votre album.\n3. Tentez votre chance au Salon : roulette, bourse ou machine à sous.\n4. Cherchez les 5 anomalies secrètes cachées sur le site.\n5. Et posez-moi toutes vos questions sur les inventions.`,
       liens: [{ to: '/boutique', label: 'Boutique' }, { to: '/salon', label: 'Salon' }],
       suggestions: ['Un conseil ?', 'Où sont les cartes secrètes ?'],
     }

@@ -2,13 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useBanque } from '../banque/contexte.js'
 import { MACHINE } from '../config/casino.js'
 import { gainMachine, tirerRouleaux } from '../casino/moteur.js'
-import Explosion from './Explosion.jsx'
 
 const ARRETS_MS = [900, 1350, 1800] // chaque rouleau s'arrête un peu après le précédent
 // Bande de symboles qui défile pendant la rotation (deux fois la liste pour une boucle sans saut).
 const BANDE = [...MACHINE.symboles, ...MACHINE.symboles]
 
-/** Machine à sous « Faille Temporelle » : 3 rouleaux, deux sabliers ⌛ débloquent la carte 21/20. */
+/** Machine à sous « Faille Temporelle » : 3 rouleaux, deux sabliers ⧗ débloquent la carte 21/20. */
 export default function MachineASous() {
   const banque = useBanque()
   const [affiches, setAffiches] = useState(() => MACHINE.symboles.slice(0, 3))
@@ -74,17 +73,9 @@ export default function MachineASous() {
         >
           <span key={levier} className="machine__manche" />
         </button>
-        {gagnant && (
-          <Explosion
-            key={resultat.cle}
-            couleurs={resultat.jackpot ? ['#F0ABFC', '#38BDF8', '#F59E0B'] : ['#F59E0B', '#FCD34D']}
-            nombre={resultat.jackpot ? 60 : 26}
-            portee={resultat.jackpot ? 260 : 170}
-          />
-        )}
       </div>
 
-      <button type="button" className="btn btn--emeraude" onClick={tirer} disabled={enCours || banque.solde < MACHINE.mise}>
+      <button type="button" className="btn btn--plein" onClick={tirer} disabled={enCours || banque.solde < MACHINE.mise}>
         {enCours ? 'Les rouleaux tournent…' : `Tirer le levier · ${MACHINE.mise} Éclats`}
       </button>
 
@@ -114,7 +105,7 @@ export default function MachineASous() {
             <td>×{MACHINE.gain2}</td>
           </tr>
           <tr>
-            <td>⌛⌛ n'importe où</td>
+            <td>⧗⧗ n'importe où</td>
             <td className="secret">carte 21/20</td>
           </tr>
         </tbody>

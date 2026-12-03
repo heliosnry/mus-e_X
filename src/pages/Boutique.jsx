@@ -25,7 +25,7 @@ export default function Boutique() {
       <header className="entete-page">
         <div>
           <p className="surtitre">TCG · Capsules temporelles</p>
-          <h1 style={{ fontSize: 'var(--fs-2xl)' }}>Boutique des Capsules</h1>
+          <h1>Boutique des Capsules</h1>
           <p className="doux">
             Chaque capsule contient une carte. Sa rareté est tirée selon les taux affichés, puis la carte au hasard
             parmi celles de cette rareté.
@@ -40,10 +40,15 @@ export default function Boutique() {
           const achetable = c.prix !== null
           const possible = achetable ? banque.solde >= c.prix : stock > 0
           return (
-            <article key={type} className={`verre offre offre--${type}`}>
-              <div className="offre__capsule">
-                <Capsule type={type} />
+            <article key={type} className={`offre offre--${type}`}>
+              <div className="vitrine offre__vitrine">
+                <Capsule type={type} showLabel={false} />
               </div>
+              <div className="cartel">
+                <span className="cartel__titre">{c.nom}</span>
+                <span className="cartel__meta">{c.prix ? `${c.prix} Éclats` : 'Casino'}</span>
+              </div>
+              <p className="doux petit offre__periode">{c.periode}</p>
               <ul className="offre__taux mono" aria-label="Taux de rareté">
                 {Object.entries(tauxCapsule(c)).map(([r, t]) => (
                   <li key={r}>
@@ -53,12 +58,12 @@ export default function Boutique() {
                 ))}
               </ul>
               {achetable ? (
-                <button type="button" className="btn btn--or" disabled={!possible} onClick={() => ouvrir(type)}>
+                <button type="button" className="btn btn--plein" disabled={!possible} onClick={() => ouvrir(type)}>
                   Acheter et ouvrir · {c.prix} Éclats
                 </button>
               ) : (
                 <>
-                  <button type="button" className="btn btn--emeraude" disabled={!possible} onClick={() => ouvrir(type)}>
+                  <button type="button" className="btn btn--plein" disabled={!possible} onClick={() => ouvrir(type)}>
                     Ouvrir ({stock} en stock)
                   </button>
                   <p className="doux petit">

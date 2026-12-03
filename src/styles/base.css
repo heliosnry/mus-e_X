@@ -1,11 +1,12 @@
 /* ==========================================================================
-   BASE — reset léger, typographie, utilitaires (verre dépoli, blueprint)
+   BASE — reset léger, typographie éditoriale, utilitaires
    ========================================================================== */
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+  border-radius: 0; /* Règle d'or : angles stricts partout */
 }
 
 html {
@@ -15,40 +16,33 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--obsidienne);
-  /* Grille blueprint discrète sur tout le musée */
-  background-image:
-    radial-gradient(ellipse at 20% -10%, rgb(56 189 248 / 0.12), transparent 55%),
-    radial-gradient(ellipse at 110% 110%, rgb(16 185 129 / 0.08), transparent 50%),
-    linear-gradient(var(--grille-blueprint) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grille-blueprint) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
-  background-attachment: fixed;
-  color: var(--texte);
+  background: var(--albatre);
+  color: var(--encre);
   font-family: var(--font-texte);
   font-size: var(--fs-base);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1; /* chiffres de même largeur : soldes et multiplicateurs ne dansent pas */
 }
 
 h1, h2, h3, h4 {
   font-family: var(--font-titre);
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  margin: 0 0 var(--esp-3);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  margin: 0 0 var(--esp-4);
 }
+h1 { font-size: var(--fs-h1); font-weight: 300; line-height: 1.05; }
+h2 { font-size: var(--fs-h2); line-height: 1.15; }
+h3 { font-size: var(--fs-h3); line-height: 1.2; }
+h1 em, h2 em { font-style: italic; }
 
-h1 { font-size: var(--fs-3xl); }
-h2 { font-size: var(--fs-xl); }
-h3 { font-size: var(--fs-lg); }
-
-p { margin: 0 0 var(--esp-4); }
+p { margin: 0 0 var(--esp-4); max-width: 60ch; }
 
 a {
-  color: var(--cyan-holo);
+  color: inherit;
   text-decoration: none;
+  transition: color var(--lent), border-color var(--lent);
 }
-a:hover { text-decoration: underline; }
 
 img, svg { display: block; max-width: 100%; }
 
@@ -58,54 +52,57 @@ button {
   cursor: pointer;
 }
 
-/* Focus clavier visible partout (étape 8 : accessibilité) */
+/* Focus clavier visible partout (accessibilité) */
 :focus-visible {
-  outline: 2px solid var(--cyan-holo);
-  outline-offset: 3px;
-  border-radius: var(--rayon-sm);
+  outline: 1px solid var(--encre);
+  outline-offset: 4px;
 }
 
-::selection {
-  background: rgb(56 189 248 / 0.35);
-}
+::selection { background: var(--laiton-pale); }
 
 /* --- Utilitaires typographiques --- */
-.mono { font-family: var(--font-mono); }
 .titre { font-family: var(--font-titre); }
-.doux { color: var(--texte-doux); }
+.mono { font-variant-numeric: tabular-nums; } /* chiffres alignés (l'ancienne police mono n'existe plus) */
+.doux { color: var(--mineral); }
+.or { color: var(--laiton); }
+.petit { font-size: var(--fs-sm); }
 .surtitre {
-  font-family: var(--font-mono);
+  font-family: var(--font-texte);
   font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.18em;
+  font-weight: 500;
+  letter-spacing: var(--interlettre-menu);
   text-transform: uppercase;
-  color: var(--emeraude);
+  color: var(--mineral);
+  margin-bottom: var(--esp-4);
+}
+.numero-editorial {
+  font-family: var(--font-texte);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: var(--interlettre-menu);
+  color: var(--laiton);
 }
 
-/* --- Panneau en verre dépoli (Ardoise Technique) --- */
+/* --- Encadré (remplace l'ancien « verre dépoli ») : fond Pierre, filet Lin, aucune ombre --- */
 .verre {
-  background: var(--verre);
-  border: 1px solid var(--verre-bord);
-  border-radius: var(--rayon);
-  backdrop-filter: var(--flou-verre);
-  -webkit-backdrop-filter: var(--flou-verre);
-  box-shadow: var(--ombre);
+  background: var(--albatre);
+  border: var(--filet);
 }
 
-/* --- Zone blueprint (schémas techniques) --- */
+/* --- Zone de schéma technique (trait fin sur Pierre Claire) --- */
 .blueprint {
-  background-color: #0c2340;
+  background-color: var(--pierre);
   background-image:
-    linear-gradient(rgb(56 189 248 / 0.18) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(56 189 248 / 0.18) 1px, transparent 1px),
-    linear-gradient(rgb(56 189 248 / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(56 189 248 / 0.07) 1px, transparent 1px);
-  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+    linear-gradient(var(--lin) 1px, transparent 1px),
+    linear-gradient(90deg, var(--lin) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 .conteneur {
-  width: min(1180px, 100% - 2rem);
+  width: 100%;
+  padding-inline: var(--marge-laterale);
   margin-inline: auto;
+  max-width: 1600px;
 }
 
 .sr-only {
@@ -125,7 +122,3 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
-
-/* --- Utilitaires ajoutés à l'étape 3 --- */
-.or { color: var(--or-lepine); }
-.petit { font-size: var(--fs-sm); }

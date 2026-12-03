@@ -4,7 +4,6 @@ import { useBanque } from '../banque/contexte.js'
 import { EVENEMENTS, HISTORIQUE, INVENTIONS, SECRETES } from '../data/index.js'
 import { SUGGESTIONS, creerChronos } from '../chronos/cerveau.js'
 import TcgCard from './TcgCard.jsx'
-import Explosion from './Explosion.jsx'
 
 const chronos = creerChronos({ inventions: INVENTIONS, secretes: SECRETES, historique: HISTORIQUE, evenements: EVENEMENTS })
 const MOUVEMENT_REDUIT = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -101,7 +100,6 @@ export default function Chronos() {
                 {m.de === 'chronos' ? <TexteTape texte={m.texte} instantane={m.id === 0} /> : <p>{m.texte}</p>}
                 {m.carte && (
                   <div className="bulle__carte">
-                    {m.anomalie && <Explosion couleurs={['#F0ABFC', '#38BDF8', '#F59E0B']} nombre={40} portee={170} />}
                     <TcgCard card={m.carte} numero={m.carte.numero} />
                   </div>
                 )}
@@ -118,7 +116,7 @@ export default function Chronos() {
             ))}
             {reflechit && (
               <li className="bulle bulle--chronos bulle--reflexion" aria-label="Chronos réfléchit">
-                <span /> <span /> <span />
+                <span className="bulle__attente">Chronos consulte ses archives</span>
               </li>
             )}
           </ol>
@@ -146,7 +144,7 @@ export default function Chronos() {
               aria-label="Votre question"
               maxLength={200}
             />
-            <button type="submit" className="btn btn--cyan" disabled={!saisie.trim() || reflechit}>
+            <button type="submit" className="btn btn--lien" disabled={!saisie.trim() || reflechit}>
               Envoyer
             </button>
           </form>
@@ -177,14 +175,11 @@ function TexteTape({ texte, instantane }) {
   )
 }
 
-/** Avatar de Chronos : un sablier stylisé dans un anneau holographique. */
+/** Avatar de Chronos : monogramme serif dans un carré au filet fin (DA « Galerie & Maison »). */
 function AvatarChronos({ actif = false }) {
   return (
-    <svg className={`avatar-chronos${actif ? ' avatar-chronos--actif' : ''}`} viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
-      <circle cx="24" cy="24" r="21" fill="#0c2340" stroke="#38BDF8" strokeWidth="2" />
-      <circle className="avatar-chronos__anneau" cx="24" cy="24" r="17" fill="none" stroke="#38BDF8" strokeWidth="1" strokeDasharray="3 5" />
-      <path d="M17 13h14M17 35h14M18 13c0 7 12 8 12 11s-12 4-12 11M30 13c0 7-12 8-12 11s12 4 12 11" fill="none" stroke="#7DD3FC" strokeWidth="1.8" strokeLinecap="round" />
-      <path className="avatar-chronos__sable" d="M21 31h6l-3-4z" fill="#F59E0B" />
-    </svg>
+    <span className={`avatar-chronos${actif ? ' avatar-chronos--actif' : ''}`} aria-hidden="true">
+      C
+    </span>
   )
 }

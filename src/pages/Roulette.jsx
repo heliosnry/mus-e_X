@@ -4,18 +4,18 @@ import { useBanque } from '../banque/contexte.js'
 import { MISES, ROULETTE } from '../config/casino.js'
 import { gainRoulette, tournerRoulette } from '../casino/moteur.js'
 import ChoixMise from '../components/ChoixMise.jsx'
-import Explosion from '../components/Explosion.jsx'
 
 const NB = ROULETTE.cases.length
 const ANGLE = 360 / NB
 const DUREE_MS = 4200
 
+// Roue monochrome (charte « Galerie & Maison ») : fond de la case et couleur de son libellé.
 const COULEURS = {
-  archives: '#0e7490',
-  horizon: '#7e22ce',
-  serendipite: '#10b981',
-  lepine: '#d97706',
-  amnesie: '#b91c1c',
+  archives: { fond: '#F9F8F6', texte: '#121212' },
+  horizon: { fond: '#121212', texte: '#F9F8F6' },
+  serendipite: { fond: '#9A8468', texte: '#F9F8F6' },
+  lepine: { fond: '#F1EFEA', texte: '#9A8468' },
+  amnesie: { fond: '#6E6D6A', texte: '#F9F8F6' },
 }
 
 /** Roulette Temporelle : 15 cases, 4 paris, une case Amnésie qui efface tout. */
@@ -83,14 +83,15 @@ export default function Roulette() {
               <g key={c.id}>
                 <path
                   d={secteur(i)}
-                  fill={COULEURS[c.famille]}
-                  stroke="#0b0f17"
-                  strokeWidth="1.5"
+                  fill={COULEURS[c.famille].fond}
+                  stroke="#E2E0D8"
+                  strokeWidth="1"
                   className={!enCours && resultat?.index === i ? 'roue__case--gagnante' : undefined}
                 />
                 <text
                   transform={`rotate(${i * ANGLE + ANGLE / 2}) translate(0 -78) rotate(90)`}
                   className="roue__texte"
+                  fill={COULEURS[c.famille].texte}
                   textAnchor="middle"
                   dominantBaseline="middle"
                 >
@@ -98,22 +99,14 @@ export default function Roulette() {
                 </text>
               </g>
             ))}
-            <circle r="34" fill="#0b0f17" stroke="#f59e0b" strokeWidth="2" />
+            <circle r="34" fill="#F9F8F6" stroke="#9A8468" strokeWidth="1" />
             <text className="roue__centre" textAnchor="middle" dominantBaseline="middle">2046</text>
           </svg>
-          {resultat?.gain > 0 && (
-            <Explosion
-              key={resultat.cle}
-              couleurs={resultat.caseTiree.famille === 'serendipite' ? ['#10B981', '#FCD34D', '#F0ABFC'] : ['#F59E0B', '#FCD34D', '#38BDF8']}
-              nombre={resultat.gain >= resultat.mise * 5 ? 60 : 30}
-              portee={240}
-            />
-          )}
         </div>
 
         <div className="verre jeu__panneau">
           <p className="surtitre">Salon de la Sérendipité</p>
-          <h1 style={{ fontSize: 'var(--fs-2xl)' }}>Roulette Temporelle</h1>
+          <h1>Roulette Temporelle</h1>
 
           <fieldset className="paris" disabled={enCours}>
             <legend className="doux petit">Votre pari</legend>
@@ -131,7 +124,7 @@ export default function Roulette() {
 
           <ChoixMise mise={mise} setMise={setMise} disabled={enCours} />
 
-          <button type="button" className="btn btn--emeraude" onClick={lancer} disabled={enCours || banque.solde < mise}>
+          <button type="button" className="btn btn--plein" onClick={lancer} disabled={enCours || banque.solde < mise}>
             {enCours ? 'La roue tourne…' : `Lancer la roue · ${mise} Éclats`}
           </button>
 
@@ -142,7 +135,7 @@ export default function Roulette() {
           {historique.length > 0 && (
             <ol className="historique" aria-label="Derniers tirages">
               {historique.map((c, i) => (
-                <li key={i} style={{ background: COULEURS[c.famille] }} className="mono">{c.label}</li>
+                <li key={i} style={{ background: COULEURS[c.famille].fond, color: COULEURS[c.famille].texte }} className="mono">{c.label}</li>
               ))}
             </ol>
           )}
@@ -162,7 +155,7 @@ function Resultat({ caseTiree, gain, mise, capsule, secrete }) {
       <p className={gain ? 'gagne' : 'perdu'}>
         {gain ? `Gagné : +${gain} Éclats` : `Perdu : −${mise} Éclats`}
       </p>
-      {capsule && <p className="or">🧪 Capsule Sérendipité ajoutée : ouvrez-la dans la <Link to="/boutique">boutique</Link>.</p>}
+      {capsule && <p className="or">Capsule Sérendipité ajoutée : ouvrez-la dans la <Link to="/boutique">boutique</Link>.</p>}
       {secrete && <p className="secret">✦ Anomalie détectée : la carte {secrete.numero} « {secrete.title} » rejoint votre album !</p>}
     </>
   )

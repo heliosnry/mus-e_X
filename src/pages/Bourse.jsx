@@ -5,7 +5,6 @@ import { BOURSE, MISES } from '../config/casino.js'
 import { EVENEMENTS } from '../data/index.js'
 import { aleatoire, pasBourse } from '../casino/moteur.js'
 import ChoixMise from '../components/ChoixMise.jsx'
-import Explosion from '../components/Explosion.jsx'
 
 const KRACHS = EVENEMENTS.filter((e) => e.type === 'krach')
 const ENVOLS = EVENEMENTS.filter((e) => e.type === 'envol')
@@ -121,14 +120,11 @@ export default function Bourse() {
             </p>
           )}
           <p className="graphe__indice mono doux">Indice NOVA-40 · séance en direct</p>
-          {resultat?.type === 'encaisse' && resultat.valeur > 1 && (
-            <Explosion key={resultat.cle} couleurs={['#10B981', '#F59E0B', '#FCD34D']} nombre={34} portee={200} />
-          )}
         </div>
 
         <div className="verre jeu__panneau">
           <p className="surtitre">Salon de la Sérendipité</p>
-          <h1 style={{ fontSize: 'var(--fs-2xl)' }}>Bourse de l'Innovation</h1>
+          <h1>Bourse de l'Innovation</h1>
           <p className="doux petit">
             Le cours monte et descend au hasard, avec une tendance à la hausse… mais un krach peut tomber à chaque
             instant et tout effacer. Encaissez quand vous voulez : vous recevez votre mise × le cours.
@@ -149,11 +145,11 @@ export default function Bourse() {
           </label>
 
           {enCours ? (
-            <button type="button" className="btn btn--or btn--grand btn--pulse" onClick={encaisser}>
+            <button type="button" className="btn btn--plein btn--grand" onClick={encaisser}>
               Encaisser · {Math.round(miseJouee * cours)} Éclats
             </button>
           ) : (
-            <button type="button" className="btn btn--emeraude" onClick={lancer} disabled={banque.solde < mise}>
+            <button type="button" className="btn btn--plein" onClick={lancer} disabled={banque.solde < mise}>
               Investir · {mise} Éclats
             </button>
           )}

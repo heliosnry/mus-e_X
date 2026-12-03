@@ -86,7 +86,7 @@ export function tirerRouleaux(h = aleatoire) {
 
 /**
  * Résultat d'un tirage : { gain (Éclats rendus), jackpot, faille }.
- * `faille` : au moins deux sabliers ⌛ → la carte secrète 21/20 se débloque.
+ * `faille` : au moins deux sabliers ⧗ → la carte secrète 21/20 se débloque.
  */
 export function gainMachine(rouleaux, mise = MACHINE.mise) {
   const [a, b, c] = rouleaux.map((s) => s.id)

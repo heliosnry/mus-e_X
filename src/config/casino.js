@@ -64,12 +64,12 @@ BOURSE.pKrach = 1 - (1 - BOURSE.avantageParPas) / (1 + BOURSE.hausseMoyenne)
 export const MACHINE = {
   mise: 20,
   symboles: [
-    { id: 'ampoule', glyphe: '💡', poids: 6, gain3: 4 },
-    { id: 'engrenage', glyphe: '⚙️', poids: 5, gain3: 6 },
-    { id: 'capsule', glyphe: '🧪', poids: 4, gain3: 9 },
-    { id: 'eclat', glyphe: '🔶', poids: 3, gain3: 15 },
-    { id: 'lepine', glyphe: '🏅', poids: 2, gain3: 30 },
-    { id: 'bug', glyphe: '⌛', poids: 2, gain3: 50, jackpot: true }, // « 2038 » : carte 21/20
+    { id: 'ampoule', glyphe: '◇', poids: 6, gain3: 4 },
+    { id: 'engrenage', glyphe: '✻', poids: 5, gain3: 6 },
+    { id: 'capsule', glyphe: '○', poids: 4, gain3: 9 },
+    { id: 'eclat', glyphe: '◈', poids: 3, gain3: 15 },
+    { id: 'lepine', glyphe: '✦', poids: 2, gain3: 30 },
+    { id: 'bug', glyphe: '⧗', poids: 2, gain3: 50, jackpot: true }, // « 2038 » : carte 21/20
   ],
   gain2: 1.25, // deux symboles identiques (n'importe où) → ×1.25
 }

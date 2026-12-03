@@ -8,11 +8,11 @@ export default function BonusQuotidien({ compact = false }) {
   return (
     <button
       type="button"
-      className={`btn btn--or bonus${compact ? ' bonus--compact' : ''}`}
+      className={`btn btn--plein bonus${compact ? ' bonus--compact' : ''}`}
       onClick={reclamerBonus}
       title="Une fois par jour"
     >
-      🎁 {compact ? `+${BANQUE.bonusQuotidien}` : `Bonus du jour : +${BANQUE.bonusQuotidien} Éclats`}
+      {compact ? `Bonus +${BANQUE.bonusQuotidien}` : `Réclamer le bonus du jour · +${BANQUE.bonusQuotidien} Éclats`}
     </button>
   )
 }

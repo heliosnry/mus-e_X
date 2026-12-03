@@ -4,7 +4,7 @@ export default function AVenir({ titre, description }) {
     <section className="conteneur section">
       <div className="verre a-venir">
         <p className="surtitre">Bientôt dans le musée</p>
-        <h1 style={{ fontSize: 'var(--fs-2xl)' }}>{titre}</h1>
+        <h1>{titre}</h1>
         <p className="doux">{description}</p>
       </div>
     </section>

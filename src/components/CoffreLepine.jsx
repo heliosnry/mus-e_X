@@ -17,7 +17,7 @@ export default function CoffreLepine({ butin, onFermer }) {
 
   return (
     <dialog ref={dialogue} className="verre coffre" onClose={onFermer} aria-labelledby="t-coffre">
-      <p className="surtitre" style={{ color: 'var(--or-lepine)' }}>Concours Lépine · 1901</p>
+      <p className="surtitre">Concours Lépine · 1901</p>
       <h2 id="t-coffre">Le coffre s'ouvre…</h2>
       {butin ? (
         <>
@@ -32,7 +32,7 @@ export default function CoffreLepine({ butin, onFermer }) {
         <p className="doux">…il est vide. Quelqu'un est déjà passé par là : vous, sans doute.</p>
       )}
       <form method="dialog">
-        <button className="btn btn--cyan">Refermer le coffre</button>
+        <button className="btn btn--lien">Refermer le coffre</button>
       </form>
     </dialog>
   )

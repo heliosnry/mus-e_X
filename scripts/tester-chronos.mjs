@@ -62,7 +62,7 @@ const CAS = [
   ['la pire année en bourse', 'La pire année'],
   ['la meilleure année de la bourse', 'La meilleure année'],
   // Raretés et définitions
-  ["C'est quoi une carte holographique ?", 'Prisme arc-en-ciel'],
+  ["C'est quoi une carte holographique ?", 'lueur nacrée'],
   ["c'est quoi la sérendipité ?", 'Horace Walpole'],
   ["c'est quoi un krach ?", 'effondrement brutal'],
   ['TCG ?', 'Trading Card Game'],

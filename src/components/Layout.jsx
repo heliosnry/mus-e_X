@@ -8,20 +8,21 @@ import Chronos from './Chronos.jsx'
 import { useBanque } from '../banque/contexte.js'
 import { COFFRE } from '../config/casino.js'
 
+// Charte : 2 à 3 liens à gauche, logotype centré, action unique à droite.
 const LIENS = [
-  { to: '/musee', label: 'Musée' },
-  { to: '/salon', label: 'Salon de la Sérendipité' },
+  { to: '/salon', label: 'Salon' },
   { to: '/boutique', label: 'Boutique' },
   { to: '/album', label: 'Album' },
-  { to: '/charte', label: 'Charte DA' },
 ]
 
-/** Coque de l'application : en-tête vitré, navigation, solde d'Éclats, pied de page. */
+/** Coque de l'application : barre de navigation éditoriale, pied de page, Chronos et coffre caché. */
 export default function Layout() {
   const { solde, gain, ouvrirCoffre } = useBanque()
   const { pathname } = useLocation()
   const clics = useRef([])
   const [coffre, setCoffre] = useState(null) // { butin } quand la fenêtre est ouverte
+  const [defile, setDefile] = useState(false) // la page a défilé : la barre prend un fond
+  const [menuOuvert, setMenuOuvert] = useState(false)
 
   // Changement de page : on remonte en haut.
   // Accolades obligatoires : scrollTo renvoie une promesse dans les navigateurs récents,
@@ -30,7 +31,15 @@ export default function Layout() {
     window.scrollTo(0, 0)
   }, [pathname])
 
-  // Coffre du Concours Lépine : 7 clics sur le logo en moins de 2,5 secondes.
+  // Fond transparent en haut de page, Albâtre dès que l'on défile.
+  useEffect(() => {
+    const surDefilement = () => setDefile(window.scrollY > 8)
+    surDefilement()
+    window.addEventListener('scroll', surDefilement, { passive: true })
+    return () => window.removeEventListener('scroll', surDefilement)
+  }, [])
+
+  // Coffre du Concours Lépine : 7 clics sur le logotype en moins de 2,5 secondes.
   function clicLogo() {
     const maintenant = Date.now()
     clics.current = [...clics.current, maintenant].filter((t) => maintenant - t < COFFRE.delaiMs)
@@ -43,17 +52,19 @@ export default function Layout() {
   return (
     <>
       <a href="#contenu" className="sr-only">Aller au contenu</a>
-      <header className="entete">
-        <div className="conteneur entete__inner">
-          <Link to="/" className="logo" aria-label="Accueil — Le Salon de la Sérendipité" onClick={clicLogo}>
-            <EclatToken size={38} title="" />
-            <span className="logo__nom">
-              Salon de la Sérendipité
-              <small>MUSÉE · 2006–2046</small>
-            </span>
-          </Link>
+      <header className={`entete${defile ? ' entete--defile' : ''}${menuOuvert ? ' entete--menu' : ''}`}>
+        <div className="entete__inner">
+          <button
+            type="button"
+            className="entete__burger"
+            aria-expanded={menuOuvert}
+            aria-controls="navigation"
+            onClick={() => setMenuOuvert((o) => !o)}
+          >
+            {menuOuvert ? 'Fermer' : 'Menu'}
+          </button>
 
-          <nav className="nav" aria-label="Navigation principale">
+          <nav id="navigation" className="nav" aria-label="Navigation principale" onClick={() => setMenuOuvert(false)}>
             {LIENS.map((l) => (
               <NavLink key={l.to} to={l.to}>
                 {l.label}
@@ -61,26 +72,28 @@ export default function Layout() {
             ))}
           </nav>
 
+          <Link to="/" className="logo" aria-label="Accueil — Le Salon de la Sérendipité" onClick={clicLogo}>
+            <span className="logo__nom">Salon de la Sérendipité</span>
+            <span className="logo__sous-titre">Musée · 2006 — 2046</span>
+          </Link>
+
           <div className="entete__banque">
             <BonusQuotidien compact />
-            <div className="solde" role="status" aria-label={`${solde} Éclats de Mémoire`}>
-              <EclatToken size={24} title="" />
+            <Link to="/album" className="solde" aria-label={`${solde} Éclats de Mémoire — voir l'album`}>
+              <EclatToken size={22} title="" />
               <CompteurAnime valeur={solde} />
-              {/* La clé change à chaque mouvement : React recrée l'élément et l'animation repart. */}
+              <span className="solde__unite">Éclats</span>
               {gain && (
                 <span
-                  key={`halo-${gain.cle}`}
-                  className={`solde__halo${gain.montant < 0 ? ' solde__halo--perte' : ''}`}
+                  key={gain.cle}
+                  className={`solde__gain${gain.montant < 0 ? ' solde__gain--perte' : ''}`}
                   aria-hidden="true"
-                />
-              )}
-              {gain && (
-                <span key={gain.cle} className={`solde__gain${gain.montant < 0 ? ' solde__gain--perte' : ''}`} aria-hidden="true">
-                  {gain.montant > 0 ? '+' : ''}
-                  {gain.montant}
+                >
+                  {gain.montant > 0 ? '+' : '−'}
+                  {Math.abs(gain.montant)}
                 </span>
               )}
-            </div>
+            </Link>
           </div>
         </div>
       </header>
@@ -95,9 +108,16 @@ export default function Layout() {
 
       <footer className="pied">
         <div className="conteneur pied__inner">
-          <span>Nuit de l'Informatique — Le Salon de la Sérendipité &amp; TCG (2006–2046)</span>
+          <div>
+            <p className="logo__nom">Salon de la Sérendipité</p>
+            <p className="doux petit">Nuit de l'Informatique — Musée des Réussites de l'Humanité, 2006–2046.</p>
+          </div>
+          <nav className="pied__liens" aria-label="Liens secondaires">
+            <Link to="/musee">Le Musée</Link>
+            <Link to="/charte">Charte graphique</Link>
+          </nav>
           {/* Bouton discret « Mode Inspecteur » : branché à l'étape 8 (?jury=1) */}
-          <span className="mono">v0.4 · données du cahier</span>
+          <span className="surtitre pied__version">v0.5 · Galerie &amp; Maison</span>
         </div>
       </footer>
     </>

@@ -174,6 +174,11 @@ permettent de débloquer les cartes secrètes 21/20 à 25/20 ainsi que des avata
 
 ## Écarts assumés (décidés avec l'équipe)
 
+- **Direction artistique remplacée** : la DA « Néo-Sérendipité 2046 » (§2) est remplacée par la charte
+  « Galerie & Maison » (voir [`direction-artistique.md`](direction-artistique.md)) : fond albâtre, encre charbon, accent
+  laiton unique, aucune ombre, angles droits, Cormorant Garamond + Inter, transitions lentes. Les raretés se
+  distinguent par le cadre et la typographie, et les gains/pertes par le signe plutôt que par le vert et le rouge.
+
 - **Roulette : ×4 au lieu de ×2** sur la bonne décennie. Une décennie occupe 3 cases sur 15 : à ×2, la roulette ne
   rendrait que 40 % des mises en moyenne ; à ×4, elle en rend 80 %.
 - **Chronos fonctionne en local** (sans API d'IA payante) : les trois fonctions utilisent des textes préparés et des

@@ -16,19 +16,19 @@ export default function Album() {
       <header className="entete-page">
         <div>
           <p className="surtitre">TCG · Collection</p>
-          <h1 style={{ fontSize: 'var(--fs-2xl)' }}>Album d'Archiviste</h1>
+          <h1>Album d'Archiviste</h1>
           <p className="doux">
             <span className="mono or">{nbInventions}/20</span> cartes ·{' '}
-            <span className="mono" style={{ color: 'var(--neon-glitch)' }}>{nbSecretes}/5</span> anomalies secrètes
+            <span className="mono">{nbSecretes}/5</span> anomalies secrètes
           </p>
         </div>
         <div className="album__actions">
           {doublons > 0 && (
-            <button type="button" className="btn btn--or" onClick={recycler}>
+            <button type="button" className="btn btn--plein" onClick={recycler}>
               Recycler {doublons} doublon{doublons > 1 ? 's' : ''} · +{doublons * BANQUE.recyclageDoublon} Éclats
             </button>
           )}
-          <Link to="/boutique" className="btn btn--cyan">Ouvrir des capsules</Link>
+          <Link to="/boutique" className="btn btn--lien">Ouvrir des capsules</Link>
         </div>
       </header>
 
@@ -53,7 +53,7 @@ export default function Album() {
       </section>
 
       <section aria-labelledby="t-secretes">
-        <h2 id="t-secretes" style={{ color: 'var(--neon-glitch)' }}>Anomalies secrètes</h2>
+        <h2 id="t-secretes">Anomalies secrètes</h2>
         <p className="doux">Elles ne sortent d'aucune capsule. Chacune se cache quelque part sur le site.</p>
         <ul className="grille-album">
           {SECRETES.map((c, i) => (

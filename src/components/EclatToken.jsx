@@ -1,43 +1,30 @@
-import { useId } from 'react'
-
 /**
- * Jeton « Éclat de Mémoire » : octogone en laiton brossé (Or Lépine)
- * serti d'un cœur lumineux cyan gravé d'une ampoule.
+ * Jeton « Éclat de Mémoire » : octogone de laiton au trait fin, gravé d'une ampoule.
+ * DA « Galerie & Maison » : ni dégradé ni lueur, seulement des filets.
  */
 export default function EclatToken({ size = 28, title = 'Éclat de Mémoire' }) {
-  const id = useId().replace(/:/g, '')
   return (
-    <svg className="eclat" width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={title}>
-      <defs>
-        <linearGradient id={`laiton-${id}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#FDE68A" />
-          <stop offset="0.35" stopColor="#F59E0B" />
-          <stop offset="0.7" stopColor="#B45309" />
-          <stop offset="1" stopColor="#FCD34D" />
-        </linearGradient>
-        <radialGradient id={`coeur-${id}`}>
-          <stop offset="0" stopColor="#E0F2FE" />
-          <stop offset="0.55" stopColor="#38BDF8" />
-          <stop offset="1" stopColor="#0C4A6E" />
-        </radialGradient>
-      </defs>
-      {/* Octogone extérieur */}
-      <polygon points="30,3 70,3 97,30 97,70 70,97 30,97 3,70 3,30" fill={`url(#laiton-${id})`} stroke="#78350F" strokeWidth="2.5" />
-      {/* Couronne crantée façon engrenage */}
-      <circle cx="50" cy="50" r="34" fill="none" stroke="#92400E" strokeWidth="5" strokeDasharray="4 3" opacity="0.7" />
-      <circle cx="50" cy="50" r="29" fill="#451A03" opacity="0.5" />
-      {/* Cœur lumineux */}
-      <circle className="eclat__coeur" cx="50" cy="50" r="25" fill={`url(#coeur-${id})`} />
+    <svg
+      className="eclat"
+      width={size}
+      height={size}
+      viewBox="0 0 100 100"
+      role={title ? 'img' : undefined}
+      aria-label={title || undefined}
+      aria-hidden={title ? undefined : true}
+    >
+      {/* Octogone extérieur et filet intérieur */}
+      <polygon points="30,4 70,4 96,30 96,70 70,96 30,96 4,70 4,30" fill="#F9F8F6" stroke="#9A8468" strokeWidth="4" />
+      <polygon points="33,13 67,13 87,33 87,67 67,87 33,87 13,67 13,33" fill="none" stroke="#9A8468" strokeWidth="1.5" />
       {/* Ampoule gravée */}
       <path
-        d="M50 33a11 11 0 0 0-6.5 19.9V58h13v-5.1A11 11 0 0 0 50 33z"
+        d="M50 30a12 12 0 0 0-7 21.7V57h14v-5.3A12 12 0 0 0 50 30z"
         fill="none"
-        stroke="#0B0F17"
-        strokeWidth="3"
+        stroke="#121212"
+        strokeWidth="2.5"
         strokeLinejoin="round"
       />
-      <path d="M45 62h10M46.5 66h7" stroke="#0B0F17" strokeWidth="3" strokeLinecap="round" />
-      <path d="M47 50l3-5 3 5" fill="none" stroke="#0B0F17" strokeWidth="2" />
+      <path d="M44.5 62h11M46 67h8" stroke="#121212" strokeWidth="2.5" strokeLinecap="square" />
     </svg>
   )
 }
