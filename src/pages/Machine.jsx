@@ -11,7 +11,7 @@ export default function Machine() {
       <header className="faille__entete">
         <p className="surtitre">Salon de la Sérendipité</p>
         <h1>La Faille Temporelle</h1>
-        <p className="doux">Trois rouleaux, six symboles d'inventions. Le sablier ⧗ est le plus précieux.</p>
+        <p className="doux">5 rouleaux, 10 lignes de paiement, joker ★, tours gratuits ◎ et jackpot progressif ⧗.</p>
       </header>
       <MachineASous />
     </section>

@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { CAPSULES } from '../src/config/capsules.js'
 import { BOURSE, ROULETTE } from '../src/config/casino.js'
 import {
-  gainMachine, gainRoulette, pasBourse, tirerCarte, tirerRouleaux, tournerRoulette,
+  evaluerGrille, gainRoulette, pasBourse, tirerCarte, tirerGrille, tournerRoulette,
 } from '../src/casino/moteur.js'
 
 const N = 200_000
@@ -46,15 +46,30 @@ for (const cible of [1.5, 3, BOURSE.cibleSecrete]) {
   console.log(`Bourse, encaisse à ×${String(cible).padEnd(9)} : ${pct(rendu / N)}`)
 }
 
-// Machine à sous.
-let rendu = 0
-let jackpots = 0
-for (let i = 0; i < N; i++) {
-  const r = gainMachine(tirerRouleaux(), 100)
-  rendu += r.gain
-  if (r.jackpot) jackpots++
+// Machine à sous 5×3 : gains des lignes + tours gratuits (rejouables). Jackpot compté à part.
+{
+  let mise = 0
+  let rendu = 0
+  let jackpots = 0
+  let septs = 0
+  let bonus = 0
+  const M = N / 2
+  for (let i = 0; i < M; i++) {
+    mise += 100
+    let tours = 1
+    let premier = true
+    while (tours-- > 0) {
+      const r = evaluerGrille(tirerGrille(), 100)
+      rendu += r.gain
+      if (r.jackpot) jackpots++
+      if (premier && r.troisSept) septs++
+      if (premier && r.toursGratuits) bonus++
+      tours += r.toursGratuits
+      premier = false
+    }
+  }
+  console.log(`Machine à sous            : ${pct(rendu / mise)} hors jackpot · 7-7-7 : ${pct(septs / M)} des tirages · tours gratuits : 1 fois sur ${Math.round(M / bonus)} · jackpot : 1 fois sur ${jackpots ? Math.round(M / jackpots) : '∞'}`)
 }
-console.log(`Machine à sous            : ${pct(rendu / (N * 100))} (jackpot 1 fois sur ${Math.round(N / jackpots)})`)
 
 // Capsules : répartition des raretés obtenues.
 for (const [id, capsule] of Object.entries(CAPSULES)) {

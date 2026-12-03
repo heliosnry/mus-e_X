@@ -312,3 +312,58 @@ main > * { animation: fondu 0.35s ease-out; }
   .main__cartes { gap: var(--esp-2); flex-wrap: nowrap; }
   .carte-casino, .emplacement { --largeur: min(26vw, 112px); width: var(--largeur); }
 }
+
+/* ---------- Machine à sous 5 × 3 ---------- */
+.machine { width: min(100%, 760px); gap: var(--esp-6); }
+.machine__jackpot {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: var(--esp-4);
+  border-radius: var(--rayon-lg);
+  background: radial-gradient(ellipse at 50% 0%, rgb(245 176 65 / 0.25), transparent 70%), var(--surface-or);
+  border: 1px solid rgb(245 176 65 / 0.5);
+}
+.machine__jackpot-valeur { font-family: var(--font-titre); font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 800; color: var(--or); text-shadow: 0 0 18px rgb(245 176 65 / 0.5); }
+.machine__grille {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--rayon-lg);
+  background: #07080d;
+  border: 2px solid var(--or);
+  box-shadow: inset 0 0 24px rgb(0 0 0 / 0.9), var(--halo-or);
+}
+.machine__colonne {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  width: clamp(54px, 11vw, 96px);
+  height: calc(clamp(54px, 11vw, 96px) * 3);
+  overflow: hidden;
+  border-radius: var(--rayon);
+  background: linear-gradient(180deg, #05060a, #1a1d2b 50%, #05060a);
+}
+.machine__colonne .rouleau__bande span { height: clamp(54px, 11vw, 96px); filter: blur(2px); }
+.symbole { display: grid; place-items: center; font-family: var(--font-titre); font-weight: 800; font-size: clamp(1.6rem, 4vw, 2.6rem); line-height: 1; }
+.symbole--sante { color: #ff5a70; }
+.symbole--numerique { color: #8fb3ff; }
+.symbole--energie { color: #ffd166; }
+.symbole--espace { color: #c9a6ff; }
+.symbole--sept { color: #ff2a3d; text-shadow: 0 0 10px rgb(255 42 61 / 0.7); }
+.symbole--sablier { color: var(--or); text-shadow: 0 0 10px rgb(245 176 65 / 0.7); }
+.symbole--joker { background: var(--degrade-texte); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.symbole--capsule { color: #5ee0ff; text-shadow: 0 0 10px rgb(94 224 255 / 0.6); }
+.machine__case { animation: arret 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); border-radius: 6px; }
+.machine__case--gagnante { background: rgb(245 176 65 / 0.18); box-shadow: inset 0 0 0 2px var(--or); animation: case-gagne 0.6s ease-in-out 3 alternate; }
+@keyframes case-gagne { to { background: rgb(245 176 65 / 0.4); } }
+.machine__commandes { display: grid; justify-items: center; gap: var(--esp-3); }
+.machine__bonus { margin: 0; font-weight: 700; }
+.machine__lignes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; font-size: var(--fs-xs); }
+.machine__lignes li { padding: 2px 8px; border-radius: var(--rayon-pill); background: var(--surface-haute); }
+.machine__gains table { width: 100%; border-collapse: collapse; }
+.machine__gains td { padding: 4px 6px; border-bottom: 1px solid var(--bord); text-align: left; font-variant-numeric: tabular-nums; }
+.machine__gains td .symbole { display: inline; font-size: 1.1rem; }
+@media (max-width: 600px) { .machine__levier { display: none; } .machine { padding: var(--esp-4); } }

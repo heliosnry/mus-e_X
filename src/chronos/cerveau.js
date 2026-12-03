@@ -268,14 +268,14 @@ Je tire jusqu'à ${GIGAWATTS.chronosSeStabiliseA} GW. Je commente parfois ma car
           liens: [{ to: '/salon/bourse', label: 'Aller à la Bourse' }],
           suggestions: ['La pire année en bourse ?', 'La meilleure année en bourse ?', "C'est quoi un krach ?"],
         }
-      case 'machine': {
-        const meilleur = MACHINE.symboles.at(-1)
+      case 'machine':
         return {
-          texte: `La machine à sous coûte ${MACHINE.mise} Éclats par tirage. Trois symboles identiques paient de ×${MACHINE.symboles[0].gain3} à ×${meilleur.gain3} (trois sabliers ${meilleur.glyphe}), deux identiques ×${MACHINE.gain2}.\nEt deux sabliers n'importe où ouvrent une faille temporelle… Elle se cache aussi sur les pages qui n'existent pas.`,
+          texte: `La machine à sous a 5 rouleaux, 3 lignes et ${MACHINE.lignes.length} lignes de paiement : votre mise est répartie entre elles. Trois symboles identiques ou plus, en partant de la gauche, paient sur la ligne.
+Le joker ★ remplace tout, sauf la capsule ◎ : trois capsules n'importe où offrent des tours gratuits. Cinq sabliers ⧗ sur une ligne remportent le jackpot progressif.
+Et trois 7 alignés ouvrent une faille temporelle… La machine se cache aussi sur les pages qui n'existent pas.`,
           liens: [{ to: '/salon/machine', label: 'Aller à la machine' }],
           suggestions: ['Où sont les cartes secrètes ?', 'Un conseil ?'],
         }
-      }
       case 'secrets': {
         const cachees = secretes.filter((c) => !ctx.possede(c.id) && c.id !== 'sec_25')
         if (!cachees.length) {

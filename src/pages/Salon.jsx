@@ -35,9 +35,9 @@ const JEUX = [
   {
     to: '/salon/machine',
     titre: 'Machine à sous',
-    texte: 'Trois rouleaux. Deux sabliers ⧗ ouvrent une faille temporelle.',
+    texte: '5 rouleaux, 10 lignes, joker, tours gratuits… et un jackpot qui grimpe à chaque mise.',
     visuel: '⧗',
-    badges: [['vip', 'Jackpot ×50']],
+    badges: [['vip', 'Jackpot progressif'], ['nouveau', 'Nouveau']],
   },
 ]
 

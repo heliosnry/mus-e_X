@@ -60,18 +60,34 @@ export const BOURSE = {
 }
 BOURSE.pKrach = 1 - (1 - BOURSE.avantageParPas) / (1 + BOURSE.hausseMoyenne)
 
-/** Machine à sous « Faille Temporelle » (page 404). Poids = fréquence sur chaque rouleau. */
+/**
+ * Machine à sous « Faille Temporelle » : 5 rouleaux × 3 lignes, 10 lignes de paiement.
+ * La mise totale est répartie sur les 10 lignes ; gains = multiplicateur × mise par ligne.
+ * - Joker ★ « Sérendipité » : remplace tout symbole sauf la capsule.
+ * - Scatter ◎ « Capsule » : 3, 4 ou 5 n'importe où → tours gratuits.
+ * - 5 sabliers ⧗ sur une ligne → jackpot progressif (alimenté par une part de chaque mise).
+ * - 7-7-7 (au moins trois 7 sur une ligne) → carte secrète 21/20 « Le Bug de l'An 2038 ».
+ * Poids = fréquence d'apparition de chaque symbole dans une case.
+ */
 export const MACHINE = {
-  mise: 20,
-  symboles: [
-    { id: 'ampoule', glyphe: '◇', poids: 6, gain3: 4 },
-    { id: 'engrenage', glyphe: '✻', poids: 5, gain3: 6 },
-    { id: 'capsule', glyphe: '○', poids: 4, gain3: 9 },
-    { id: 'eclat', glyphe: '◈', poids: 3, gain3: 15 },
-    { id: 'lepine', glyphe: '✦', poids: 2, gain3: 30 },
-    { id: 'bug', glyphe: '⧗', poids: 2, gain3: 50, jackpot: true }, // « 2038 » : carte 21/20
+  colonnes: 5,
+  rangees: 3,
+  lignes: [
+    [1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2], [0, 1, 2, 1, 0], [2, 1, 0, 1, 2],
+    [0, 0, 1, 2, 2], [2, 2, 1, 0, 0], [1, 0, 0, 0, 1], [1, 2, 2, 2, 1], [1, 0, 1, 2, 1],
   ],
-  gain2: 1.25, // deux symboles identiques (n'importe où) → ×1.25
+  symboles: [
+    { id: 'sante', nom: 'Santé', glyphe: '✚', poids: 10, gains: { 3: 6, 4: 18, 5: 48 } },
+    { id: 'numerique', nom: 'Numérique', glyphe: '◆', poids: 10, gains: { 3: 6, 4: 18, 5: 48 } },
+    { id: 'energie', nom: 'Énergie', glyphe: 'ϟ', poids: 9, gains: { 3: 7, 4: 21, 5: 56 } },
+    { id: 'espace', nom: 'Espace', glyphe: '✦', poids: 9, gains: { 3: 7, 4: 21, 5: 56 } },
+    { id: 'sept', nom: 'Sept', glyphe: '7', poids: 4, gains: { 3: 15, 4: 60, 5: 250 }, carteSecrete: true },
+    { id: 'sablier', nom: 'Sablier', glyphe: '⧗', poids: 3, gains: { 3: 20, 4: 100 }, jackpot: true },
+    { id: 'joker', nom: 'Sérendipité', glyphe: '★', poids: 2, gains: { 5: 150 }, joker: true },
+    { id: 'capsule', nom: 'Capsule', glyphe: '◎', poids: 3, scatter: true },
+  ],
+  toursGratuits: { 3: 5, 4: 8, 5: 12 },
+  jackpot: { base: 5000, part: 0.02 }, // 2 % de chaque mise alimentent le jackpot progressif
 }
 
 /** Coffre du Concours Lépine : 7 clics rapides sur le logo. */

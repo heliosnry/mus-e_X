@@ -80,20 +80,51 @@ export function pasBourse(cours, h = aleatoire) {
 
 /* ------------------------------------------------------------ Machine --- */
 
-export function tirerRouleaux(h = aleatoire) {
-  return [0, 1, 2].map(() => tirerPondere(MACHINE.symboles, h))
+/** Grille de 5 rouleaux × 3 lignes : grille[colonne][rangée] = symbole. */
+export function tirerGrille(h = aleatoire) {
+  return Array.from({ length: MACHINE.colonnes }, () =>
+    Array.from({ length: MACHINE.rangees }, () => tirerPondere(MACHINE.symboles, h)),
+  )
 }
 
 /**
- * Résultat d'un tirage : { gain (Éclats rendus), jackpot, faille }.
- * `faille` : au moins deux sabliers ⧗ → la carte secrète 21/20 se débloque.
+ * Évalue une ligne de paiement : symbole cible (le premier qui n'est pas un joker en partant de la gauche)
+ * et nombre de symboles consécutifs identiques ou jokers. Renvoie null si moins de 3.
  */
-export function gainMachine(rouleaux, mise = MACHINE.mise) {
-  const [a, b, c] = rouleaux.map((s) => s.id)
-  const faille = rouleaux.filter((s) => s.jackpot).length >= 2
-  if (a === b && b === c) {
-    return { gain: mise * rouleaux[0].gain3, jackpot: Boolean(rouleaux[0].jackpot), faille }
+export function evaluerLigne(symboles) {
+  const cible = symboles.find((s) => !s.joker) ?? symboles[0]
+  if (cible.scatter) return null
+  let n = 0
+  for (const s of symboles) {
+    if (s.id === cible.id || (s.joker && !cible.scatter)) n++
+    else break
   }
-  if (a === b || b === c || a === c) return { gain: Math.round(mise * MACHINE.gain2), jackpot: false, faille }
-  return { gain: 0, jackpot: false, faille }
+  if (n < 3) return null
+  // Un symbole sans gain pour ce nombre ne paie rien… sauf 5 sabliers, qui déclenchent le jackpot.
+  if (!cible.gains[n] && !(cible.jackpot && n === 5)) return null
+  return { symbole: cible, nombre: n }
+}
+
+/**
+ * Résultat d'un tirage. mise = mise totale (répartie sur les 10 lignes).
+ * { lignes: [{ index, symbole, nombre, gain, cases }], gain, toursGratuits, jackpot, troisSept, scatters }
+ */
+export function evaluerGrille(grille, mise) {
+  const parLigne = mise / MACHINE.lignes.length
+  const lignes = []
+  let jackpot = false
+  let troisSept = false
+  MACHINE.lignes.forEach((rangs, index) => {
+    const symboles = rangs.map((r, col) => grille[col][r])
+    const r = evaluerLigne(symboles)
+    if (!r) return
+    const cases = rangs.slice(0, r.nombre).map((rang, col) => [col, rang])
+    if (r.symbole.jackpot && r.nombre === 5) jackpot = true
+    if (r.symbole.carteSecrete) troisSept = true
+    const gain = Math.round((r.symbole.gains[r.nombre] ?? 0) * parLigne)
+    lignes.push({ index, symbole: r.symbole, nombre: r.nombre, gain, cases })
+  })
+  const scatters = grille.flat().filter((s) => s.scatter).length
+  const toursGratuits = MACHINE.toursGratuits[Math.min(scatters, 5)] ?? 0
+  return { lignes, gain: lignes.reduce((s, l) => s + l.gain, 0), toursGratuits, jackpot, troisSept, scatters }
 }
