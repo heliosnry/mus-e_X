@@ -51,7 +51,7 @@ export default function Layout() {
         <div className="conteneur pied__inner">
           <span>Nuit de l'Informatique — Le Salon de la Sérendipité &amp; TCG (2006–2046)</span>
           {/* Bouton discret « Mode Inspecteur » : branché à l'étape 8 (?jury=1) */}
-          <span className="mono">v0.1 · étape 1</span>
+          <span className="mono">v0.2 · étape 2</span>
         </div>
       </footer>
     </>

@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
+    "data:market": "node scripts/generer-market-history.mjs",
+    "check:data": "node scripts/verifier-donnees.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

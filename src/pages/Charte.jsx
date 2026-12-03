@@ -2,16 +2,10 @@ import EclatToken from '../components/EclatToken.jsx'
 import Capsule from '../components/Capsule.jsx'
 import TcgCard from '../components/TcgCard.jsx'
 import { PALETTE, RARETES } from '../config/rarities.js'
+import { getCarte } from '../data/index.js'
 
-// Cartes d'exemple pour valider les 5 traitements de rareté.
-// Les vraies données arriveront avec museum_data.json (étape 2).
-const EXEMPLES = [
-  { id: 'demo_01', title: 'Smartphone tactile', year: 2007, rarity: 'Standard', stats: { impact: 92, serendipity: 30 }, public_summary: "Un écran multitouch remplace le clavier et met internet dans toutes les poches.", numero: '01/20' },
-  { id: 'inv_04', title: 'Ciseaux Génétiques CRISPR-Cas9', year: 2012, rarity: 'Brevet Lépine', stats: { impact: 96, serendipity: 78 }, public_summary: "Outil moléculaire permettant de modifier l'ADN avec une précision inédite.", numero: '04/20' },
-  { id: 'demo_09', title: 'Vaccins à ARNm', year: 2020, rarity: 'Hasard Heureux', stats: { impact: 94, serendipity: 82 }, public_summary: "Des décennies de recherche discrète deviennent une réponse mondiale en moins d'un an.", numero: '09/20' },
-  { id: 'demo_17', title: 'Fusion à gain net', year: 2034, rarity: 'Holographique 2046', stats: { impact: 99, serendipity: 55 }, public_summary: "Projection 2046 : la première centrale de démonstration injecte du courant sur le réseau.", numero: '17/20' },
-  { id: 'sec_21', title: "Le Bug de l'An 2038", year: 2038, rarity: 'Anomalie Secrète', stats: { impact: 66, serendipity: 99 }, public_summary: "Le 19 janvier 2038, les horloges Unix 32 bits retournent en 1901. Faille temporelle détectée.", numero: '21/20' },
-]
+// Une vraie carte de museum_data.json par niveau de rareté.
+const EXEMPLES = ['inv_02', 'inv_04', 'inv_09', 'inv_15', 'sec_21'].map(getCarte)
 
 export default function Charte() {
   return (

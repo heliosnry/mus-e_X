@@ -1,0 +1,553 @@
+{
+  "meta": {
+    "version": 1,
+    "titre": "Bourse de l'Innovation",
+    "base": "100 = clôture 2006",
+    "periode": [
+      2006,
+      2046
+    ],
+    "annee_charniere": 2026,
+    "avertissement": "Indices fictifs inspirés d'événements réels jusqu'en 2025, puis projections. Aucune valeur n'est une donnée de marché réelle.",
+    "genere_par": "scripts/generer-market-history.mjs",
+    "graine": 2046
+  },
+  "indices": [
+    {
+      "id": "nova",
+      "nom": "Indice NOVA-40",
+      "couleur": "#F8FAFC",
+      "description": "Moyenne équipondérée des quatre secteurs."
+    },
+    {
+      "id": "numerique",
+      "nom": "Numérique & IA",
+      "couleur": "#38BDF8"
+    },
+    {
+      "id": "sante",
+      "nom": "Santé & Biotech",
+      "couleur": "#10B981"
+    },
+    {
+      "id": "energie",
+      "nom": "Énergie & Climat",
+      "couleur": "#F59E0B"
+    },
+    {
+      "id": "espace",
+      "nom": "Espace & Matériaux",
+      "couleur": "#A78BFA"
+    }
+  ],
+  "annees": [
+    {
+      "annee": 2006,
+      "statut": "historique",
+      "numerique": 100,
+      "sante": 100,
+      "energie": 100,
+      "espace": 100,
+      "nova": 100
+    },
+    {
+      "annee": 2007,
+      "statut": "historique",
+      "numerique": 109.1,
+      "sante": 106.4,
+      "energie": 109,
+      "espace": 113.5,
+      "nova": 109.5
+    },
+    {
+      "annee": 2008,
+      "statut": "historique",
+      "numerique": 77.6,
+      "sante": 74.3,
+      "energie": 69.8,
+      "espace": 81.1,
+      "nova": 75.7
+    },
+    {
+      "annee": 2009,
+      "statut": "historique",
+      "numerique": 116.6,
+      "sante": 97.2,
+      "energie": 86.6,
+      "espace": 97,
+      "nova": 99.3
+    },
+    {
+      "annee": 2010,
+      "statut": "historique",
+      "numerique": 131.3,
+      "sante": 105.7,
+      "energie": 91.2,
+      "espace": 101.5,
+      "nova": 107.4
+    },
+    {
+      "annee": 2011,
+      "statut": "historique",
+      "numerique": 120.3,
+      "sante": 104.5,
+      "energie": 85.5,
+      "espace": 92.2,
+      "nova": 100.6
+    },
+    {
+      "annee": 2012,
+      "statut": "historique",
+      "numerique": 135.4,
+      "sante": 109.6,
+      "energie": 92.4,
+      "espace": 103.7,
+      "nova": 110.3
+    },
+    {
+      "annee": 2013,
+      "statut": "historique",
+      "numerique": 146.4,
+      "sante": 116.9,
+      "energie": 99.7,
+      "espace": 116.5,
+      "nova": 119.9
+    },
+    {
+      "annee": 2014,
+      "statut": "historique",
+      "numerique": 170.3,
+      "sante": 118.8,
+      "energie": 105.3,
+      "espace": 129.5,
+      "nova": 131
+    },
+    {
+      "annee": 2015,
+      "statut": "historique",
+      "numerique": 193.5,
+      "sante": 121.4,
+      "energie": 114.7,
+      "espace": 184.3,
+      "nova": 153.5
+    },
+    {
+      "annee": 2016,
+      "statut": "historique",
+      "numerique": 218,
+      "sante": 131.4,
+      "energie": 117.7,
+      "espace": 191.3,
+      "nova": 164.6
+    },
+    {
+      "annee": 2017,
+      "statut": "historique",
+      "numerique": 226.3,
+      "sante": 135,
+      "energie": 127.4,
+      "espace": 187.8,
+      "nova": 169.1
+    },
+    {
+      "annee": 2018,
+      "statut": "historique",
+      "numerique": 233,
+      "sante": 150.8,
+      "energie": 130.4,
+      "espace": 188.6,
+      "nova": 175.7
+    },
+    {
+      "annee": 2019,
+      "statut": "historique",
+      "numerique": 259.5,
+      "sante": 165.1,
+      "energie": 140.9,
+      "espace": 188.6,
+      "nova": 188.5
+    },
+    {
+      "annee": 2020,
+      "statut": "historique",
+      "numerique": 323.7,
+      "sante": 226.8,
+      "energie": 121.8,
+      "espace": 175.9,
+      "nova": 212.1
+    },
+    {
+      "annee": 2021,
+      "statut": "historique",
+      "numerique": 347.3,
+      "sante": 251.2,
+      "energie": 123.4,
+      "espace": 197.6,
+      "nova": 229.9
+    },
+    {
+      "annee": 2022,
+      "statut": "historique",
+      "numerique": 233.6,
+      "sante": 255.2,
+      "energie": 156.7,
+      "espace": 161.6,
+      "nova": 201.8
+    },
+    {
+      "annee": 2023,
+      "statut": "historique",
+      "numerique": 353.1,
+      "sante": 256.1,
+      "energie": 164,
+      "espace": 155.8,
+      "nova": 232.2
+    },
+    {
+      "annee": 2024,
+      "statut": "historique",
+      "numerique": 399.6,
+      "sante": 269.2,
+      "energie": 166.5,
+      "espace": 165.9,
+      "nova": 250.3
+    },
+    {
+      "annee": 2025,
+      "statut": "historique",
+      "numerique": 443.9,
+      "sante": 277.1,
+      "energie": 182.3,
+      "espace": 184.7,
+      "nova": 272
+    },
+    {
+      "annee": 2026,
+      "statut": "projection",
+      "numerique": 467.5,
+      "sante": 282,
+      "energie": 180.1,
+      "espace": 198.4,
+      "nova": 282
+    },
+    {
+      "annee": 2027,
+      "statut": "projection",
+      "numerique": 543,
+      "sante": 301.2,
+      "energie": 237.8,
+      "espace": 196.8,
+      "nova": 319.7
+    },
+    {
+      "annee": 2028,
+      "statut": "projection",
+      "numerique": 609.5,
+      "sante": 302.5,
+      "energie": 257.8,
+      "espace": 215.2,
+      "nova": 346.3
+    },
+    {
+      "annee": 2029,
+      "statut": "projection",
+      "numerique": 682.8,
+      "sante": 304.8,
+      "energie": 260.5,
+      "espace": 232.4,
+      "nova": 370.1
+    },
+    {
+      "annee": 2030,
+      "statut": "projection",
+      "numerique": 757.5,
+      "sante": 334.4,
+      "energie": 253,
+      "espace": 254.3,
+      "nova": 399.8
+    },
+    {
+      "annee": 2031,
+      "statut": "projection",
+      "numerique": 354.1,
+      "sante": 309,
+      "energie": 244.3,
+      "espace": 245.7,
+      "nova": 288.3
+    },
+    {
+      "annee": 2032,
+      "statut": "projection",
+      "numerique": 394.2,
+      "sante": 345.7,
+      "energie": 268.1,
+      "espace": 280.1,
+      "nova": 322
+    },
+    {
+      "annee": 2033,
+      "statut": "projection",
+      "numerique": 415.5,
+      "sante": 384.2,
+      "energie": 274.3,
+      "espace": 313.1,
+      "nova": 346.8
+    },
+    {
+      "annee": 2034,
+      "statut": "projection",
+      "numerique": 467,
+      "sante": 398.3,
+      "energie": 454.4,
+      "espace": 312.1,
+      "nova": 408
+    },
+    {
+      "annee": 2035,
+      "statut": "projection",
+      "numerique": 544.6,
+      "sante": 405.9,
+      "energie": 457.8,
+      "espace": 333,
+      "nova": 435.3
+    },
+    {
+      "annee": 2036,
+      "statut": "projection",
+      "numerique": 574.9,
+      "sante": 428.8,
+      "energie": 506.9,
+      "espace": 321.6,
+      "nova": 458.1
+    },
+    {
+      "annee": 2037,
+      "statut": "projection",
+      "numerique": 597.4,
+      "sante": 428.8,
+      "energie": 514.1,
+      "espace": 357.7,
+      "nova": 474.5
+    },
+    {
+      "annee": 2038,
+      "statut": "projection",
+      "numerique": 348.9,
+      "sante": 350.1,
+      "energie": 374.8,
+      "espace": 258,
+      "nova": 332.9
+    },
+    {
+      "annee": 2039,
+      "statut": "projection",
+      "numerique": 391.7,
+      "sante": 376.1,
+      "energie": 368.3,
+      "espace": 286.6,
+      "nova": 355.7
+    },
+    {
+      "annee": 2040,
+      "statut": "projection",
+      "numerique": 418.6,
+      "sante": 412.5,
+      "energie": 390.6,
+      "espace": 303.2,
+      "nova": 381.2
+    },
+    {
+      "annee": 2041,
+      "statut": "projection",
+      "numerique": 464.5,
+      "sante": 441.2,
+      "energie": 429.2,
+      "espace": 293.7,
+      "nova": 407.1
+    },
+    {
+      "annee": 2042,
+      "statut": "projection",
+      "numerique": 487.2,
+      "sante": 479,
+      "energie": 461.5,
+      "espace": 288.7,
+      "nova": 429.1
+    },
+    {
+      "annee": 2043,
+      "statut": "projection",
+      "numerique": 567.6,
+      "sante": 701.8,
+      "energie": 499.8,
+      "espace": 281.1,
+      "nova": 512.6
+    },
+    {
+      "annee": 2044,
+      "statut": "projection",
+      "numerique": 661.7,
+      "sante": 745.7,
+      "energie": 491.7,
+      "espace": 295.5,
+      "nova": 548.7
+    },
+    {
+      "annee": 2045,
+      "statut": "projection",
+      "numerique": 723,
+      "sante": 818.4,
+      "energie": 481.1,
+      "espace": 285.5,
+      "nova": 577
+    },
+    {
+      "annee": 2046,
+      "statut": "projection",
+      "numerique": 802.6,
+      "sante": 909,
+      "energie": 548.8,
+      "espace": 317.6,
+      "nova": 644.5
+    }
+  ],
+  "evenements": [
+    {
+      "annee": 2008,
+      "type": "krach",
+      "titre": "Crise des subprimes",
+      "description": "La faillite de Lehman Brothers fait plonger toutes les places financières.",
+      "statut": "historique",
+      "secteurs": [
+        "tous"
+      ]
+    },
+    {
+      "annee": 2009,
+      "type": "envol",
+      "titre": "Rebond et applications mobiles",
+      "description": "Les marchés rebondissent ; les magasins d'applications font exploser le numérique.",
+      "statut": "historique",
+      "secteurs": [
+        "tous",
+        "numerique"
+      ]
+    },
+    {
+      "annee": 2011,
+      "type": "krach",
+      "titre": "Crise des dettes souveraines",
+      "description": "Les inquiétudes sur la zone euro pèsent sur tous les secteurs.",
+      "statut": "historique",
+      "secteurs": [
+        "tous"
+      ]
+    },
+    {
+      "annee": 2015,
+      "type": "envol",
+      "titre": "Le premier étage revient",
+      "description": "L'atterrissage d'une fusée réutilisable relance l'intérêt pour le spatial.",
+      "statut": "historique",
+      "secteurs": [
+        "espace"
+      ]
+    },
+    {
+      "annee": 2020,
+      "type": "krach",
+      "titre": "Pandémie de Covid-19",
+      "description": "Krach éclair en mars, puis envolée de la santé (vaccins à ARNm) et du numérique (télétravail).",
+      "statut": "historique",
+      "secteurs": [
+        "tous",
+        "sante",
+        "numerique"
+      ]
+    },
+    {
+      "annee": 2022,
+      "type": "krach",
+      "titre": "Hausse des taux",
+      "description": "L'inflation pousse les banques centrales à relever les taux : les valeurs de croissance chutent.",
+      "statut": "historique",
+      "secteurs": [
+        "numerique",
+        "espace",
+        "energie"
+      ]
+    },
+    {
+      "annee": 2023,
+      "type": "envol",
+      "titre": "Ruée vers l'IA générative",
+      "description": "Les assistants conversationnels déclenchent une course mondiale aux puces et aux centres de données.",
+      "statut": "historique",
+      "secteurs": [
+        "numerique"
+      ]
+    },
+    {
+      "annee": 2027,
+      "type": "envol",
+      "titre": "Batteries au sel",
+      "description": "Projection : les batteries sodium-ion rendent le stockage d'énergie bon marché.",
+      "statut": "projection",
+      "secteurs": [
+        "energie"
+      ]
+    },
+    {
+      "annee": 2031,
+      "type": "krach",
+      "titre": "Éclatement de la bulle quantique",
+      "description": "Projection : les promesses du calcul quantique tardent, les investisseurs paniquent.",
+      "statut": "projection",
+      "secteurs": [
+        "numerique",
+        "tous"
+      ]
+    },
+    {
+      "annee": 2034,
+      "type": "envol",
+      "titre": "L'étoile artificielle s'allume",
+      "description": "Projection : la première centrale à fusion injecte du courant sur le réseau.",
+      "statut": "projection",
+      "secteurs": [
+        "energie"
+      ]
+    },
+    {
+      "annee": 2038,
+      "type": "krach",
+      "titre": "Faille temporelle de l'An 2038",
+      "description": "Projection : des horloges 32 bits oubliées repartent en 1901 et figent des systèmes bancaires.",
+      "statut": "projection",
+      "secteurs": [
+        "tous",
+        "numerique"
+      ]
+    },
+    {
+      "annee": 2043,
+      "type": "envol",
+      "titre": "Organes à la demande",
+      "description": "Projection : les premiers organes bio-imprimés sont greffés en routine.",
+      "statut": "projection",
+      "secteurs": [
+        "sante"
+      ]
+    },
+    {
+      "annee": 2046,
+      "type": "envol",
+      "titre": "Ouverture du Musée",
+      "description": "Projection : inauguration du Musée des Réussites de l'Humanité.",
+      "statut": "projection",
+      "secteurs": [
+        "tous"
+      ]
+    }
+  ]
+}
