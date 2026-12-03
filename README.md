@@ -12,6 +12,7 @@ npm run build    # build de production dans dist/
 npm run check:data   # vérifie la cohérence des données statiques
 npm run data:market  # régénère market_history.json (déterministe)
 npm run check:casino # simule les jeux et affiche leur taux de redistribution
+npm run check:chronos # vérifie que Chronos comprend les questions types
 ```
 
 ## Données statiques (étape 2)
@@ -40,8 +41,15 @@ Tous les réglages (départ, bonus, prix, gains, probabilités) sont dans `src/c
   haussière) et un krach peut tomber à chaque pas de cotation : plus on attend, plus le risque grandit.
 - **Bonus cachés** : la machine à sous se cache aussi sur toute URL inexistante (page 404), Coffre du Concours Lépine (7 clics rapides sur le logo).
 - **Cartes secrètes** : 21/20 = deux sabliers ⌛ à la machine à sous · 22/20 = Coffre Lépine · 23/20 = la bille s'arrête sur ★ ·
-  24/20 = encaisser à ×7.77 à la Bourse · 25/20 = IA Chronos (plus tard).
+  24/20 = encaisser à ×7.77 à la Bourse · 25/20 = demander à Chronos « Qui es-tu vraiment ? ».
 - La logique des jeux est pure (`src/casino/moteur.js`) : testable sans navigateur.
+
+## IA « Chronos »
+
+Bouton « Demander à Chronos » en bas à droite de toutes les pages. Chronos fonctionne **sans IA externe**
+(pas de clé d'API, pas de coût, marche hors ligne) : `src/chronos/cerveau.js` reconnaît le sujet de la question par
+mots-clés (`src/chronos/connaissances.js`) et compose la réponse à partir des fiches, de l'historique boursier, des
+règles des jeux et de la partie du joueur (solde, album, bonus). `npm run check:chronos` vérifie 25 questions types.
 
 ## Structure
 
@@ -74,5 +82,5 @@ vercel.json          ← routes SPA sur Vercel
 - [x] 5. Roulette Temporelle + Bourse de l'Innovation
 - [x] 7. Bonus casino & cartes secrètes (machine à sous 404, Coffre Lépine)
 - [ ] Musée (salles, fiches, quiz)
-- [ ] 6. IA « Chronos »
+- [x] 6. IA « Chronos » (guide local, carte secrète 25/20)
 - [ ] 8. Mode jury, accessibilité, déploiement

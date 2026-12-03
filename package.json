@@ -10,7 +10,8 @@
     "data:market": "node scripts/generer-market-history.mjs",
     "check:data": "node scripts/verifier-donnees.mjs",
     "preview": "vite preview",
-    "check:casino": "node scripts/simuler-casino.mjs"
+    "check:casino": "node scripts/simuler-casino.mjs",
+    "check:chronos": "node scripts/tester-chronos.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

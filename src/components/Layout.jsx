@@ -4,6 +4,7 @@ import EclatToken from './EclatToken.jsx'
 import BonusQuotidien from './BonusQuotidien.jsx'
 import CoffreLepine from './CoffreLepine.jsx'
 import CompteurAnime from './CompteurAnime.jsx'
+import Chronos from './Chronos.jsx'
 import { useBanque } from '../banque/contexte.js'
 import { COFFRE } from '../config/casino.js'
 
@@ -87,6 +88,8 @@ export default function Layout() {
       <main id="contenu">
         <Outlet />
       </main>
+
+      <Chronos />
 
       {coffre && <CoffreLepine butin={coffre.butin} onFermer={() => setCoffre(null)} />}
 
