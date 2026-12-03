@@ -1,14 +1,10 @@
+import { CAPSULES } from '../config/capsules.js'
+
 /**
  * Capsule temporelle TCG (remplace les boosters classiques).
  * type : 'archives' (Cyan, 2006–2026) | 'horizon' (Violet Plasma, 2026–2046)
  *        | 'serendipite' (Or & Émeraude, exclusive au casino)
  */
-export const CAPSULES = {
-  archives: { nom: 'Capsule Archives', periode: '2006–2026' },
-  horizon: { nom: 'Capsule Horizon', periode: '2026–2046' },
-  serendipite: { nom: 'Capsule Sérendipité', periode: 'Exclusive casino' },
-}
-
 export default function Capsule({ type = 'archives', showLabel = true }) {
   const info = CAPSULES[type]
   return (
