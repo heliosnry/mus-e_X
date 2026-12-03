@@ -23,6 +23,18 @@ npm run data:market  # régénère market_history.json (déterministe)
   Fichier **généré** par `scripts/generer-market-history.mjs` : ne pas l'éditer à la main.
 - `src/data/index.js` : seul point d'accès aux données pour les composants (`getCarte`, `getSalle`, `cartesDeCapsule`…).
 
+## Musée et banque d'Éclats (étape 3)
+
+- Routes : `/musee` (hall et progression), `/musee/salle/:salleId` (5 œuvres + quiz), `/musee/:id` (fiche ;
+  `#archives` ouvre directement l'archive secrète). Les cartes secrètes `sec_*` affichent une « archive scellée ».
+- Lire une fiche : **+20 Éclats** une seule fois, et l'archive secrète s'ouvre.
+  Quiz de salle sans faute : **+100 Éclats** une seule fois (on peut rejouer).
+- `src/banque/etat.js` : logique pure (réducteur) et sauvegarde dans `localStorage`
+  (clé `salon-serendipite:banque:v1`). Le solde ne peut jamais devenir négatif.
+- `src/banque/BanqueProvider.jsx` + `useBanque()` (`src/banque/contexte.js`) : `solde`, `lire`, `reussirQuiz`,
+  `crediter`, `debiter` (renvoie `false` si le solde est insuffisant, pour la boutique de l'étape 4), `reinitialiser`.
+- Pour repartir de zéro : dans la console du navigateur, `localStorage.removeItem('salon-serendipite:banque:v1')`.
+
 ## Structure
 
 ```
@@ -49,7 +61,7 @@ vercel.json          ← routes SPA sur Vercel
 
 - [x] 1. Initialiser le projet et intégrer la DA
 - [x] 2. Données statiques (`museum_data.json`, `market_history.json`)
-- [ ] 3. Musée + banque d'Éclats (localStorage)
+- [x] 3. Musée + banque d'Éclats (localStorage)
 - [ ] 4. Boutique, Capsules, Album TCG
 - [ ] 5. Roulette Temporelle + Bourse de l'Innovation
 - [ ] 6. IA « Chronos »
