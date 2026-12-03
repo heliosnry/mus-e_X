@@ -43,10 +43,11 @@ function FaceBrevet({ carte }) {
         <span>{symbole}</span>
       </span>
       <span className="carte-casino__anneau" aria-hidden="true" />
-      <span className="carte-casino__symbole">{symbole}</span>
-      <span className="carte-casino__annee">{carte.annee}</span>
-      <span className="carte-casino__titre">{carte.titre}</span>
-      <span className="carte-casino__valeur">Impact {carte.valeur}</span>
+      {/* Carte épurée : seulement ce qui compte pour jouer (année, domaine, impact).
+          Le nom de l'invention apparaît au survol (title) et reste lu par les lecteurs d'écran. */}
+      <span className="carte-casino__symbole" title={carte.titre}>{symbole}</span>
+      <span className="carte-casino__annee carte-casino__annee--bas">{carte.annee}</span>
+      <span className="carte-casino__impact">{carte.valeur}</span>
     </>
   )
 }

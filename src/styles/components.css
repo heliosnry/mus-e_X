@@ -747,3 +747,20 @@
 .carte-casino__symbole--chiffre small { font-size: 0.4em; letter-spacing: 0.08em; }
 .carte-casino__coin strong { font-size: 0.8rem; }
 .carte-casino__coin span { font-size: 0.6rem; }
+
+/* Bataille de Brevets : cartes épurées (symbole, année, impact) */
+.carte-casino__annee--bas { top: auto; bottom: 19%; font-size: 0.8rem; color: #fff; }
+.carte-casino__impact {
+  position: absolute;
+  top: 7%;
+  right: 9%;
+  min-width: 1.7em;
+  padding: 1px 5px;
+  border-radius: var(--rayon-pill);
+  background: var(--surface-or);
+  border: 1px solid rgb(245 176 65 / 0.6);
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: var(--or);
+  font-variant-numeric: tabular-nums;
+}
