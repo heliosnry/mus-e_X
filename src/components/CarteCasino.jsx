@@ -63,12 +63,11 @@ function FaceModule({ carte }) {
         <span>ϟ</span>
       </span>
       <span className="carte-casino__anneau" aria-hidden="true" />
+      {/* Carte épurée : seulement la puissance (le nom du module reste lu par les lecteurs d'écran). */}
       <span className="carte-casino__symbole carte-casino__symbole--chiffre">
-        {carte.serendipite ? '1/11' : carte.valeur}
-        <small>GW</small>
+        {carte.serendipite ? 'S' : carte.valeur}
+        <small>{carte.serendipite ? '11 / 1' : 'GW'}</small>
       </span>
-      <span className="carte-casino__titre">{carte.nom}</span>
-      {carte.serendipite && <span className="carte-casino__valeur">Vaut 11 ou 1</span>}
     </>
   )
 }

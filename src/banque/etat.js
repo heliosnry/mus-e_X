@@ -76,6 +76,9 @@ export function reducteur(etat, action) {
       if (etat.coffreOuvert) return etat
       return { ...ajouterCarte(mouvement(etat, action.montant, 'Coffre du Concours Lépine'), action.carteId), coffreOuvert: true }
 
+    case 'modeTest': // développement uniquement : solde remonté à au moins `montant` (sans rien dupliquer)
+      return etat.solde >= action.montant ? etat : mouvement(etat, action.montant - etat.solde, 'Mode test (développement)')
+
     case 'remplacer': // synchronisation avec un autre onglet
       return action.etat
     case 'reinitialiser':

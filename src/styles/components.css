@@ -741,3 +741,9 @@
   .chronos-bouton__texte { display: none; }
   .chronos { right: 16px; left: 16px; width: auto; bottom: 76px; }
 }
+
+/* 21 Gigawatts : cartes de modules plus sobres (chiffre plus petit, coins discrets) */
+.carte-casino__symbole--chiffre { font-size: calc(var(--largeur) * 0.24); gap: 2px; }
+.carte-casino__symbole--chiffre small { font-size: 0.4em; letter-spacing: 0.08em; }
+.carte-casino__coin strong { font-size: 0.8rem; }
+.carte-casino__coin span { font-size: 0.6rem; }

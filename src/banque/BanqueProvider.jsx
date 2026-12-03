@@ -16,6 +16,12 @@ export default function BanqueProvider({ children }) {
     sauvegarder(etat)
   }, [etat])
 
+  // Mode test : avec `npm run dev`, le solde remonte à 1 000 000 d'Éclats à chaque passage sous 100 000.
+  // import.meta.env.DEV vaut false dans le site construit (npm run build) : rien ne change pour les visiteurs.
+  useEffect(() => {
+    if (import.meta.env.DEV && etat.solde < 100_000) dispatch({ type: 'modeTest', montant: 1_000_000 })
+  }, [etat.solde])
+
   // Si le site est ouvert dans deux onglets, on garde le même solde partout.
   useEffect(() => {
     function surStockage(e) {
