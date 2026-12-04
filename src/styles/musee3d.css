@@ -1024,3 +1024,40 @@
 .mj-memory__carte:not(.mj-memory__carte--vue) { font-size: 0.85rem !important; color: #9fd6e8; font-family: Georgia, serif; }
 .mj-memory__carte--vue { background: #f2eee6; transform: rotateY(180deg) scaleX(-1); }
 .mj-memory__carte--paire { box-shadow: 0 0 0 2px #5be07a; }
+
+/* Archive secrète dans le cartel */
+.musee3d__archive {
+  margin-top: 1.2rem;
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--m-or);
+  background: rgba(168, 138, 85, 0.1);
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+.musee3d__archive h3 { margin-top: 0 !important; }
+.musee3d__archive p { margin: 0.3rem 0 0; font-style: italic; }
+.musee3d__archive--scellee { opacity: 0.75; border-left-style: dashed; }
+
+/* Quiz de galerie */
+.musee3d__commandes > .musee3d__quiz-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.musee3d__quiz-btn--ferme { color: var(--m-doux); cursor: help; }
+.musee3d__quiz { max-width: 36rem; }
+.musee3d__quiz-options { display: grid; gap: 0.5rem; margin-top: 1rem; }
+.musee3d__quiz-options button {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(36, 32, 28, 0.2);
+  border-radius: 0.5rem;
+  background: var(--m-papier);
+  color: var(--m-encre);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.musee3d__quiz-options button:hover:not(:disabled) { border-color: var(--m-or); }
+.musee3d__quiz-options .est-juste { background: #dcefd9; border-color: #3d8b3d; }
+.musee3d__quiz-options .est-faux { background: #f6dada; border-color: #b03a3a; }
+.musee3d__quiz-options .est-eteint { opacity: 0.5; }

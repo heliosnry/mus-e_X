@@ -34,6 +34,7 @@ export default function Musee3D() {
   const [aide, setAide] = useState(true)
   const [progression, setProgression] = useState(lireProgression)
   const [pieces, setPieces] = useState(null) // petite animation « +20 Éclats »
+  const [quiz, setQuiz] = useState(null) // numéro de la galerie dont on passe le quiz
 
   /* Création de la scène 3D (une fois les polices chargées pour les cartels). */
   useEffect(() => {
@@ -105,6 +106,15 @@ export default function Musee3D() {
     jouer('jackpot')
     return { gagne, premiere }
   }
+  /* Quiz de galerie : débloqué quand les 10 cartels de la galerie sont lus, récompensé une fois. */
+  const oeuvresGalerie = (g) => INVENTIONS.filter((o) => (o.galerie ?? 1) === g)
+  const quizOuvert = (g) => oeuvresGalerie(g).every((o) => progression.lus.includes(o.id))
+  const finQuiz = (g, reussi) => {
+    if (!reussi || progression.quiz.includes(g)) return
+    majProgression({ ...progression, quiz: [...progression.quiz, g] })
+    gagner(MUSEE.recompenses.quiz_salle, `Musée : quiz de la galerie ${g === 1 ? 'I' : 'II'}`)
+    jouer('jackpot')
+  }
 
   useEffect(() => {
     actions.current = { tableau: (i) => setProche(i) }
@@ -113,11 +123,12 @@ export default function Musee3D() {
   /* Clavier : Échap ferme, Entrée lit le cartel, J lance le jeu, M ouvre le plan. */
   useEffect(() => {
     const clavier = (e) => {
-      if (jeu !== null || cartel !== null || plan) {
+      if (jeu !== null || cartel !== null || plan || quiz !== null) {
         if (e.key === 'Escape') {
           setJeu(null)
           setCartel(null)
           setPlan(false)
+          setQuiz(null)
         }
         return
       }
@@ -157,7 +168,8 @@ export default function Musee3D() {
   const oeuvreProche = proche !== null ? INVENTIONS[proche] : null
   const jeuProche = oeuvreProche && JEUX[oeuvreProche.id]
   const gal = GALERIES[galerie - 1]
-  const modal = cartel !== null || jeu !== null || plan
+  const modal = cartel !== null || jeu !== null || plan || quiz !== null
+  const lusGalerie = gal ? oeuvresGalerie(galerie).filter((o) => progression.lus.includes(o.id)).length : 0
 
   return (
     <div ref={racine} tabIndex={-1} className={`musee3d musee3d--${phase}`}>
@@ -246,6 +258,17 @@ export default function Musee3D() {
             <button type="button" className="verre" onClick={() => setPlan(true)}>
               ◫ Plan
             </button>
+            {gal &&
+              (quizOuvert(galerie) ? (
+                <button type="button" className="verre musee3d__quiz-btn" onClick={() => setQuiz(galerie)}>
+                  🏛 Quiz de la galerie
+                  {!progression.quiz.includes(galerie) && <b className="musee3d__prime">+{MUSEE.recompenses.quiz_salle}</b>}
+                </button>
+              ) : (
+                <span className="verre musee3d__quiz-btn musee3d__quiz-btn--ferme" title="Lis tous les cartels de cette galerie pour débloquer son quiz">
+                  🔒 Quiz : {lusGalerie}/10 cartels
+                </span>
+              ))}
             <span className="musee3d__pad">
               <button type="button" className="verre" aria-label="Tourner à gauche" onClick={() => api.current?.tourner(Math.PI / 4)}>
                 ⟲
@@ -276,6 +299,7 @@ export default function Musee3D() {
         />
       )}
       {cartel !== null && <Cartel oeuvre={INVENTIONS[cartel]} possede={banque.possede(INVENTIONS[cartel].id)} fermer={() => setCartel(null)} jouer={JEUX[INVENTIONS[cartel].id] ? () => (setCartel(null), setJeu(cartel)) : null} />}
+      {quiz !== null && <QuizGalerie numero={quiz} oeuvres={oeuvresGalerie(quiz)} dejaFait={progression.quiz.includes(quiz)} terminer={(r) => finQuiz(quiz, r)} fermer={() => setQuiz(null)} />}
       {jeu !== null && <FenetreJeu oeuvre={INVENTIONS[jeu]} dejaGagne={progression.gagnes.includes(INVENTIONS[jeu].id)} terminer={(g) => finJeu(jeu, g)} fermer={() => setJeu(null)} />}
     </div>
   )
@@ -301,6 +325,18 @@ function Cartel({ oeuvre, possede, fermer, jouer: lancerJeu }) {
           <p>{oeuvre.description}</p>
           <h3>Et en 2046 ?</h3>
           <p>{oeuvre.projection_2046}</p>
+          {oeuvre.secret_archive &&
+            (possede ? (
+              <aside className="musee3d__archive">
+                <h3>🗝 Archive secrète</h3>
+                <p>{oeuvre.secret_archive}</p>
+              </aside>
+            ) : (
+              <aside className="musee3d__archive musee3d__archive--scellee">
+                <h3>🔒 Archive scellée</h3>
+                <p>{lancerJeu ? 'Réussis le défi de ce tableau' : 'Obtiens cette carte (capsules, Salon)'} pour lire la note cachée du conservateur.</p>
+              </aside>
+            ))}
           <div className="musee3d__cartel-actions">
             {lancerJeu && (
               <button type="button" className="musee3d__principal" onClick={lancerJeu}>
@@ -313,6 +349,107 @@ function Cartel({ oeuvre, possede, fermer, jouer: lancerJeu }) {
           </div>
         </div>
       </article>
+    </div>
+  )
+}
+
+/* ------------------------------------------------- Quiz de galerie --- */
+function tirerQuestions(oeuvres, n) {
+  const pool = [...oeuvres]
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  return pool.slice(0, n).map((o) => ({ ...o.quiz, titre: o.title }))
+}
+
+function QuizGalerie({ numero, oeuvres, dejaFait: dejaFaitProp, terminer, fermer }) {
+  const [dejaFait] = useState(dejaFaitProp) // figé à l'ouverture : la prime versée ne doit pas changer le message
+  const [questions, setQuestions] = useState(() => tirerQuestions(oeuvres, MUSEE.recompenses.quiz_questions))
+  const [rang, setRang] = useState(0)
+  const [reponse, setReponse] = useState(null)
+  const [bonnes, setBonnes] = useState(0)
+  const bouton = useRef(null)
+  useEffect(() => bouton.current?.focus(), [rang, reponse])
+  const fini = rang >= questions.length
+  const reussi = fini && bonnes === questions.length
+  const q = questions[rang]
+
+  const choisir = (k) => {
+    if (reponse !== null) return
+    setReponse(k)
+    jouer(k === q.answer_index ? 'gain' : 'jeton')
+    if (k === q.answer_index) setBonnes((b) => b + 1)
+  }
+  const suivante = () => {
+    const dernier = rang + 1 >= questions.length
+    if (dernier) terminer(bonnes === questions.length)
+    setRang((r) => r + 1)
+    setReponse(null)
+  }
+  const recommencer = () => {
+    setQuestions(tirerQuestions(oeuvres, MUSEE.recompenses.quiz_questions))
+    setRang(0)
+    setBonnes(0)
+    setReponse(null)
+  }
+
+  return (
+    <div className="musee3d__voile" onClick={fermer}>
+      <section className="musee3d__cartel musee3d__quiz" role="dialog" aria-modal="true" aria-labelledby="quiz-titre" onClick={(e) => e.stopPropagation()}>
+        <p className="musee3d__surtitre">
+          Quiz · Galerie {numero === 1 ? 'I' : 'II'} · {fini ? 'résultat' : `question ${rang + 1}/${questions.length}`}
+        </p>
+        {!fini ? (
+          <>
+            <h2 id="quiz-titre">{q.question}</h2>
+            <p className="musee3d__createur">À propos de : {q.titre}</p>
+            <div className="musee3d__quiz-options">
+              {q.options.map((opt, k) => (
+                <button
+                  key={opt}
+                  type="button"
+                  className={reponse === null ? '' : k === q.answer_index ? 'est-juste' : k === reponse ? 'est-faux' : 'est-eteint'}
+                  onClick={() => choisir(k)}
+                  disabled={reponse !== null}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+            <div className="musee3d__cartel-actions">
+              {reponse !== null && (
+                <button ref={bouton} type="button" className="musee3d__principal" onClick={suivante}>
+                  {rang + 1 >= questions.length ? 'Voir le résultat' : 'Question suivante →'}
+                </button>
+              )}
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 id="quiz-titre">
+              {bonnes}/{questions.length} {reussi ? '· Sans faute !' : ''}
+            </h2>
+            <p>
+              {reussi
+                ? dejaFait
+                  ? 'Toujours incollable. La prime du quiz a déjà été versée pour cette galerie.'
+                  : `Bravo, tu as bien visité la galerie : +${MUSEE.recompenses.quiz_salle} Éclats.`
+                : 'Il faut un sans-faute pour la prime. Relis les cartels et retente ta chance.'}
+            </p>
+            <div className="musee3d__cartel-actions">
+              {!reussi && (
+                <button ref={bouton} type="button" className="musee3d__principal" onClick={recommencer}>
+                  Nouvelles questions
+                </button>
+              )}
+              <button ref={reussi ? bouton : null} type="button" className="musee3d__principal musee3d__principal--fantome" onClick={fermer}>
+                Retour à la galerie
+              </button>
+            </div>
+          </>
+        )}
+      </section>
     </div>
   )
 }

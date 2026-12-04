@@ -18,13 +18,13 @@ export const JEUX = {
   inv_03: {
     nom: 'La Ruée vers le bloc',
     reference: 'La fièvre du minage de cryptomonnaie.',
-    consigne: 'Le hash défile : valide-le quand il commence par 0. Trois blocs avant cinq erreurs.',
+    consigne: 'Le hash défile : valide-le seulement quand il commence par 0. Trois blocs avant cinq erreurs.',
     composant: Minage,
   },
   inv_04: {
     nom: 'Chat ou pas chat ?',
     reference: 'Le classifieur « hot-dog / pas hot-dog » de la série Silicon Valley, et les chats d’ImageNet.',
-    consigne: 'Classe 12 images en 25 secondes, au moins 10 justes. ← chat, → pas chat.',
+    consigne: 'Classe 12 images en 25 secondes, au moins 10 justes. Un chat domestique ? ← chat, → pas chat.',
     composant: ChatPasChat,
   },
   inv_05: {
@@ -36,7 +36,7 @@ export const JEUX = {
   inv_06: {
     nom: 'The Falcon has landed',
     reference: '« The Eagle has landed » (Apollo 11) et les atterrissages de fusées en direct.',
-    consigne: 'Allume les moteurs pour freiner et pose-toi sur la barge à moins de 3 m/s.',
+    consigne: 'Allume les moteurs pour freiner et pose-toi sur la barge à moins de 4 m/s.',
     composant: Atterrissage,
   },
   inv_07: {
@@ -60,7 +60,7 @@ export const JEUX = {
   inv_13: {
     nom: 'Test de Voight-Kampff',
     reference: 'Blade Runner : distinguer l’humain du réplicant.',
-    consigne: 'Lis la réponse du sujet et devine : humain ou réplicant ? 5 sur 6 pour gagner.',
+    consigne: 'Lis la réponse du sujet et devine : humain ou réplicant ? 4 sur 6 pour gagner.',
     composant: VoightKampff,
   },
   inv_14: {
@@ -72,7 +72,7 @@ export const JEUX = {
   inv_20: {
     nom: '1,21 gigawatt',
     reference: 'Retour vers le futur et le cri de Doc : « Great Scott ! »',
-    consigne: 'Garde le plasma au centre du tokamak pendant 20 secondes. Flèches, ZQSD ou la croix.',
+    consigne: 'Le plasma dérive : contre-le pour le garder dans l’anneau pendant 20 secondes. Flèches, ZQSD ou la croix.',
     composant: Plasma,
   },
 }
@@ -84,9 +84,9 @@ const CLE = 'salon-serendipite:musee:v1'
 
 export function lireProgression() {
   try {
-    return { lus: [], gagnes: [], ...JSON.parse(localStorage.getItem(CLE) ?? '{}') }
+    return { lus: [], gagnes: [], quiz: [], ...JSON.parse(localStorage.getItem(CLE) ?? '{}') }
   } catch {
-    return { lus: [], gagnes: [] }
+    return { lus: [], gagnes: [], quiz: [] }
   }
 }
 

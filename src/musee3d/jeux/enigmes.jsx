@@ -29,7 +29,7 @@ export function Minage({ onFin }) {
   useEffect(() => {
     if (fini) return
     // Un hash « gagnant » sort plus souvent qu'au hasard pur, sinon on attendrait trop
-    const id = setInterval(() => setHash(Math.random() < 0.12 ? '0' + hex().slice(1) : hex()), 190)
+    const id = setInterval(() => setHash(Math.random() < 0.12 ? '0' + hex().slice(1) : hex()), 420)
     return () => clearInterval(id)
   }, [fini])
 
@@ -399,7 +399,7 @@ export function VoightKampff({ onFin }) {
   if (n >= serie.length)
     return (
       <div className="mj-pile">
-        <Fin gagne={justes >= 5} onFin={onFin} texte={justes >= 5 ? `${justes}/6 : aucun réplicant ne t’échappe, blade runner.` : `${justes}/6 : un réplicant s’est glissé dans l’atelier…`} />
+        <Fin gagne={justes >= 4} onFin={onFin} texte={justes >= 4 ? `${justes}/6 : aucun réplicant ne t’échappe, blade runner.` : `${justes}/6 : un réplicant s’est glissé dans l’atelier…`} />
       </div>
     )
   const [question, reponse, humain] = serie[n]

@@ -102,7 +102,7 @@ export function Serpent({ onFin }) {
         g.pomme = placer(g.corps)
       } else g.corps.pop()
       dessiner()
-    }, 150)
+    }, 160)
     const touche = (e) => {
       const s = SENS[cle(e)]
       if (!s) return
@@ -137,7 +137,7 @@ export function Serpent({ onFin }) {
 }
 
 /* ======================================================= ATTERRISSAGE === */
-// Pose le premier étage sur la barge : moins de 3 m/s à l'arrivée, avec le carburant qui reste.
+// Pose le premier étage sur la barge : moins de 4 m/s à l'arrivée, avec le carburant qui reste.
 
 export function Atterrissage({ onFin }) {
   const toile = useRef(null)
@@ -147,7 +147,7 @@ export function Atterrissage({ onFin }) {
 
   useEffect(() => {
     const ctx = toile.current.getContext('2d')
-    const s = { h: 120, v: 0, f: 100, x: 0, vx: (Math.random() - 0.5) * 3 }
+    const s = { h: 120, v: 0, f: 100, x: 0, vx: (Math.random() - 0.5) * 1.2 }
     let dernier = performance.now()
     let raf
     let image = 0
@@ -197,7 +197,7 @@ export function Atterrissage({ onFin }) {
       if (++image % 4 === 0) setHud({ h: Math.max(0, s.h), v: s.v, f: s.f })
       if (s.h <= 0) {
         const surBarge = Math.abs(s.x * 6) < 44
-        const ok = s.v < 3 && surBarge
+        const ok = s.v < 4 && surBarge
         setHud({ h: 0, v: s.v, f: s.f })
         setFini({ ok, texte: ok ? `Posé à ${s.v.toFixed(1)} m/s. The Falcon has landed.` : !surBarge ? 'À côté de la barge : plouf.' : `Impact à ${s.v.toFixed(1)} m/s : rapid unscheduled disassembly.` })
         return
@@ -256,16 +256,19 @@ export function Plasma({ onFin }) {
 
   useEffect(() => {
     const ctx = toile.current.getContext('2d')
-    const s = { x: 0, y: 0, vx: 0, vy: 0, t: 0 }
+    const s = { x: 0, y: 0, vx: 0, vy: 0, t: 0, ang: Math.random() * Math.PI * 2 }
     let dernier = performance.now()
     let raf
     const etape = (t) => {
       const dt = Math.min(0.05, (t - dernier) / 1000)
       dernier = t
       s.t += dt
-      const turb = 26 + s.t * 2.2 // l'instabilité grandit avec le temps
-      s.vx += ((Math.random() - 0.5) * turb + force.current[0] * 70) * dt
-      s.vy += ((Math.random() - 0.5) * turb + force.current[1] * 70) * dt
+      // Dérive : une poussée qui tourne lentement et grandit avec le temps, plus un peu de bruit.
+      s.ang += (Math.random() - 0.5) * 2 * dt
+      const derive = 20 + s.t * 2.5
+      const bruit = 18
+      s.vx += (Math.cos(s.ang) * derive + (Math.random() - 0.5) * bruit + force.current[0] * 90) * dt
+      s.vy += (Math.sin(s.ang) * derive + (Math.random() - 0.5) * bruit + force.current[1] * 90) * dt
       s.vx *= 0.985
       s.vy *= 0.985
       s.x += s.vx * dt
@@ -356,7 +359,7 @@ export function LaForce({ onFin }) {
       s.t += dt
       s.v += (concentre.current ? 1.5 : -1.1) * dt
       s.v *= 0.94
-      s.y = Math.max(0, Math.min(1, s.y + s.v * dt * 3))
+      s.y = Math.max(0, Math.min(1, s.y + s.v * dt * 1.6))
       if (s.y === 0 || s.y === 1) s.v = 0
       const centre = 0.5 + Math.sin(s.t * 0.9) * 0.28 + Math.sin(s.t * 2.3) * 0.06
       const zone = [centre - 0.11, centre + 0.11]
