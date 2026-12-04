@@ -14,7 +14,7 @@ const SENS = {
 const cle = (e) => (e.key.length === 1 ? e.key.toLowerCase() : e.key)
 
 /** Croix directionnelle tactile. */
-function Croix({ appuyer, relacher }) {
+export function Croix({ appuyer, relacher }) {
   const b = (nom, sens, fl) => (
     <button
       type="button"

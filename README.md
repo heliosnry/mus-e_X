@@ -77,10 +77,13 @@ vers le bas pour entrer, puis on se déplace librement.
   « Voir le tableau » sur une carte de l'Album mène à `/?oeuvre=inv_xx`.
 - **Cartel** : description, « Et en 2046 ? », carte TCG (grisée si elle n'est pas dans l'album). Si la carte est
   possédée, l'**archive secrète** du conservateur s'affiche ; sinon elle reste scellée.
-- **11 mini-jeux pop culture** (`src/musee3d/jeux/`), un tableau sur deux environ : Serpent de poche (jeu du
+- **20 mini-jeux pop culture** (`src/musee3d/jeux/`), un par tableau : Serpent de poche (jeu du
   serpent), Ruée vers le bloc (minage), Chat ou pas chat ? (Silicon Valley / ImageNet), Opération Gattaca, The Falcon
   has landed (atterrissage de fusée), Réplique culte (Star Wars, Toy Story…), Simon ARN, Utilise la Force (Star Wars),
-  Test de Voight-Kampff (Blade Runner), Cartes de Schrödinger (memory), 1,21 gigawatt (Retour vers le futur).
+  Test de Voight-Kampff (Blade Runner), Cartes de Schrödinger (memory), 1,21 gigawatt (Retour vers le futur), Combler l'ADN
+  (Jurassic Park), Plus que ce qu'on voit (Transformers, pliage de protéine), Le réacteur de Tony (Iron Man),
+  Je suis désolé, Dave (2001, l'Odyssée de l'espace), Pilule rouge, pilule bleue (Matrix), WALL-E aspire le ciel,
+  Facteur auto-guérisseur (Wolverine), Amarrage (Interstellar), Multipass cellulaire (Le Cinquième Élément).
 - **Gains d'Éclats** : lire un cartel +20 (une fois par œuvre) ; première victoire à un défi +80 **et la carte du
   tableau entre dans l'album** ; revanche +15. **Quiz de galerie** : débloqué quand les 10 cartels d'une galerie sont
   lus, 3 questions tirées au hasard, +100 pour un sans-faute (une fois par galerie).
@@ -118,7 +121,7 @@ src/
   musee3d/
     scene.js         ← scène Three.js (déplacements, collisions, clic sur les tableaux)
     salle.js, textures.js ← architecture de la galerie, cartels et titres peints
-    jeux/            ← 11 mini-jeux (arcade.jsx, enigmes.jsx) et gains (index.js)
+    jeux/            ← 20 mini-jeux (arcade.jsx, enigmes.jsx, nouveaux.jsx) et gains (index.js)
   oeuvres/illustrations.js ← tableaux SVG des 20 inventions
   banque/, casino/, chronos/, config/, data/, son/
 public/
@@ -136,7 +139,7 @@ vercel.json          ← routes SPA sur Vercel
 - [x] 7. Bonus casino & cartes secrètes (machine à sous 404, Coffre Lépine)
 - [x] 6. IA « Chronos » (guide local, carte secrète 25/20)
 - [x] Musée 3D : un étage, deux galeries, 20 tableaux = cartes, cartels, archives secrètes, quiz de galerie
-- [x] 11 mini-jeux pop culture et gains d'Éclats dans le musée
+- [x] 20 mini-jeux pop culture (un par tableau) et gains d'Éclats dans le musée
 - [x] Mode Inspecteur (jury)
 - [ ] Déploiement (Vercel)
 - [ ] Tests sur mobile et accessibilité au clavier dans la 3D
