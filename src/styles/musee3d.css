@@ -458,3 +458,569 @@
   color: rgba(255, 255, 255, 0.82);
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
 }
+
+/* ---------------------------------------------------------------------------
+   Musée à un seul étage : navigation libre, Éclats, plan, défis des tableaux
+   ------------------------------------------------------------------------- */
+.musee3d__scene--survol canvas { cursor: pointer; }
+.musee3d--salle .musee3d__scene canvas { cursor: grab; }
+.musee3d--salle .musee3d__scene canvas:active { cursor: grabbing; }
+
+.musee3d__etage em {
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--m-doux);
+}
+
+/* Compteur d'Éclats */
+.musee3d .musee3d__solde {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.musee3d__piece {
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #f5b041 45%, #a86a12);
+  box-shadow: inset 0 0 0 1.5px rgba(120, 70, 10, 0.5);
+}
+.musee3d__gain {
+  position: absolute;
+  right: 0.4rem;
+  top: 100%;
+  color: #a86a12;
+  font-weight: 700;
+  animation: musee3d-gain 1.8s ease forwards;
+  pointer-events: none;
+}
+@keyframes musee3d-gain {
+  0% { opacity: 0; transform: translateY(14px) scale(0.8); }
+  20% { opacity: 1; transform: translateY(0) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
+/* Aide de navigation */
+.musee3d .musee3d__aide-nav {
+  position: absolute;
+  top: 4.4rem;
+  right: 1.6rem;
+  z-index: 2;
+  margin: 0;
+  max-width: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.5rem 0.45rem 1rem;
+  font-size: 0.78rem;
+  animation: musee3d-apparition 0.6s 0.4s ease both;
+}
+.musee3d__aide-nav button {
+  border: 0;
+  background: transparent;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+}
+
+/* Barre devant un tableau */
+.musee3d__barre-titre {
+  display: flex;
+  flex-direction: column;
+  padding: 0.2rem 0.9rem 0.2rem 1rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.05rem;
+  line-height: 1.15;
+  max-width: 34ch;
+}
+.musee3d__barre-titre small {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--m-doux);
+}
+.musee3d__prime {
+  margin-left: 0.45rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #f5b041;
+  color: #3a2408;
+  font-size: 0.7rem;
+}
+.musee3d .musee3d__jouer {
+  background: rgba(110, 37, 133, 0.1);
+}
+
+/* Commandes en bas à gauche (plan + pas à pas) */
+.musee3d__commandes {
+  position: absolute;
+  left: 1.6rem;
+  bottom: 4vh;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.musee3d__commandes > button {
+  padding: 0.5rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.musee3d__pad {
+  display: none;
+  gap: 0.35rem;
+}
+.musee3d__pad button {
+  width: 2.6rem;
+  height: 2.6rem;
+  font-size: 1.1rem;
+}
+@media (pointer: coarse) {
+  .musee3d__pad { display: flex; }
+}
+
+/* Cartel = la carte du tableau + le texte */
+.musee3d__cartel--carte {
+  width: min(860px, 100%);
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+.musee3d__cartel-carte .carte {
+  width: 240px;
+}
+.musee3d__cartel-note {
+  margin-top: 0.6rem !important;
+  font-size: 0.78rem !important;
+  color: var(--m-doux);
+  text-align: center;
+}
+.musee3d__cartel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.6rem;
+}
+.musee3d__cartel-actions .musee3d__principal {
+  margin: 0;
+  padding: 0.7rem 1.4rem;
+}
+.musee3d .musee3d__principal--fantome {
+  background: transparent;
+  color: var(--m-encre);
+}
+@media (max-width: 720px) {
+  .musee3d__cartel--carte { grid-template-columns: 1fr; }
+  .musee3d__cartel-carte { display: grid; justify-items: center; }
+}
+
+/* Plan de l'étage */
+.musee3d__plan {
+  width: min(760px, 100%);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--m-papier);
+  border-radius: 6px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+.musee3d__plan header,
+.mj__tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.4rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+.musee3d__plan h2,
+.mj__tete h2 {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 1.6rem;
+}
+.mj__fermer {
+  border: 0;
+  background: rgba(0, 0, 0, 0.06);
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  font-size: 1.2rem !important;
+  color: inherit;
+}
+.musee3d__plan-corps {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 1rem;
+  padding: 1rem 1.4rem 1.4rem;
+  min-height: 0;
+  overflow: auto;
+}
+.musee3d__plan-svg {
+  width: 100%;
+  height: auto;
+  max-height: 72vh;
+}
+.musee3d__plan-point {
+  cursor: pointer;
+}
+.musee3d__plan-point:hover rect {
+  fill: #a88a55;
+}
+.musee3d__plan-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+  user-select: text;
+}
+.musee3d__plan-liste button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.8rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  font-size: 0.88rem !important;
+  color: var(--m-encre);
+}
+.musee3d__plan-liste button:hover {
+  background: rgba(168, 138, 85, 0.14);
+}
+.musee3d__plan-liste small {
+  color: var(--m-doux);
+  margin-left: 0.3rem;
+}
+.musee3d__plan-num {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  color: var(--m-or);
+  text-align: right;
+}
+.musee3d__plan-liste li:nth-child(11) {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+.musee3d__plan-etat {
+  display: flex;
+  gap: 0.3rem;
+  color: #2f8f5b;
+}
+@media (max-width: 640px) {
+  .musee3d__plan-corps { grid-template-columns: 1fr; }
+  .musee3d__plan-svg { display: none; }
+  .musee3d__commandes { left: 1rem; }
+  .musee3d__aide-nav { display: none !important; }
+}
+@media (max-width: 960px) {
+  .musee3d .musee3d__barre { inset: auto 0.8rem 6.2rem; width: auto; flex-wrap: wrap; justify-content: center; border-radius: 18px; }
+  .musee3d__barre-titre { width: 100%; max-width: none; align-items: center; text-align: center; padding-top: 0.5rem; }
+}
+
+/* ---------------------------------------------------------------------------
+   Fenêtre des mini-jeux : borne d'arcade sombre au milieu du musée clair
+   ------------------------------------------------------------------------- */
+.musee3d__voile--jeu {
+  background: rgba(14, 16, 24, 0.55);
+}
+.mj {
+  width: min(560px, 100%);
+  max-height: 94vh;
+  overflow: auto;
+  background: #14161f;
+  color: #f2eee6;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 90px rgba(0, 0, 0, 0.5);
+  user-select: none;
+}
+.mj .mj__tete {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.mj__surtitre {
+  margin: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f5b041;
+}
+.mj .mj__fermer {
+  background: rgba(255, 255, 255, 0.08);
+}
+.mj__regles {
+  padding: 1.2rem 1.4rem 1.6rem;
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+}
+.mj__regles p {
+  margin: 0;
+  line-height: 1.55;
+  max-width: none;
+}
+.mj__ref {
+  color: #c9c3d8;
+  font-style: italic;
+}
+.mj__prime {
+  color: #f5b041;
+  font-weight: 600;
+}
+.mj__victoire {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 2rem;
+  color: #f5b041;
+}
+.mj-pile {
+  padding: 1rem 1.4rem 1.4rem;
+  display: grid;
+  gap: 0.8rem;
+  justify-items: center;
+}
+.mj-score {
+  margin: 0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: #c9c3d8;
+  max-width: none;
+  text-align: center;
+}
+.mj-alerte {
+  color: #ff5a5a;
+}
+.mj-canvas {
+  width: min(300px, 78vw);
+  aspect-ratio: 1;
+  border-radius: 8px;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+.mj-canvas--haut {
+  aspect-ratio: 3 / 4;
+  width: min(300px, 66vw);
+  max-height: 52vh;
+  object-fit: contain;
+}
+.mj-telephone {
+  padding: 1.4rem 0.8rem 2.4rem;
+  background: #2a2d36;
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 2px #3a3e4a;
+}
+.mj-bouton {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.65rem 1.3rem;
+  background: linear-gradient(135deg, #e31937, #6e2585);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem !important;
+}
+.mj-bouton--gros {
+  padding: 0.9rem 1.6rem;
+  touch-action: none;
+}
+.mj-bouton--fantome {
+  background: rgba(255, 255, 255, 0.08);
+}
+.mj-bouton:active {
+  transform: scale(0.97);
+}
+.mj-choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+}
+.mj-fin {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: center;
+  text-align: center;
+}
+.mj-fin p {
+  margin: 0;
+  max-width: 40ch;
+}
+.mj-fin--gagne strong {
+  color: #f5b041;
+}
+/* Croix directionnelle */
+.mj-croix {
+  display: grid;
+  grid-template-columns: repeat(3, 3rem);
+  grid-template-rows: repeat(3, 2.6rem);
+  gap: 0.25rem;
+}
+.mj-croix button {
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  touch-action: none;
+}
+.mj-croix__haut { grid-area: 1 / 2; }
+.mj-croix__gauche { grid-area: 2 / 1; }
+.mj-croix__droite { grid-area: 2 / 3; }
+.mj-croix__bas { grid-area: 3 / 2; }
+/* Minage */
+.mj-chaine {
+  display: flex;
+  gap: 0.5rem;
+}
+.mj-bloc {
+  padding: 0.5rem 0.8rem;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+  font-family: monospace;
+}
+.mj-bloc--mine {
+  border: 1px solid #f5b041;
+  background: rgba(245, 176, 65, 0.18);
+}
+.mj-hash {
+  margin: 0;
+  font-family: monospace;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  letter-spacing: 0.08em;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  background: #0b0c11;
+  max-width: none;
+}
+.mj-hash__zero {
+  color: #5be07a;
+  text-shadow: 0 0 12px #5be07a;
+}
+.mj-hash--ok { box-shadow: 0 0 0 2px #5be07a; }
+.mj-hash--ko { box-shadow: 0 0 0 2px #ff5a5a; }
+/* Chat ou pas chat */
+.mj-image {
+  font-size: 6rem;
+  line-height: 1.2;
+}
+/* Gattaca */
+.mj-adn {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.mj-adn__ligne {
+  border: 0;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  font-family: monospace;
+  font-size: clamp(0.72rem, 2.6vw, 0.95rem) !important;
+  letter-spacing: 0.05em;
+}
+.mj-adn__ligne:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+.mj-adn__ligne--bonne { box-shadow: 0 0 0 2px #5be07a; }
+.mj-adn__ligne--fausse { box-shadow: 0 0 0 2px #ff5a5a; }
+.mj-base--A { color: #5ad16a; }
+.mj-base--C { color: #4aa3ff; }
+.mj-base--G { color: #ffd24a; }
+.mj-base--T { color: #ff7a8a; }
+/* Réplique */
+.mj-replique {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.6rem;
+  text-align: center;
+  max-width: none;
+}
+.mj-mot {
+  background: rgba(245, 176, 65, calc(var(--att) * 0.35));
+  border-radius: 4px;
+}
+.mj-trou {
+  color: #f5b041;
+  border-bottom: 2px solid #f5b041;
+}
+.mj-source {
+  margin: 0;
+  color: #c9c3d8;
+  font-style: italic;
+}
+/* Simon */
+.mj-simon {
+  display: grid;
+  grid-template-columns: repeat(2, 6.5rem);
+  gap: 0.6rem;
+}
+.mj-simon__pad {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 18px;
+  background: var(--c);
+  opacity: 0.45;
+  color: #111;
+  font-size: 2rem !important;
+  font-weight: 700;
+  transition: opacity 0.12s, transform 0.12s;
+}
+.mj-simon__pad:not(:disabled):active,
+.mj-simon__pad--allume {
+  opacity: 1;
+  transform: scale(1.05);
+  box-shadow: 0 0 30px var(--c);
+}
+.mj-simon__pad:disabled { cursor: default; }
+/* Voight-Kampff */
+.mj-entretien {
+  position: relative;
+  width: 100%;
+  padding: 1rem 1.2rem;
+  border-radius: 10px;
+  background: #0b0c11;
+}
+.mj-entretien p { margin: 0; max-width: none; }
+.mj-entretien__q { color: #c9c3d8; font-size: 0.85rem; }
+.mj-entretien__r { margin-top: 0.5rem !important; font-size: 1.05rem; line-height: 1.45; padding-right: 3rem; }
+.mj-pupille {
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, #111 30%, #3a6f8f 32%, #9fd6e8 60%, #f2eee6 62%);
+  animation: mj-pupille 2.4s ease-in-out infinite;
+}
+@keyframes mj-pupille { 50% { transform: scale(0.85); } }
+/* Schrödinger */
+.mj-memory {
+  display: grid;
+  grid-template-columns: repeat(4, 4.2rem);
+  gap: 0.45rem;
+}
+.mj-memory__carte {
+  aspect-ratio: 3 / 4;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #2f4f8f, #5236ab);
+  color: #fff;
+  font-size: 1.6rem !important;
+  transition: transform 0.25s;
+}
+.mj-memory__carte:not(.mj-memory__carte--vue) { font-size: 0.85rem !important; color: #9fd6e8; font-family: Georgia, serif; }
+.mj-memory__carte--vue { background: #f2eee6; transform: rotateY(180deg) scaleX(-1); }
+.mj-memory__carte--paire { box-shadow: 0 0 0 2px #5be07a; }

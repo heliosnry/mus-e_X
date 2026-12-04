@@ -490,8 +490,8 @@
     {
       "annee": 2027,
       "type": "envol",
-      "titre": "Batteries au sel",
-      "description": "Projection : les batteries sodium-ion rendent le stockage d'énergie bon marché.",
+      "titre": "Batteries solides en vue",
+      "description": "Projection : les premières batteries solides sortent des laboratoires, le stockage s'envole.",
       "statut": "projection",
       "secteurs": [
         "energie"
@@ -512,7 +512,7 @@
       "annee": 2034,
       "type": "envol",
       "titre": "L'étoile artificielle s'allume",
-      "description": "Projection : la première centrale à fusion injecte du courant sur le réseau.",
+      "description": "Projection : un prototype de fusion produit durablement plus d'énergie qu'il n'en consomme.",
       "statut": "projection",
       "secteurs": [
         "energie"

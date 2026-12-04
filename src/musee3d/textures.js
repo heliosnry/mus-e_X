@@ -244,14 +244,14 @@ export function textureCartel(oeuvre) {
 }
 
 /** Grand titre peint sur la cimaise (nom de l'étage). */
-export function textureTitreEtage(numero, periode, nom) {
+export function textureTitreEtage(surtitre, nom) {
   const [c, ctx] = toile(1024, 512)
   ctx.fillStyle = 'rgba(0,0,0,0)'
   ctx.clearRect(0, 0, 1024, 512)
   ctx.fillStyle = '#7a6a55'
   ctx.font = '500 34px Inter, Arial, sans-serif'
   ctx.textAlign = 'center'
-  ctx.fillText(`ÉTAGE ${numero}   ·   ${periode}`, 512, 150)
+  ctx.fillText(surtitre.toUpperCase(), 512, 150)
   ctx.fillStyle = '#2a2622'
   ctx.font = '300 96px "Cormorant Garamond", Georgia, serif'
   ecrireLignes(ctx, nom, 512, 270, 960, 100, 2, 'center')

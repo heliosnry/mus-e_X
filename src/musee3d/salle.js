@@ -1,5 +1,6 @@
 /**
- * Salle d'exposition (étage 1), dans l'esprit d'une galerie de musée classique :
+ * Le musée tient sur un seul étage : une longue galerie (Galerie I réelle, puis Galerie II prospective,
+ * séparées par une cimaise-titre), dans l'esprit d'une galerie de musée classique :
  * verrière quadrillée de poutres sombres sur tout le plafond, bandeau en caisson gris,
  * murs blanc chaud avec plinthes moulurées, cimaises épaisses, parquet de chêne en point
  * de Hongrie, torses en marbre et en bronze sur socles de granit, bancs en pierre claire.
@@ -138,7 +139,8 @@ function textureEnduit(repeter) {
 
 /* --------------------------------------------------------- Construction --- */
 
-export function construireSalle(scene, garder, { L, P, H, PORTE_L, PORTE_H, etage }) {
+export function construireSalle(scene, garder, { L, P, H, PORTE_L, PORTE_H, zSep, titres }) {
+  const obstacles = [] // rectangles { x, z, dx, dz } que le visiteur ne traverse pas
   const rond = (l, h, p, r = 0.015) => garder(new RoundedBoxGeometry(l, h, p, 3, r))
   const poser = (geo, mat, x, y, z, { ombre = true, rotY = 0 } = {}) => {
     const m = new THREE.Mesh(geo, mat)
@@ -250,7 +252,7 @@ export function construireSalle(scene, garder, { L, P, H, PORTE_L, PORTE_H, etag
   ciel.rotation.x = Math.PI / 2
   // Grille de poutres (une seule géométrie instanciée par direction : rapide)
   const nx = 10
-  const nz = 28
+  const nz = Math.round(P / 0.86)
   const geoPx = garder(new THREE.BoxGeometry(0.14, 0.32, pv))
   const geoPz = garder(new THREE.BoxGeometry(lv, 0.32, 0.1))
   const instX = new THREE.InstancedMesh(geoPx, mPoutre, nx - 1)
@@ -274,13 +276,18 @@ export function construireSalle(scene, garder, { L, P, H, PORTE_L, PORTE_H, etag
       poser(rond(l + 0.02, 0.04, 0.045, 0.015), mPlinthe, x + ox, 0.21, z + oz, { ombre: false, rotY })
     }
   }
-  cimaise(6.4, 4.2, 0, -17.5)
-  const titre = new THREE.Mesh(
-    garder(new THREE.PlaneGeometry(6, 3)),
-    garder(new THREE.MeshStandardMaterial({ map: garder(textureTitreEtage(etage.numero, etage.periode, etage.nom)), transparent: true })),
-  )
-  titre.position.set(0, 2.4, -17.24)
-  scene.add(titre)
+  cimaise(6.4, 4.2, 0, zSep)
+  obstacles.push({ x: 0, z: zSep, dx: 3.2, dz: 0.25 })
+  // Titre sur chaque face : en venant de l'entrée on lit la Galerie II à venir, en revenant la Galerie I
+  titres.forEach(([surtitre, nom], i) => {
+    const titre = new THREE.Mesh(
+      garder(new THREE.PlaneGeometry(6, 3)),
+      garder(new THREE.MeshStandardMaterial({ map: garder(textureTitreEtage(surtitre, nom)), transparent: true })),
+    )
+    titre.position.set(0, 2.4, zSep + (i ? -0.26 : 0.26))
+    titre.rotation.y = i ? Math.PI : 0
+    scene.add(titre)
+  })
 
   /* Socles : base biseautée en granit clair + fût en granit + plateau */
   const socle = (x, z, h = 1.1, l = 0.62) => {
@@ -297,6 +304,7 @@ export function construireSalle(scene, garder, { L, P, H, PORTE_L, PORTE_H, etag
   /* Torses (forme tournée puis aplatie d'avant en arrière, cuisses et cou ébauchés) */
   const torse = (x, z, mat, { feminin = true, rot = 0 } = {}) => {
     const y0 = socle(x, z)
+    obstacles.push({ x, z, dx: 0.45, dz: 0.45 })
     const g = new THREE.Group()
     g.position.set(x, y0, z)
     g.rotation.y = rot
@@ -330,10 +338,10 @@ export function construireSalle(scene, garder, { L, P, H, PORTE_L, PORTE_H, etag
       g.add(p)
     }
   }
-  torse(-3.4, -5.2, mMarbre, { feminin: true, rot: 0.35 })
-  torse(3.4, -5.2, mBronze, { feminin: false, rot: -0.35 })
-  torse(-3.4, -14.6, mBronze, { feminin: false, rot: 0.2 })
-  torse(3.4, -14.6, mMarbre, { feminin: true, rot: -0.2 })
+  torse(-2.6, zSep + 4, mMarbre, { feminin: true, rot: 0.35 })
+  torse(2.6, zSep + 4, mBronze, { feminin: false, rot: -0.35 })
+  torse(-2.6, zSep - 4, mBronze, { feminin: false, rot: 0.2 })
+  torse(2.6, zSep - 4, mMarbre, { feminin: true, rot: -0.2 })
 
   /* Bancs en pierre claire, piètement en arc, le long des cimaises */
   const banc = (x, z, rotY) => {
@@ -341,6 +349,7 @@ export function construireSalle(scene, garder, { L, P, H, PORTE_L, PORTE_H, etag
     g.position.set(x, 0, z)
     g.rotation.y = rotY
     scene.add(g)
+    obstacles.push({ x, z, dx: Math.abs(Math.cos(rotY)) * 1.2 + 0.3, dz: Math.abs(Math.sin(rotY)) * 1.2 + 0.3 })
     const assise = new THREE.Mesh(rond(2.4, 0.12, 0.5, 0.03), mBanc)
     assise.position.y = 0.46
     assise.castShadow = assise.receiveShadow = true
@@ -352,7 +361,9 @@ export function construireSalle(scene, garder, { L, P, H, PORTE_L, PORTE_H, etag
       g.add(pied)
     }
   }
-  banc(-5.6, -14.6, Math.PI / 2)
-  banc(5.6, -14.6, -Math.PI / 2)
-  banc(0, -12.4, 0)
+  // Bancs au centre de chaque galerie, dos à dos, face aux tableaux
+  for (const z of [zSep / 2, (zSep - P) / 2]) {
+    banc(0, z, Math.PI / 2)
+  }
+  return { obstacles }
 }

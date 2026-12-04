@@ -1,16 +1,22 @@
 /**
- * Scène Three.js du musée : façade + porte d'entrée, puis salle de l'étage 1
- * (parquet en chevrons, verrière, cimaises blanches, deux œuvres gauche / droite).
+ * Scène Three.js du musée : façade + porte d'entrée, puis UN seul étage, une longue galerie
+ * où l'on se promène librement parmi les 20 tableaux (Galerie I réelle, Galerie II prospective).
+ *
+ * Déplacements (au choix du visiteur) :
+ *  - clic / toucher sur le parquet → on y marche (curseur au sol façon Street View) ;
+ *  - glisser → tourner la tête ;
+ *  - clavier : ZQSD / WASD / flèches (Maj pour courir) ; molette : avancer / reculer ;
+ *  - clic sur un tableau → on se place devant lui.
  *
  * Aucune dépendance à React : le composant appelle creerMusee() et pilote la caméra
- * via l'objet renvoyé (entrer, allerVers, detruire). Architecture « en couches » :
- * Three.js pour le rendu, GSAP pour les animations (porte, caméra, flèches), React pour l'interface.
+ * via l'objet renvoyé. Architecture « en couches » : Three.js rend, GSAP anime, React gère l'interface.
  */
 import * as THREE from 'three'
 import gsap from 'gsap'
-import { textureTableau, textureCartel } from './textures.js'
+import { textureCartel } from './textures.js'
 import { construireEntree } from './entree.js'
 import { construireSalle } from './salle.js'
+import { imageOeuvre } from '../oeuvres/illustrations.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
@@ -40,27 +46,39 @@ const OBJECTIF = {
     }`,
 }
 
-/* Dimensions de la salle (mètres). L'entrée est en z = 0, la salle s'étend vers -z. */
-const L = 14 // largeur
-const P = 24 // profondeur
+/* Dimensions (mètres). L'entrée est en z = 0, la galerie s'étend vers -z. */
+export const L = 14 // largeur
+export const P = 62 // longueur de l'étage
 const H = 6.2 // hauteur sous plafond
 const PORTE_L = 2.6
 const PORTE_H = 3.8
-const Z_OEUVRES = -10
+export const Z_SEP = -31 // cimaise qui sépare la Galerie I de la Galerie II
+const OEIL = 1.68 // hauteur des yeux
+const RECUL = 3.1 // distance au mur pour regarder un tableau
 
-/** Points de vue de la caméra : position + point regardé. */
-export const VUES = {
-  dehors: { pos: [0, 1.7, 6.8], cible: [0, 2.1, 0] },
-  centre: { pos: [0, 1.7, -2.6], cible: [0, 2.0, -16] },
-  gauche: { pos: [-2.2, 1.65, Z_OEUVRES], cible: [-L / 2, 1.95, Z_OEUVRES] },
-  droite: { pos: [2.2, 1.65, Z_OEUVRES], cible: [L / 2, 1.95, Z_OEUVRES] },
+/** Emplacement du tableau n° i (0 à 19) : 10 par galerie, en alternance gauche / droite. */
+export function emplacement(i) {
+  const galerie = i < 10 ? 0 : 1
+  const k = i % 10
+  const cote = k % 2 ? 1 : -1
+  const z = (galerie ? Z_SEP - 5 : -5) - Math.floor(k / 2) * 5.2
+  return { cote, x: cote * (L / 2 - 0.06), z }
 }
 
-/** Champ de vision : plus large sur un téléphone en portrait pour voir la porte et les murs. */
-const champ = (aspect) =>
-  aspect >= 1 ? 62 : Math.min(90, (2 * Math.atan(Math.tan((35 * Math.PI) / 180) / aspect) * 180) / Math.PI)
+/** Galerie (1 ou 2) d'après la position. */
+export const galerieDe = (z) => (z > Z_SEP ? 1 : 2)
 
-export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFleche, onTableau, etiquette }) {
+const DEPART = { x: 0, z: 6.8, yaw: 0, pitch: 0.03 }
+const DANS_SALLE = { x: 0, z: -2.6, yaw: 0, pitch: 0 }
+
+/** Champ de vision : plus large sur un téléphone en portrait. */
+const champ = (aspect) =>
+  aspect >= 1 ? 64 : Math.min(90, (2 * Math.atan(Math.tan((36 * Math.PI) / 180) / aspect) * 180) / Math.PI)
+
+/** Plus court chemin angulaire de a vers b. */
+const versAngle = (a, b) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a))
+
+export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, onProche, onGalerie }) {
   /* ------------------------------------------------------------ Rendu --- */
   const rendu = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
   rendu.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
@@ -74,8 +92,7 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
 
   const scene = new THREE.Scene()
   scene.background = ciel()
-  scene.fog = new THREE.Fog(0xe9e4da, 30, 70)
-  // Environnement pour les reflets (vernis, laiton, verre)
+  scene.fog = new THREE.Fog(0xe9e4da, 34, 90)
   const pmrem = new THREE.PMREMGenerator(rendu)
   const envScene = new RoomEnvironment()
   scene.environment = pmrem.fromScene(envScene, 0.04).texture
@@ -86,12 +103,10 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
   const camera = new THREE.PerspectiveCamera(1, conteneur.clientWidth / conteneur.clientHeight, 0.05, 200)
   camera.fov = champ(camera.aspect)
   camera.updateProjectionMatrix()
-  const pos = new THREE.Vector3(...VUES.dehors.pos)
-  const cible = new THREE.Vector3(...VUES.dehors.cible)
-  camera.position.copy(pos)
+  // État du visiteur : position au sol, cap (yaw, 0 = vers le fond) et inclinaison du regard
+  const v = { ...DEPART }
 
-  /* Post-traitement : occlusion ambiante (contacts sombres dans les recoins) + léger halo des lumières.
-     Désactivé sur les petits écrans pour garder 60 images/s. */
+  /* Post-traitement, désactivé sur les petits écrans pour garder 60 images/s. */
   const leger = Math.min(conteneur.clientWidth, conteneur.clientHeight) < 600
   let composeur = null
   let objectif = null
@@ -102,24 +117,20 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
     ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 12 })
     ao.blendIntensity = 0.9
     composeur.addPass(ao)
-    composeur.addPass(new UnrealBloomPass(new THREE.Vector2(conteneur.clientWidth, conteneur.clientHeight), 0.35, 0.4, 2.5)) // seuil élevé : seules les flammes brillent
+    composeur.addPass(new UnrealBloomPass(new THREE.Vector2(conteneur.clientWidth, conteneur.clientHeight), 0.35, 0.4, 2.5))
     composeur.addPass(new OutputPass())
     objectif = new ShaderPass(OBJECTIF)
     composeur.addPass(objectif)
   }
 
-  const aJeter = [] // géométries / matériaux / textures à libérer
+  const aJeter = []
   const garder = (o) => (aJeter.push(o), o)
 
-  /* -------------------------------------------------------- Matériaux --- */
-  const mCadre = garder(new THREE.MeshStandardMaterial({ color: 0x2b2420, roughness: 0.5 }))
-
   /* ------------------------------------------- Entrée (façade + porte) --- */
-  const fZ = 0.4 // épaisseur du mur de façade
+  const fZ = 0.4
   const entree = construireEntree(scene, garder, { PORTE_L, PORTE_H, fZ })
   const portes = entree.portes
 
-  // Soleil de fin de journée, rasant depuis la gauche : ombres longues des colonnes et des jambages
   const soleil = new THREE.DirectionalLight(0xffd9a8, 4.2)
   soleil.position.set(-18, 9, 9)
   soleil.target.position.set(0, 2, 0)
@@ -130,202 +141,310 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
   Object.assign(soleil.shadow.camera, { left: -9, right: 9, top: 10, bottom: -3, near: 1, far: 50 })
   scene.add(soleil, soleil.target)
 
-  /* ------------------------------------------------- Salle étage 1 --- */
-  construireSalle(scene, garder, { L, P, H, PORTE_L, PORTE_H, etage })
+  /* ------------------------------------------- L'étage (une seule galerie) --- */
+  const { obstacles } = construireSalle(scene, garder, {
+    L,
+    P,
+    H,
+    PORTE_L,
+    PORTE_H,
+    zSep: Z_SEP,
+    titres: [
+      ['Au-delà · 2026 – 2046', 'Galerie II : les innovations prospectives'],
+      ['Derrière vous · 2006 – 2026', 'Galerie I : les innovations réelles'],
+    ],
+  })
 
-  // Éclairage intérieur : ciel diffus + lumière tombant de la verrière
-  // Lumière diffuse : faible dehors (ombres marquées), forte une fois dans la salle
   const diffuse = new THREE.HemisphereLight(0xfffaf2, 0xe2d6c4, 0.5)
   scene.add(diffuse)
   const zenith = new THREE.DirectionalLight(0xfff6e8, 1.6)
-  zenith.position.set(1.5, 20, -9)
-  zenith.target.position.set(0, 0, -12)
+  zenith.position.set(1.5, 24, -P / 2 + 3)
+  zenith.target.position.set(0, 0, -P / 2)
   zenith.castShadow = true
-  zenith.shadow.mapSize.set(2048, 2048)
+  zenith.shadow.mapSize.set(2048, 4096)
   zenith.shadow.bias = -0.0004
-  Object.assign(zenith.shadow.camera, { left: -8, right: 8, top: 14, bottom: -14, near: 5, far: 30 })
+  Object.assign(zenith.shadow.camera, { left: -8, right: 8, top: P / 2 + 2, bottom: -P / 2 - 2, near: 5, far: 40 })
   scene.add(zenith, zenith.target)
-  for (let z = -5; z >= -P + 5; z -= 7) {
-    const p = new THREE.PointLight(0xfff3e0, 6, 14, 1.6)
+  for (const z of [-8, -23, -39, -54]) {
+    const p = new THREE.PointLight(0xfff3e0, 7, 18, 1.6)
     p.position.set(0, H - 0.3, z)
     scene.add(p)
   }
 
-  /* ----------------------------------------------------- Œuvres --- */
+  /* ----------------------------------------------------- Tableaux --- */
+  const mCadre = garder(new THREE.MeshStandardMaterial({ color: 0x2b2420, roughness: 0.5 }))
+  const mDorure = garder(new THREE.MeshStandardMaterial({ color: 0xb08a4a, metalness: 0.8, roughness: 0.35 }))
+  const geoCadre = garder(new THREE.BoxGeometry(2.86, 2.2, 0.08))
+  const geoFilet = garder(new THREE.BoxGeometry(2.66, 2.0, 0.09))
+  const geoToile = garder(new THREE.PlaneGeometry(2.56, 1.92))
+  const geoCartel = garder(new THREE.PlaneGeometry(0.46, 0.29))
+  const geoHalo = garder(new THREE.PlaneGeometry(4.2, 3.6))
+  const texHalo = garder(halo())
   const tableaux = []
   oeuvres.forEach((o, i) => {
-    const s = i === 0 ? -1 : 1 // 0 = gauche, 1 = droite
-    const x = s * (L / 2 - 0.06)
+    const { cote, x, z } = emplacement(i)
     const g = new THREE.Group()
-    g.position.set(x, 1.95, Z_OEUVRES)
-    g.rotation.y = -s * (Math.PI / 2)
-    const cadre = new THREE.Mesh(garder(new THREE.BoxGeometry(3.3, 2.55, 0.08)), mCadre)
+    g.position.set(x, 2.0, z)
+    g.rotation.y = -cote * (Math.PI / 2)
+    // Halo du projecteur peint sur le mur (moins coûteux que 20 vraies lumières)
+    const lum = new THREE.Mesh(geoHalo, garder(new THREE.MeshBasicMaterial({ map: texHalo, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55 })))
+    lum.position.set(0, 0.25, 0.002)
+    g.add(lum)
+    const cadre = new THREE.Mesh(geoCadre, mCadre)
     cadre.castShadow = true
     g.add(cadre)
-    const toile = new THREE.Mesh(
-      garder(new THREE.PlaneGeometry(3.0, 2.25)),
-      garder(new THREE.MeshStandardMaterial({ map: garder(textureTableau(o)), roughness: 0.75 })),
-    )
-    toile.position.z = 0.045
+    const filet = new THREE.Mesh(geoFilet, mDorure)
+    filet.position.z = 0.005
+    g.add(filet)
+    const carte = garder(textureOeuvre(o))
+    const mToile = garder(new THREE.MeshStandardMaterial({ map: carte, emissiveMap: carte, emissive: 0xffffff, emissiveIntensity: 0.28, roughness: 0.78 }))
+    const toile = new THREE.Mesh(geoToile, mToile)
+    toile.position.z = 0.051
     toile.userData.oeuvre = i
     g.add(toile)
-    const cartel = new THREE.Mesh(
-      garder(new THREE.PlaneGeometry(0.5, 0.31)),
-      garder(new THREE.MeshStandardMaterial({ map: garder(textureCartel(o)), roughness: 0.8 })),
-    )
-    cartel.position.set(2.1, -0.55, 0.01)
+    const cartel = new THREE.Mesh(geoCartel, garder(new THREE.MeshStandardMaterial({ map: garder(textureCartel(o)), roughness: 0.8 })))
+    cartel.position.set(1.85, -0.55, 0.01)
     g.add(cartel)
     scene.add(g)
-    // Projecteur sur le tableau
-    const spot = new THREE.SpotLight(0xfff0d8, 40, 9, 0.42, 0.6, 1.5)
-    spot.position.set(x - s * 2.6, H - 0.3, Z_OEUVRES)
-    spot.target.position.set(x, 1.9, Z_OEUVRES)
-    scene.add(spot, spot.target)
     tableaux.push(toile)
   })
 
-  /* ------------------------------------- Flèches au sol (façon Street View) --- */
-  // Chevron blanc translucide posé sur le parquet, avec une ombre douce dessous.
-  const forme = new THREE.Shape()
-  ;[
-    [-0.5, -0.15],
-    [0, 0.28],
-    [0.5, -0.15],
-    [0.5, 0.12],
-    [0, 0.55],
-    [-0.5, 0.12],
-  ].forEach(([x, y], i) => (i ? forme.lineTo(x, y) : forme.moveTo(x, y)))
-  const geoFleche = garder(new THREE.ShapeGeometry(forme))
-  const geoZone = garder(new THREE.CircleGeometry(0.75, 32)) // zone cliquable invisible, plus large
+  /* ---------------------------------------------- Curseur au sol --- */
+  const curseur = new THREE.Group()
+  const anneau = new THREE.Mesh(
+    garder(new THREE.RingGeometry(0.22, 0.27, 48)),
+    garder(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false })),
+  )
+  const disque = new THREE.Mesh(
+    garder(new THREE.CircleGeometry(0.22, 48)),
+    garder(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false })),
+  )
+  for (const m of [anneau, disque]) m.rotation.x = -Math.PI / 2
+  curseur.add(anneau, disque)
+  curseur.position.y = 0.012
+  curseur.visible = false
+  scene.add(curseur)
+  const sol = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
 
-  /** Flèches : où elles sont, vers où elles pointent, dans quelle vue elles apparaissent. */
-  const angle = (dx, dz) => Math.atan2(-dx, -dz)
-  const DEF_FLECHES = [
-    { id: 'vers-gauche', vue: 'centre', cible: 'gauche', p: [-1.3, -6.6], a: angle(-5.7, -3.4) },
-    { id: 'vers-droite', vue: 'centre', cible: 'droite', p: [1.3, -6.6], a: angle(5.7, -3.4) },
-  ]
-  const fleches = DEF_FLECHES.map((d) => {
-    const g = new THREE.Group()
-    g.position.set(d.p[0], 0.015, d.p[1])
-    g.rotation.y = d.a
-    const ombre = new THREE.Mesh(
-      geoFleche,
-      garder(new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false })),
-    )
-    ombre.rotation.x = -Math.PI / 2
-    ombre.position.set(0.03, -0.004, 0.05)
-    ombre.scale.setScalar(1.08)
-    const fleche = new THREE.Mesh(
-      geoFleche,
-      garder(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })),
-    )
-    fleche.rotation.x = -Math.PI / 2
-    const zone = new THREE.Mesh(geoZone, garder(new THREE.MeshBasicMaterial({ visible: false })))
-    zone.rotation.x = -Math.PI / 2
-    zone.userData.fleche = d.id
-    g.add(ombre, fleche, zone)
-    scene.add(g)
-    return { ...d, g, fleche, ombre, zone, visible: false }
-  })
-  const zones = fleches.map((f) => f.zone)
-
-  /** Affiche (en fondu) les flèches de la vue courante, cache les autres. */
-  const montrerFleches = (vue) => {
-    for (const f of fleches) {
-      f.visible = f.vue === vue
-      gsap.to(f.fleche.material, { opacity: f.visible ? 0.85 : 0, duration: 0.5, ease: 'power2.out' })
-      gsap.to(f.ombre.material, { opacity: f.visible ? 0.3 : 0, duration: 0.5, ease: 'power2.out' })
-      gsap.to(f.g.scale, { x: 1.5, y: 1, z: 1.5, duration: 0.3 })
-    }
+  /* ------------------------------------------------ Collisions --- */
+  const MARGE = 0.45
+  const libre = (x, z) => {
+    if (phase !== 'salle') return true
+    if (x < -L / 2 + 0.7 || x > L / 2 - 0.7 || z > -0.8 || z < -P + 0.7) return false
+    return !obstacles.some((o) => Math.abs(x - o.x) < o.dx + MARGE && Math.abs(z - o.z) < o.dz + MARGE)
   }
-  let flecheSurvolee = null
-  const survolerFleche = (id) => {
-    if (id === flecheSurvolee) return
-    flecheSurvolee = id
-    for (const f of fleches) {
-      if (!f.visible) continue
-      const actif = f.id === id
-      gsap.to(f.fleche.material, { opacity: actif ? 1 : 0.85, duration: 0.25 })
-      gsap.to(f.g.scale, { x: actif ? 1.75 : 1.5, y: 1, z: actif ? 1.75 : 1.5, duration: 0.35, ease: 'back.out(2)' })
+  /** Déplace en glissant le long des obstacles (on essaie chaque axe séparément). */
+  const deplacer = (dx, dz) => {
+    if (libre(v.x + dx, v.z + dz)) {
+      v.x += dx
+      v.z += dz
+    } else if (libre(v.x + dx, v.z)) v.x += dx
+    else if (libre(v.x, v.z + dz)) v.z += dz
+  }
+  /** Point libre le plus proche (pour une destination cliquée). */
+  const borner = (x, z) => {
+    let bx = Math.min(L / 2 - 0.8, Math.max(-L / 2 + 0.8, x))
+    let bz = Math.min(-1, Math.max(-P + 0.8, z))
+    for (const o of obstacles) {
+      if (Math.abs(bx - o.x) < o.dx + MARGE && Math.abs(bz - o.z) < o.dz + MARGE) {
+        // On recule vers le visiteur, du côté le plus court
+        const sortieX = o.x + Math.sign(bx - o.x || 1) * (o.dx + MARGE + 0.05)
+        const sortieZ = o.z + Math.sign(v.z - o.z || 1) * (o.dz + MARGE + 0.05)
+        if (Math.abs(sortieX - bx) < Math.abs(sortieZ - bz)) bx = sortieX
+        else bz = sortieZ
+      }
     }
+    return [bx, bz]
   }
 
-  /* ------------------------------------------------ Animation (GSAP) --- */
-  const parallaxe = { x: 0, y: 0 }
-  const parallaxeVoulue = { x: 0, y: 0 }
+  /* ------------------------------------------------ Animation --- */
   let phase = 'porte'
   const horloge = new THREE.Clock()
-  const projete = new THREE.Vector3()
+  const touches = new Set()
+  let marche = 0 // pour le léger balancement de la tête en marchant
+  let procheActuel = -2
+  let galerieActuelle = 0
+  const dir = new THREE.Vector3()
 
-  /** Déplace la caméra (position + regard) vers une vue, avec une timeline GSAP. */
-  const animerCamera = (versVue, duree, ease, fin) => {
-    const v = VUES[versVue]
-    gsap
-      .timeline({ onComplete: fin })
-      .to(pos, { x: v.pos[0], y: v.pos[1], z: v.pos[2], duration: duree, ease }, 0)
-      .to(cible, { x: v.cible[0], y: v.cible[1], z: v.cible[2], duration: duree, ease }, 0)
-  }
-
-  const rayon = new THREE.Raycaster()
-  const souris = new THREE.Vector2()
+  const arreterTrajets = () => gsap.killTweensOf(v)
 
   function boucle() {
-    const t = horloge.getElapsedTime()
-    // Parallaxe amortie (reste centrée quand la souris ne bouge pas)
-    parallaxe.x += (parallaxeVoulue.x - parallaxe.x) * 0.05
-    parallaxe.y += (parallaxeVoulue.y - parallaxe.y) * 0.05
-    camera.position.set(pos.x + parallaxe.x * 0.05, pos.y + Math.sin(t * 0.8) * 0.01 - parallaxe.y * 0.03, pos.z)
-    camera.lookAt(cible.x + parallaxe.x * 0.12, cible.y - parallaxe.y * 0.08, cible.z)
-    camera.updateMatrixWorld()
-    // Étiquettes HTML accrochées aux flèches 3D
-    for (const f of fleches) {
-      const el = etiquette?.(f.id)
-      if (!el) continue
-      projete.set(f.g.position.x, 0.02, f.g.position.z).project(camera)
-      const visible = f.visible && phase === 'salle' && projete.z < 1
-      el.style.opacity = visible ? '1' : '0'
-      el.style.pointerEvents = visible ? 'auto' : 'none'
-      // Reste dans l'écran (téléphone étroit) : on borne l'abscisse de l'étiquette
-      const demi = el.offsetWidth / 2 + 10
-      const x = Math.min(conteneur.clientWidth - demi, Math.max(demi, ((projete.x + 1) / 2) * conteneur.clientWidth))
-      el.style.transform = `translate(${x}px,${((1 - projete.y) / 2) * conteneur.clientHeight}px) translate(-50%, 18px)`
+    const dt = Math.min(0.05, horloge.getDelta())
+    const t = horloge.elapsedTime
+    if (phase === 'salle') {
+      // Clavier
+      const vite = touches.has('Shift') ? 5.2 : 2.6
+      let av = 0
+      let lat = 0
+      if (touches.has('z') || touches.has('w') || touches.has('ArrowUp')) av += 1
+      if (touches.has('s') || touches.has('ArrowDown')) av -= 1
+      if (touches.has('q') || touches.has('a')) lat -= 1
+      if (touches.has('d') || touches.has('e')) lat += 1
+      if (touches.has('ArrowLeft')) v.yaw += 1.9 * dt
+      if (touches.has('ArrowRight')) v.yaw -= 1.9 * dt
+      if (av || lat) {
+        arreterTrajets()
+        const n = Math.hypot(av, lat)
+        const fx = -Math.sin(v.yaw)
+        const fz = -Math.cos(v.yaw)
+        deplacer(((av * fx + lat * -fz) / n) * vite * dt, ((av * fz + lat * fx) / n) * vite * dt)
+        marche += dt * vite * 2.2
+      }
+      // Tableau le plus proche que l'on regarde (pour la barre « Lire le cartel / Jouer »)
+      let proche = -1
+      let meilleur = 4.2
+      tableaux.forEach((_, i) => {
+        const e = emplacement(i)
+        const d = Math.hypot(e.x - v.x, e.z - v.z)
+        const face = Math.cos(v.yaw + e.cote * (Math.PI / 2))
+        if (d < meilleur && face > 0.6) {
+          meilleur = d
+          proche = i
+        }
+      })
+      if (proche !== procheActuel) {
+        procheActuel = proche
+        onProche?.(proche < 0 ? null : proche)
+      }
+      const gal = galerieDe(v.z)
+      if (gal !== galerieActuelle) {
+        galerieActuelle = gal
+        onGalerie?.(gal)
+      }
     }
+    const balance = Math.sin(marche) * 0.025
+    camera.position.set(v.x, OEIL + balance + Math.sin(t * 0.8) * 0.006, v.z)
+    dir.set(-Math.sin(v.yaw) * Math.cos(v.pitch), Math.sin(v.pitch), -Math.cos(v.yaw) * Math.cos(v.pitch))
+    camera.lookAt(camera.position.x + dir.x, camera.position.y + dir.y + 0.12 * (phase === 'porte' ? 1 : 0), camera.position.z + dir.z)
+    curseur.scale.setScalar(1 + Math.sin(t * 3) * 0.04)
     if (objectif) objectif.uniforms.temps.value = t % 100
     if (composeur) composeur.render()
     else rendu.render(scene, camera)
   }
   rendu.setAnimationLoop(boucle)
 
+  /** Trajet animé (position et cap) vers un point. */
+  const allerA = (x, z, yaw = v.yaw, pitch = 0, fin) => {
+    arreterTrajets()
+    // Si le trajet traverse la cimaise centrale, on la contourne par le côté le plus proche
+    const etapes = []
+    if (v.z > Z_SEP !== z > Z_SEP) {
+      const xc = v.x + ((x - v.x) * (Z_SEP - v.z)) / (z - v.z)
+      if (Math.abs(xc) < 3.9) {
+        const xs = (xc < 0 ? -1 : 1) * 5.2
+        const sens = Math.sign(z - v.z)
+        etapes.push([xs, Z_SEP - sens * 1.4], [xs, Z_SEP + sens * 1.4])
+      }
+    }
+    etapes.push([x, z])
+    let px = v.x
+    let pz = v.z
+    const longueurs = etapes.map(([qx, qz]) => {
+      const d = Math.hypot(qx - px, qz - pz)
+      px = qx
+      pz = qz
+      return d
+    })
+    const total = longueurs.reduce((s, d) => s + d, 0)
+    const vitesse = Math.max(3.2, total / 4.5) // les longs trajets vont plus vite
+    const depart = marche
+    let parcouru = 0
+    const tl = gsap.timeline({ onComplete: fin })
+    etapes.forEach(([qx, qz], k) => {
+      const d = longueurs[k]
+      const dernier = k === etapes.length - 1
+      const debut = parcouru
+      parcouru += d
+      tl.to(v, {
+        x: qx,
+        z: qz,
+        ...(dernier ? { yaw: versAngle(v.yaw, yaw), pitch } : {}),
+        duration: Math.max(dernier ? 0.7 : 0.3, d / vitesse),
+        ease: etapes.length === 1 ? 'power2.inOut' : k === 0 ? 'power1.in' : dernier ? 'power1.out' : 'none',
+        onUpdate() {
+          marche = depart + (debut + this.progress() * d) * 2.2
+        },
+      })
+    })
+  }
+
   /* ------------------------------------------------ Évènements --- */
+  const rayon = new THREE.Raycaster()
+  const souris = new THREE.Vector2()
+  const point = new THREE.Vector3()
+
   const viser = (e) => {
     const r = rendu.domElement.getBoundingClientRect()
     souris.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
     rayon.setFromCamera(souris, camera)
-    const z = rayon.intersectObjects(zones.filter((_, i) => fleches[i].visible))[0]
-    if (z) return { fleche: z.object.userData.fleche }
     const tab = rayon.intersectObjects(tableaux)[0]
-    return tab ? { tableau: tab.object.userData.oeuvre } : {}
+    if (tab && tab.distance < 28) return { tableau: tab.object.userData.oeuvre }
+    if (rayon.ray.intersectPlane(sol, point) && point.distanceTo(camera.position) < 30) return { sol: point.clone() }
+    return {}
+  }
+
+  let appui = null // { x, y, yaw, pitch, glisse }
+  const surAppui = (e) => {
+    if (phase !== 'salle') return
+    touches.clear()
+    appui = { x: e.clientX, y: e.clientY, yaw: v.yaw, pitch: v.pitch, glisse: false }
+    rendu.domElement.setPointerCapture?.(e.pointerId)
   }
   const surMouvement = (e) => {
-    const r = rendu.domElement.getBoundingClientRect()
-    parallaxeVoulue.x = ((e.clientX - r.left) / r.width) * 2 - 1
-    parallaxeVoulue.y = ((e.clientY - r.top) / r.height) * 2 - 1
-    if (phase !== 'salle' || e.pointerType === 'touch') return
-    const v = viser(e)
-    survolerFleche(v.fleche ?? null)
-    onSurvol?.(v.fleche !== undefined || v.tableau !== undefined)
-  }
-  const surSortie = () => {
-    parallaxeVoulue.x = 0
-    parallaxeVoulue.y = 0
-  }
-  const surClic = (e) => {
     if (phase !== 'salle') return
-    const v = viser(e)
-    const f = fleches.find((x) => x.id === v.fleche)
-    if (f) onFleche?.(f.cible)
-    else if (v.tableau !== undefined) onTableau?.(v.tableau)
+    if (appui) {
+      const dx = e.clientX - appui.x
+      const dy = e.clientY - appui.y
+      if (!appui.glisse && Math.hypot(dx, dy) > 6) {
+        appui.glisse = true
+        arreterTrajets()
+      }
+      if (appui.glisse) {
+        // Glisser = tourner la tête (sens « on attrape le décor », comme Street View)
+        v.yaw = appui.yaw + dx * 0.0042
+        v.pitch = Math.max(-0.55, Math.min(0.5, appui.pitch + dy * 0.003))
+        curseur.visible = false
+        return
+      }
+    }
+    if (e.pointerType === 'touch') return
+    const cible = viser(e)
+    if (cible.sol) {
+      const [x, z] = borner(cible.sol.x, cible.sol.z)
+      curseur.position.set(x, 0.012, z)
+      curseur.visible = true
+    } else curseur.visible = false
+    onSurvol?.(cible.tableau !== undefined)
   }
+  const surRelache = (e) => {
+    if (phase !== 'salle' || !appui) return
+    const glisse = appui.glisse
+    appui = null
+    if (glisse) return
+    const cible = viser(e)
+    if (cible.tableau !== undefined) allerTableau(cible.tableau, () => onTableau?.(cible.tableau))
+    else if (cible.sol) {
+      const [x, z] = borner(cible.sol.x, cible.sol.z)
+      allerA(x, z, v.yaw, v.pitch)
+    }
+  }
+  const surMolette = (e) => {
+    if (phase !== 'salle') return
+    arreterTrajets()
+    const pas = Math.max(-1.2, Math.min(1.2, -e.deltaY * 0.004))
+    deplacer(-Math.sin(v.yaw) * pas, -Math.cos(v.yaw) * pas)
+    marche += Math.abs(pas) * 2
+  }
+  const CLES = ['z', 'q', 's', 'd', 'w', 'a', 'e', 'Shift', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
+  const surTouche = (e) => {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key
+    if (!CLES.includes(k) || phase !== 'salle' || document.querySelector('[aria-modal="true"]')) return
+    if (e.target instanceof HTMLElement && e.target.closest('input, textarea, [role="dialog"]')) return
+    e.preventDefault()
+    touches.add(k)
+  }
+  const surToucheLachee = (e) => touches.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key)
+  const surFlou = () => touches.clear()
   const surTaille = () => {
     camera.aspect = conteneur.clientWidth / conteneur.clientHeight
     camera.fov = champ(camera.aspect)
@@ -333,9 +452,16 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
     rendu.setSize(conteneur.clientWidth, conteneur.clientHeight)
     composeur?.setSize(conteneur.clientWidth, conteneur.clientHeight)
   }
+  const el = rendu.domElement
+  el.style.touchAction = 'none'
+  el.addEventListener('pointerdown', surAppui)
   window.addEventListener('pointermove', surMouvement)
-  document.addEventListener('pointerleave', surSortie)
-  rendu.domElement.addEventListener('click', surClic)
+  window.addEventListener('pointerup', surRelache)
+  el.addEventListener('pointerleave', () => (curseur.visible = false))
+  el.addEventListener('wheel', surMolette, { passive: true })
+  window.addEventListener('keydown', surTouche)
+  window.addEventListener('keyup', surToucheLachee)
+  window.addEventListener('blur', surFlou)
   window.addEventListener('resize', surTaille)
 
   const changerPhase = (p) => {
@@ -343,46 +469,71 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
     onPhase?.(p)
   }
 
+  /** Se place face au tableau n° i, à bonne distance. */
+  function allerTableau(i, fin) {
+    const e = emplacement(i)
+    allerA(e.x - e.cote * RECUL, e.z, -e.cote * (Math.PI / 2), 0.02, fin)
+  }
+
   return {
-    /** Ouvre la porte (GSAP) puis projette la caméra dans la salle. */
-    entrer() {
+    /** Ouvre la porte (GSAP) puis projette la caméra dans la galerie. */
+    entrer(fin) {
       if (phase !== 'porte') return
       changerPhase('ouverture')
-      // Béquilles, déverrouillage, entrebâillement puis grand battant ; la caméra s'élance
-      // pendant que les vantaux finissent leur course.
       const tl = entree.ouvrir()
-      tl.to(pos, { z: pos.z - 0.45, y: pos.y + 0.03, duration: 1.4, ease: 'sine.inOut' }, 0.35) // on s'approche
+      tl.to(v, { z: v.z - 0.45, duration: 1.4, ease: 'sine.inOut' }, 0.35)
       tl.call(
         () => {
           changerPhase('elan')
           gsap.to(diffuse, { intensity: 1.9, duration: 1.2, ease: 'power1.inOut' })
-          // La lumière « du seuil » ne sert qu'à l'ouverture : on l'éteint une fois entré
           gsap.to(entree.lumieres, { intensity: 0, duration: 1.4, delay: 0.6, ease: 'power1.inOut' })
-          animerCamera('centre', 1.25, 'power2.in', () => {
-            changerPhase('salle')
-            montrerFleches('centre')
+          gsap.to(v, {
+            ...DANS_SALLE,
+            duration: 1.25,
+            ease: 'power2.in',
+            onComplete: () => {
+              changerPhase('salle')
+              onGalerie?.(1)
+              galerieActuelle = 1
+              fin?.()
+            },
           })
         },
         null,
         1.95,
       )
     },
-    /** Se déplace vers 'gauche', 'droite' ou 'centre'. */
-    allerVers(versVue, fin) {
-      if (phase !== 'salle') return
-      montrerFleches(null)
-      flecheSurvolee = null
-      animerCamera(versVue, 1.8, 'power3.inOut', () => {
-        montrerFleches(versVue)
-        fin?.()
-      })
+    allerTableau(i, fin) {
+      if (phase === 'salle') allerTableau(i, fin)
     },
+    /** Revient au centre de l'allée, un peu en retrait du tableau, regard vers le fond. */
+    reculer() {
+      if (phase !== 'salle') return
+      const [x, z] = borner(v.x * 0.15, v.z - 0.5)
+      allerA(x, z, 0, 0)
+    },
+    /** Commandes tactiles : avancer d'un pas / tourner. */
+    pas(sens) {
+      if (phase !== 'salle') return
+      const [x, z] = borner(v.x - Math.sin(v.yaw) * 2.2 * sens, v.z - Math.cos(v.yaw) * 2.2 * sens)
+      allerA(x, z, v.yaw, v.pitch)
+    },
+    tourner(angle) {
+      if (phase !== 'salle') return
+      arreterTrajets()
+      gsap.to(v, { yaw: v.yaw + angle, duration: 0.5, ease: 'power2.out' })
+    },
+    position: () => ({ x: v.x, z: v.z, yaw: v.yaw }),
     detruire() {
       rendu.setAnimationLoop(null)
-      gsap.killTweensOf([pos, cible, ...portes.map((p) => p.pivot.rotation)])
-      for (const f of fleches) gsap.killTweensOf([f.fleche.material, f.ombre.material, f.g.scale])
+      gsap.killTweensOf([v, diffuse, ...portes.map((p) => p.pivot.rotation)])
+      el.removeEventListener('pointerdown', surAppui)
       window.removeEventListener('pointermove', surMouvement)
-      document.removeEventListener('pointerleave', surSortie)
+      window.removeEventListener('pointerup', surRelache)
+      el.removeEventListener('wheel', surMolette)
+      window.removeEventListener('keydown', surTouche)
+      window.removeEventListener('keyup', surToucheLachee)
+      window.removeEventListener('blur', surFlou)
       window.removeEventListener('resize', surTaille)
       for (const o of aJeter) o.dispose?.()
       composeur?.dispose()
@@ -391,6 +542,42 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
       rendu.domElement.remove()
     },
   }
+}
+
+/** Texture d'une œuvre : l'illustration SVG générée, peinte dans un canvas (chargement asynchrone). */
+function textureOeuvre(oeuvre) {
+  const c = document.createElement('canvas')
+  c.width = 1024
+  c.height = 768
+  const ctx = c.getContext('2d')
+  ctx.fillStyle = '#3a3029'
+  ctx.fillRect(0, 0, 1024, 768)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 8
+  const img = new Image()
+  img.onload = () => {
+    ctx.drawImage(img, 0, 0, 1024, 768)
+    t.needsUpdate = true
+  }
+  img.src = imageOeuvre(oeuvre)
+  return t
+}
+
+/** Halo d'un projecteur sur le mur (dégradé radial). */
+function halo() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 256
+  const ctx = c.getContext('2d')
+  const g = ctx.createRadialGradient(128, 110, 10, 128, 128, 128)
+  g.addColorStop(0, 'rgba(255,236,205,0.55)')
+  g.addColorStop(0.55, 'rgba(255,226,190,0.2)')
+  g.addColorStop(1, 'rgba(255,220,180,0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, 256, 256)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  return t
 }
 
 /** Ciel en dégradé (fin d'après-midi). */

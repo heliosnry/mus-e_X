@@ -16,28 +16,28 @@ const chronos = creerChronos({
 })
 
 // Partie fictive : 3 cartes possédées, bonus disponible.
-const possedees = new Set(['inv_02', 'inv_04', 'sec_23'])
+const possedees = new Set(['inv_01', 'inv_05', 'sec_23'])
 const ctx = { solde: 340, possede: (id) => possedees.has(id), bonusDisponible: true, doublons: 2, date: new Date(2046, 0, 19) }
 const h = () => 0 // hasard figé : toujours la première variante
 
 // Questions isolées : [question, texte que la réponse doit contenir]
 const CAS = [
   // Inventions
-  ['Raconte-moi CRISPR', 'Ciseaux Génétiques CRISPR-Cas9'],
-  ['parle moi des vaccins à ARNm', 'Vaccins à ARNm'],
-  ["C'est quoi la fusion nucléaire ?", 'Fusion à gain net'],
+  ['Raconte-moi CRISPR', 'ciseaux génétiques CRISPR-Cas9'],
+  ['parle moi des vaccins à ARNm', 'vaccins à ARN messager'],
+  ["C'est quoi la fusion nucléaire ?", 'réacteurs commerciaux à fusion'],
   ['Qui a inventé le bitcoin ?', 'Satoshi Nakamoto'],
-  ['et AlphaFold ?', 'AlphaFold 2'],
-  ["Qu'est-ce que l'ordinateur quantique", 'Ordinateur quantique'],
+  ['et AlphaFold ?', 'AlphaFold et la structure'],
+  ["Qu'est-ce que le calcul quantique", 'calcul quantique'],
   ['Quand a été inventé le smartphone ?', 'date de 2007'],
   ["L'anecdote du smartphone", 'Archive secrète'],
   ["L'anecdote du bitcoin", 'pour ceux qui possèdent sa carte'],
   ['Où trouver la carte fusion ?', 'Capsule Horizon'],
   // Fautes de frappe et pluriels
-  ['parle moi du vacin', 'Vaccins à ARNm'],
-  ['le bitcon', 'Blockchain'],
-  ['photosyntese artificielle', 'Photosynthèse artificielle'],
-  ['les batteries au sodium', 'Batterie sodium-ion'],
+  ['parle moi du vacin', 'vaccins à ARN messager'],
+  ['le bitcon', 'blockchain'],
+  ['les robos humanoides', 'robots humanoïdes'],
+  ['les batteries solides', 'batteries solides'],
   ['la rouelette', 'Roulette Temporelle'],
   // Cartes secrètes
   ['Le bug de 2038 ?', 'Cette archive est scellée'],
@@ -45,10 +45,10 @@ const CAS = [
   ['la pénicilline de Fleming', 'Cette archive est scellée'],
   // Années
   ["Que s'est-il passé en 2008 ?", 'Crise des subprimes'],
-  ['et en 2015', 'Fusée réutilisable'],
+  ['et en 2015', 'lanceurs spatiaux réutilisables'],
   ['2050', 'au-delà de 2046'],
   // Listes, thèmes, records
-  ['Les inventions de santé ?', 'Santé & Vivant (6)'],
+  ['Les inventions de santé ?', 'Santé & Vivant (7)'],
   ["parle moi d'energie", 'Énergie & Climat (4)'],
   ['Liste des inventions', 'Toutes les inventions du musée (20)'],
   ['Combien y a-t-il d inventions ?', 'expose 20 inventions'],
@@ -57,7 +57,7 @@ const CAS = [
   ['quelles inventions sont des projections ?', 'Projections de 2026 à 2046'],
   ['La plus importante invention ?', 'plus fort impact humain'],
   ['quelle invention est la moins due au hasard', 'plus faible indice de sérendipité'],
-  ['la plus ancienne invention', 'Cellules souches'],
+  ['la plus ancienne invention', 'smartphone capacitif'],
   ['quelles sont les cartes les plus rares', 'Holographique 2046, 5 %'],
   ['la pire année en bourse', 'La pire année'],
   ['la meilleure année de la bourse', 'La meilleure année'],
@@ -106,7 +106,7 @@ const CONVERSATIONS = [
     ['Raconte-moi CRISPR', 'CRISPR-Cas9'],
     ["Qui l'a inventé ?", 'Emmanuelle Charpentier'],
     ['et quand ?', 'date de 2012'],
-    ["raconte m'en plus", 'pot de yaourt'],
+    ["raconte m'en plus", 'yaourts'],
     ['Où la trouver ?', 'Capsule Archives'],
   ],
   [
@@ -115,7 +115,7 @@ const CONVERSATIONS = [
     ["et l'année d'avant", '2019'],
   ],
   [
-    ['parle moi de la fusion', 'Fusion à gain net'],
+    ['parle moi de la fusion', 'réacteurs commerciaux à fusion'],
     ['pourquoi ?', 'pour ceux qui possèdent sa carte'],
     ['et la roulette ?', 'Roulette Temporelle'],
   ],
