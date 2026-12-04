@@ -1,9 +1,18 @@
 /* Musée 3D — DA « galerie classique » : clair, serif, sobre (le rouge reste au casino). */
 .musee3d {
-  --m-encre: #24201c;
-  --m-doux: #6f655a;
-  --m-papier: #fbf9f4;
-  --m-or: #a88a55;
+  /* Charte relevée sur les sites de musées (Louvre, Orsay, MoMA, Tate, Met, Rijksmuseum, Pompidou) :
+     noir doux plutôt que noir pur, gris secondaire lisible (contraste AA), papier blanc cassé,
+     un seul accent de couleur. Échelle typographique : 12 / 14 / 16 / 20 / 32 px. */
+  --m-encre: #1c1c1c;
+  --m-doux: #6b6b6b;
+  --m-papier: #fbfaf7;
+  --m-or: #9c7c45;
+  --m-filet: rgba(28, 28, 28, 0.14);
+  --m-serif: 'Cormorant Garamond', Georgia, serif;
+  --m-sans: Inter, system-ui, sans-serif;
+  --m-surtitre: 600 0.75rem/1.4 var(--m-sans); /* 12 px, capitales espacées */
+  --m-texte: 400 1rem/1.6 var(--m-sans); /* 16 px, interligne 1,6 */
+  --m-bouton: 500 0.875rem/1.3 var(--m-sans); /* 14 px, casse normale */
   position: fixed;
   inset: 0;
   overflow: clip;
@@ -129,8 +138,8 @@
 /* Accueil devant la porte */
 .musee3d__surtitre {
   margin: 0;
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
+  font: var(--m-surtitre);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--m-doux);
 }
@@ -174,9 +183,8 @@
   border-radius: 999px;
   background: var(--m-encre);
   color: var(--m-papier);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-size: 0.8rem !important;
+  font: var(--m-bouton);
+  letter-spacing: 0.01em;
   transition: background 0.2s, color 0.2s;
 }
 .musee3d__entrer {
@@ -209,14 +217,15 @@
   animation: musee3d-apparition 1.4s 0.4s ease both;
 }
 .musee3d__etage span {
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
+  font: var(--m-surtitre);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--m-doux);
 }
 .musee3d__etage strong {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-weight: 400;
+  font-family: var(--m-serif);
+  font-weight: 300; /* titres d'affichage fins, comme Louvre / Orsay / Met */
+  line-height: 1.05;
   font-size: clamp(1.5rem, 3vw, 2.2rem);
 }
 
@@ -236,38 +245,48 @@
   width: min(560px, 100%);
   max-height: 86vh;
   overflow: auto;
-  padding: 2rem 2.2rem;
+  padding: 2.2rem 2.4rem;
+  text-align: left;
   background: var(--m-papier);
   border-radius: 4px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
   user-select: text;
 }
+/* Titre de l'œuvre : en italique, règle commune à tous les cartels (MoMA, Met, Louvre…). */
 .musee3d__cartel h2 {
-  margin: 0.4rem 0 0.2rem;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-weight: 500;
+  margin: 0.15rem 0 0.25rem;
+  font-family: var(--m-serif);
+  font-style: italic;
+  font-weight: 400;
   font-size: 2rem;
   line-height: 1.1;
+  letter-spacing: -0.005em;
 }
 .musee3d__cartel h3 {
-  margin: 1.2rem 0 0.3rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
+  margin: 1.4rem 0 0.35rem;
+  font: var(--m-surtitre);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--m-or);
 }
-.musee3d__cartel p {
+.musee3d__cartel p:where(:not(.carte *)) {
   margin: 0;
-  line-height: 1.6;
-  font-size: 0.95rem;
+  font: var(--m-texte);
+  max-width: 62ch;
 }
-.musee3d__createur {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-style: italic;
-  font-size: 1.1rem !important;
+/* Auteur en gras, date et technique en romain gris, filet fin, crédit en petit : l'ordre d'un vrai cartel. */
+.musee3d__cartel .musee3d__surtitre { margin-bottom: 0.9rem; font: var(--m-surtitre); letter-spacing: 0.12em; }
+.musee3d__cartel .musee3d__auteur { font-weight: 600; font-size: 0.95rem; }
+.musee3d__cartel .musee3d__date { color: var(--m-doux); font-size: 0.875rem; }
+.musee3d__filet { border: 0; border-top: 1px solid var(--m-filet); margin: 1.1rem 0 1.2rem; }
+.musee3d__cartel .musee3d__credit {
+  margin-top: 1.4rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--m-filet);
+  font-size: 0.75rem;
   color: var(--m-doux);
-  margin-bottom: 1rem !important;
 }
+.musee3d cite { font-style: italic; }
 .musee3d__cartel .musee3d__principal {
   margin-top: 1.6rem;
 }
@@ -417,7 +436,7 @@
 .musee3d__barre button:hover {
   background: rgba(0, 0, 0, 0.06);
 }
-.musee3d__barre > span {
+.musee3d__barre > span[aria-hidden] {
   width: 1px;
   height: 1.1rem;
   background: rgba(0, 0, 0, 0.15);
@@ -534,15 +553,15 @@
   display: flex;
   flex-direction: column;
   padding: 0.2rem 0.9rem 0.2rem 1rem;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.05rem;
+  font-family: var(--m-serif);
+  font-size: 1.1rem;
   line-height: 1.15;
   max-width: 34ch;
 }
 .musee3d__barre-titre small {
-  font-family: Inter, system-ui, sans-serif;
+  font: var(--m-surtitre);
   font-size: 0.66rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--m-doux);
 }
@@ -732,6 +751,8 @@
 @media (max-width: 960px) {
   .musee3d .musee3d__barre { inset: auto 0.8rem 6.2rem; width: auto; flex-wrap: wrap; justify-content: center; border-radius: 18px; }
   .musee3d__barre-titre { width: 100%; max-width: none; align-items: center; text-align: center; padding-top: 0.5rem; }
+  .musee3d__commandes { flex-direction: row; flex-wrap: wrap; align-items: center; right: 1rem; }
+  .musee3d__barre-titre + span[aria-hidden] { display: none; }
 }
 
 /* ---------------------------------------------------------------------------
@@ -1061,3 +1082,155 @@
 .musee3d__quiz-options .est-juste { background: #dcefd9; border-color: #3d8b3d; }
 .musee3d__quiz-options .est-faux { background: #f6dada; border-color: #b03a3a; }
 .musee3d__quiz-options .est-eteint { opacity: 0.5; }
+
+/* ---------------------------------------------------------------------------
+   « Liquid glass » (façon Apple) : verre presque transparent, flou + saturation
+   forte, liseré lumineux sur les bords, reflet spéculaire qui glisse au survol.
+   Placé en fin de fichier : remplace le verre dépoli ci-dessus.
+   ------------------------------------------------------------------------- */
+.musee3d {
+  --lg-fond: rgba(255, 255, 255, 0.16);
+  --lg-fond-survol: rgba(255, 255, 255, 0.28);
+  --lg-flou: blur(10px) saturate(1.9) brightness(1.08);
+  --lg-bords:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.85),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.25),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.32),
+    inset 0 0 14px rgba(255, 255, 255, 0.12);
+  --lg-ombre: 0 2px 6px rgba(0, 0, 0, 0.1), 0 10px 30px rgba(0, 0, 0, 0.14);
+}
+
+.musee3d .verre,
+.musee3d .musee3d__entrer,
+.musee3d__quiz-options button,
+.musee3d .musee3d__principal {
+  isolation: isolate;
+  border: 0;
+  background: var(--lg-fond);
+  backdrop-filter: var(--lg-flou);
+  -webkit-backdrop-filter: var(--lg-flou);
+  box-shadow: var(--lg-bords), var(--lg-ombre);
+  color: #141414;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.45);
+  transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.3s ease;
+}
+
+/* Spécificité nulle : un élément déjà positionné (barre, aide…) garde son positionnement. */
+:where(.musee3d .verre, .musee3d .musee3d__entrer, .musee3d__quiz-options button, .musee3d .musee3d__principal) {
+  position: relative;
+}
+
+/* Reflet : un dégradé lumineux en haut à gauche, qui glisse au survol. */
+.musee3d .verre::before,
+.musee3d .musee3d__entrer::before,
+.musee3d__quiz-options button::before,
+.musee3d .musee3d__principal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 20% 0%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.08));
+  transition: transform 0.5s ease, opacity 0.3s ease;
+}
+
+.musee3d .verre:hover,
+.musee3d .musee3d__entrer:hover,
+.musee3d__quiz-options button:hover:not(:disabled),
+.musee3d .musee3d__principal:hover {
+  background: var(--lg-fond-survol);
+  box-shadow: var(--lg-bords), 0 4px 10px rgba(0, 0, 0, 0.12), 0 14px 40px rgba(0, 0, 0, 0.18);
+}
+.musee3d button.verre:hover,
+.musee3d a.verre:hover,
+.musee3d .musee3d__entrer:hover,
+.musee3d .musee3d__principal:hover {
+  transform: scale(1.04);
+}
+.musee3d button.verre:active,
+.musee3d a.verre:active,
+.musee3d .musee3d__entrer:active,
+.musee3d .musee3d__principal:active,
+.musee3d__quiz-options button:active {
+  transform: scale(0.97);
+}
+.musee3d .verre:hover::before,
+.musee3d .musee3d__entrer:hover::before,
+.musee3d .musee3d__principal:hover::before {
+  transform: translateX(12%);
+}
+
+/* La barre devant un tableau est un seul bloc de verre : ses boutons sont des « gouttes » intérieures. */
+.musee3d__barre button {
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.musee3d__barre button:hover {
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+.musee3d .musee3d__jouer {
+  background: rgba(150, 80, 200, 0.14);
+}
+.musee3d__barre > span[aria-hidden] {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* Sur le papier du cartel, le verre transparent ne se verrait pas : verre fumé sombre. */
+.musee3d .musee3d__cartel .musee3d__principal {
+  --lg-fond: rgba(30, 26, 22, 0.78);
+  --lg-fond-survol: rgba(30, 26, 22, 0.9);
+  color: #fbf9f4;
+  text-shadow: none;
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 6px 18px rgba(0, 0, 0, 0.2);
+}
+.musee3d .musee3d__cartel .musee3d__principal--fantome {
+  --lg-fond: rgba(255, 255, 255, 0.5);
+  --lg-fond-survol: rgba(255, 255, 255, 0.8);
+  color: var(--m-encre);
+  box-shadow: inset 0 1px 0.5px #fff, inset 0 0 0 1px rgba(36, 32, 28, 0.18), 0 6px 18px rgba(0, 0, 0, 0.1);
+}
+.musee3d .musee3d__cartel .musee3d__principal::before {
+  opacity: 0.45;
+}
+
+/* Réponses du quiz : verre clair, teinté vert / rouge une fois la réponse donnée. */
+.musee3d__quiz-options button {
+  border-radius: 0.9rem;
+  --lg-fond: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1px 0.5px #fff, inset 0 0 0 1px rgba(36, 32, 28, 0.12), 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+.musee3d__quiz-options .est-juste { background: rgba(90, 190, 110, 0.32); }
+.musee3d__quiz-options .est-faux { background: rgba(220, 70, 70, 0.28); }
+
+/* Boutons des mini-jeux : on garde leur couleur, avec le liseré et le reflet du verre. */
+.mj-bouton {
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 6px 18px rgba(110, 37, 133, 0.3);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 50%), linear-gradient(135deg, #e31937, #6e2585);
+}
+
+/* Sans flou disponible, ou si l'utilisateur veut moins de transparence : verre plus opaque. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .musee3d { --lg-fond: rgba(255, 255, 255, 0.78); --lg-fond-survol: rgba(255, 255, 255, 0.9); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .musee3d { --lg-fond: rgba(255, 255, 255, 0.85); --lg-fond-survol: rgba(255, 255, 255, 0.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .musee3d .verre,
+  .musee3d .musee3d__entrer,
+  .musee3d .musee3d__principal { transform: none !important; }
+}
+
+/* Boutons : 14 px, graisse 500, casse normale (Louvre, Orsay, Met) — plus fort que « button { font: inherit } ». */
+.musee3d .musee3d__entrer,
+.musee3d .musee3d__principal {
+  font: var(--m-bouton);
+  letter-spacing: 0.01em;
+  text-transform: none;
+}

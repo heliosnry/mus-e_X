@@ -232,14 +232,20 @@ export function textureCartel(oeuvre) {
   const [c, ctx] = toile(512, 320)
   ctx.fillStyle = '#fbfaf7'
   ctx.fillRect(0, 0, 512, 320)
-  ctx.fillStyle = '#1a1a1a'
-  ctx.font = '500 34px "Cormorant Garamond", Georgia, serif'
-  ecrireLignes(ctx, oeuvre.title, 32, 70, 448, 38, 2)
-  ctx.font = '400 22px Inter, Arial, sans-serif'
-  ctx.fillStyle = '#555'
-  ctx.fillText(`${oeuvre.year} · ${oeuvre.domain}`, 32, 180)
-  ctx.font = 'italic 20px Georgia, serif'
-  ecrireLignes(ctx, oeuvre.origine ?? '', 32, 220, 448, 26, 3)
+  // Ordre d'un cartel de musée : auteur (gras), titre (italique), date et technique, filet, crédit.
+  ctx.fillStyle = '#1c1c1c'
+  ctx.font = '600 19px Inter, Arial, sans-serif'
+  ecrireLignes(ctx, oeuvre.origine ?? '', 32, 48, 448, 24, 2)
+  ctx.font = 'italic 400 36px "Cormorant Garamond", Georgia, serif'
+  ecrireLignes(ctx, oeuvre.title, 32, 124, 448, 38, 2)
+  ctx.font = '400 19px Inter, Arial, sans-serif'
+  ctx.fillStyle = '#6b6b6b'
+  ctx.fillText(`${oeuvre.horizon ?? oeuvre.year} · ${oeuvre.domain}`, 32, 222)
+  ctx.fillStyle = 'rgba(28, 28, 28, 0.18)'
+  ctx.fillRect(32, 250, 448, 1.5)
+  ctx.fillStyle = '#8a8a8a'
+  ctx.font = '400 15px Inter, Arial, sans-serif'
+  ctx.fillText(`Musée des Réussites de l’Humanité · inv. ${oeuvre.numero ?? ''}`, 32, 282)
   return enTexture(c)
 }
 

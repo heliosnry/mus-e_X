@@ -39,7 +39,7 @@ export default function Musee3D() {
   /* Création de la scène 3D (une fois les polices chargées pour les cartels). */
   useEffect(() => {
     let annule = false
-    const polices = Promise.all([document.fonts.load('300 96px "Cormorant Garamond"'), document.fonts.load('500 34px "Cormorant Garamond"')])
+    const polices = Promise.all([document.fonts.load('300 96px "Cormorant Garamond"'), document.fonts.load('italic 400 36px "Cormorant Garamond"'), document.fonts.load('600 19px Inter')])
     Promise.race([polices, new Promise((r) => setTimeout(r, 1500))])
       .then(() => import('../musee3d/scene.js'))
       .then(({ creerMusee }) => {
@@ -237,7 +237,7 @@ export default function Musee3D() {
             <nav className="musee3d__barre verre" aria-label={`Œuvre : ${oeuvreProche.title}`}>
               <span className="musee3d__barre-titre">
                 <small>{oeuvreProche.horizon ?? oeuvreProche.year}</small>
-                {oeuvreProche.title}
+                <cite>{oeuvreProche.title}</cite>
               </span>
               <span aria-hidden="true" />
               <button type="button" onClick={() => ouvrirCartel(proche)}>
@@ -317,11 +317,14 @@ function Cartel({ oeuvre, possede, fermer, jouer: lancerJeu }) {
           <p className="musee3d__cartel-note">{possede ? 'Cette carte est dans ton album.' : 'Carte pas encore dans ton album.'}</p>
         </div>
         <div>
-          <p className="musee3d__surtitre">
-            {oeuvre.horizon ?? oeuvre.year} · {oeuvre.domain} · {oeuvre.statut === 'projection' ? 'Galerie II, prospective' : 'Galerie I, histoire'}
-          </p>
+          {/* Ordre d'un cartel de musée : auteur (gras), titre (italique), date et technique, puis le texte. */}
+          <p className="musee3d__surtitre">{(oeuvre.galerie ?? 1) === 2 ? 'Galerie II · Innovations prospectives' : 'Galerie I · Innovations réelles'}</p>
+          <p className="musee3d__auteur">{oeuvre.origine}</p>
           <h2 id="cartel-titre">{oeuvre.title}</h2>
-          <p className="musee3d__createur">{oeuvre.origine}</p>
+          <p className="musee3d__date">
+            {oeuvre.horizon ?? oeuvre.year} · {oeuvre.domain}
+          </p>
+          <hr className="musee3d__filet" />
           <p>{oeuvre.description}</p>
           <h3>Et en 2046 ?</h3>
           <p>{oeuvre.projection_2046}</p>
@@ -337,6 +340,7 @@ function Cartel({ oeuvre, possede, fermer, jouer: lancerJeu }) {
                 <p>{lancerJeu ? 'Réussis le défi de ce tableau' : 'Obtiens cette carte (capsules, Salon)'} pour lire la note cachée du conservateur.</p>
               </aside>
             ))}
+          <p className="musee3d__credit">Musée des Réussites de l’Humanité · inv. {oeuvre.numero}</p>
           <div className="musee3d__cartel-actions">
             {lancerJeu && (
               <button type="button" className="musee3d__principal" onClick={lancerJeu}>
@@ -403,7 +407,9 @@ function QuizGalerie({ numero, oeuvres, dejaFait: dejaFaitProp, terminer, fermer
         {!fini ? (
           <>
             <h2 id="quiz-titre">{q.question}</h2>
-            <p className="musee3d__createur">À propos de : {q.titre}</p>
+            <p className="musee3d__date">
+              À propos de : <cite>{q.titre}</cite>
+            </p>
             <div className="musee3d__quiz-options">
               {q.options.map((opt, k) => (
                 <button
@@ -584,7 +590,7 @@ function Plan({ api, progression, fermer, aller }) {
                 <button type="button" onClick={() => aller(i)}>
                   <span className="musee3d__plan-num">{i + 1}</span>
                   <span>
-                    {o.title} <small>{o.horizon ?? o.year}</small>
+                    <cite>{o.title}</cite> <small>{o.horizon ?? o.year}</small>
                   </span>
                   <span className="musee3d__plan-etat">
                     {progression.lus.includes(o.id) && <span title="Cartel lu">✓</span>}
