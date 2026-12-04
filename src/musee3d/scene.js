@@ -11,14 +11,19 @@ import gsap from 'gsap'
 import {
   textureParquet,
   texturePlatre,
-  texturePierre,
   textureChene,
   textureGranit,
   textureTableau,
   textureCartel,
   textureTitreEtage,
-  textureFronton,
 } from './textures.js'
+import { construireEntree } from './entree.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 
 /* Dimensions de la salle (mètres). L'entrée est en z = 0, la salle s'étend vers -z. */
 const L = 14 // largeur
@@ -47,7 +52,7 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
   rendu.setSize(conteneur.clientWidth, conteneur.clientHeight)
   rendu.outputColorSpace = THREE.SRGBColorSpace
   rendu.toneMapping = THREE.ACESFilmicToneMapping
-  rendu.toneMappingExposure = 1.05
+  rendu.toneMappingExposure = 0.95
   rendu.shadowMap.enabled = true
   rendu.shadowMap.type = THREE.PCFSoftShadowMap
   conteneur.appendChild(rendu.domElement)
@@ -55,6 +60,13 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
   const scene = new THREE.Scene()
   scene.background = ciel()
   scene.fog = new THREE.Fog(0xe9e4da, 30, 70)
+  // Environnement pour les reflets (vernis, laiton, verre)
+  const pmrem = new THREE.PMREMGenerator(rendu)
+  const envScene = new RoomEnvironment()
+  scene.environment = pmrem.fromScene(envScene, 0.04).texture
+  scene.environmentIntensity = 0.3
+  envScene.dispose()
+  pmrem.dispose()
 
   const camera = new THREE.PerspectiveCamera(1, conteneur.clientWidth / conteneur.clientHeight, 0.05, 200)
   camera.fov = champ(camera.aspect)
@@ -62,6 +74,21 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
   const pos = new THREE.Vector3(...VUES.dehors.pos)
   const cible = new THREE.Vector3(...VUES.dehors.cible)
   camera.position.copy(pos)
+
+  /* Post-traitement : occlusion ambiante (contacts sombres dans les recoins) + léger halo des lumières.
+     Désactivé sur les petits écrans pour garder 60 images/s. */
+  const leger = Math.min(conteneur.clientWidth, conteneur.clientHeight) < 600
+  let composeur = null
+  if (!leger) {
+    composeur = new EffectComposer(rendu)
+    composeur.addPass(new RenderPass(scene, camera))
+    const ao = new GTAOPass(scene, camera, conteneur.clientWidth, conteneur.clientHeight)
+    ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.1, samples: 12 })
+    ao.blendIntensity = 0.9
+    composeur.addPass(ao)
+    composeur.addPass(new UnrealBloomPass(new THREE.Vector2(conteneur.clientWidth, conteneur.clientHeight), 0.35, 0.4, 2.5)) // seuil élevé : seules les flammes brillent
+    composeur.addPass(new OutputPass())
+  }
 
   const aJeter = [] // géométries / matériaux / textures à libérer
   const garder = (o) => (aJeter.push(o), o)
@@ -73,8 +100,6 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
   const mParquet = garder(
     new THREE.MeshStandardMaterial({ map: garder(textureParquet([L / 2.2, P / 2.2])), roughness: 0.38, metalness: 0.02 }),
   )
-  const mPierre = garder(new THREE.MeshStandardMaterial({ map: garder(texturePierre([8, 3])), roughness: 0.85 }))
-  const mPave = garder(new THREE.MeshStandardMaterial({ map: garder(texturePierre([10, 6])), roughness: 0.95, color: 0xb9b2a6 }))
   const mChene = garder(new THREE.MeshStandardMaterial({ map: garder(textureChene()), roughness: 0.45, metalness: 0.05 }))
   const mLaiton = garder(new THREE.MeshStandardMaterial({ color: 0xc9a45c, roughness: 0.28, metalness: 1 }))
   const mGranit = garder(new THREE.MeshStandardMaterial({ map: garder(textureGranit()), roughness: 0.6 }))
@@ -94,82 +119,21 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
     return m
   }
 
-  /* ---------------------------------------------------------- Façade --- */
-  const sol = new THREE.Mesh(garder(new THREE.PlaneGeometry(80, 40)), mPave)
-  sol.rotation.x = -Math.PI / 2
-  sol.position.set(0, -0.36, 20)
-  sol.receiveShadow = true
-  scene.add(sol)
-
-  const fH = 11
+  /* ------------------------------------------- Entrée (façade + porte) --- */
   const fZ = 0.4 // épaisseur du mur de façade
-  const cote = (40 - PORTE_L) / 2
-  boite(cote, fH, fZ, mPierre, -(PORTE_L / 2 + cote / 2), fH / 2, fZ / 2)
-  boite(cote, fH, fZ, mPierre, PORTE_L / 2 + cote / 2, fH / 2, fZ / 2)
-  boite(PORTE_L, fH - PORTE_H, fZ, mPierre, 0, PORTE_H + (fH - PORTE_H) / 2, fZ / 2)
-  // Marches
-  for (let i = 0; i < 3; i++) boite(8 - i, 0.12, 1.2 - i * 0.35, mPierre, 0, -0.3 + i * 0.12, fZ + 0.6 - i * 0.18)
-  // Colonnes et chambranle
-  for (const x of [-4.2, -2.6, 2.6, 4.2]) {
-    const col = new THREE.Mesh(garder(new THREE.CylinderGeometry(0.32, 0.36, 7.4, 28)), mPierre)
-    col.position.set(x, 3.7, fZ + 0.6)
-    col.castShadow = true
-    scene.add(col)
-    boite(0.9, 0.3, 0.9, mPierre, x, 0.05, fZ + 0.6)
-    boite(0.9, 0.3, 0.9, mPierre, x, 7.5, fZ + 0.6)
-  }
-  boite(10, 0.7, 1.4, mPierre, 0, 8, fZ + 0.5) // entablement
-  boite(PORTE_L + 0.6, 0.35, 0.3, mPierre, 0, PORTE_H + 0.18, fZ + 0.12) // linteau
-  for (const s of [-1, 1]) boite(0.3, PORTE_H, 0.3, mPierre, s * (PORTE_L / 2 + 0.15), PORTE_H / 2, fZ + 0.12)
-  // Inscription
-  const fronton = new THREE.Mesh(
-    garder(new THREE.PlaneGeometry(9.5, 1.2)),
-    garder(new THREE.MeshStandardMaterial({ map: garder(textureFronton()), transparent: true, roughness: 0.9 })),
-  )
-  fronton.position.set(0, 8, fZ + 1.21)
-  scene.add(fronton)
-  // Lanternes
-  for (const s of [-1, 1]) {
-    const lanterne = boite(0.3, 0.5, 0.3, garder(new THREE.MeshBasicMaterial({ color: 0xffd9a0 })), s * 1.9, 3, fZ + 0.45, false)
-    const l = new THREE.PointLight(0xffc98a, 3, 6, 2)
-    l.position.copy(lanterne.position).add(new THREE.Vector3(0, 0, 0.4))
-    scene.add(l)
-  }
+  const entree = construireEntree(scene, garder, { PORTE_L, PORTE_H, fZ })
+  const portes = entree.portes
 
-  // Lumière extérieure (fin d'après-midi)
-  const soleil = new THREE.DirectionalLight(0xfff1dc, 2.2)
-  soleil.position.set(-12, 18, 22)
+  // Soleil de fin de journée, rasant depuis la gauche : ombres longues des colonnes et des jambages
+  const soleil = new THREE.DirectionalLight(0xffd9a8, 4.2)
+  soleil.position.set(-18, 9, 9)
+  soleil.target.position.set(0, 2, 0)
   soleil.castShadow = true
-  soleil.shadow.mapSize.set(1024, 1024)
-  Object.assign(soleil.shadow.camera, { left: -14, right: 14, top: 14, bottom: -4, near: 1, far: 60 })
-  scene.add(soleil)
-
-  /* ----------------------------------------------- Portes battantes --- */
-  const portes = []
-  for (const s of [-1, 1]) {
-    const pivot = new THREE.Group()
-    pivot.position.set(s * (PORTE_L / 2), 0, fZ * 0.5)
-    const lp = PORTE_L / 2 - 0.02
-    const vantail = new THREE.Mesh(garder(new THREE.BoxGeometry(lp, PORTE_H - 0.02, 0.12)), mChene)
-    vantail.position.set(-s * (lp / 2), PORTE_H / 2, 0)
-    vantail.castShadow = true
-    pivot.add(vantail)
-    // Moulures : 2 panneaux en relief
-    for (const [y, h] of [
-      [1.0, 1.3],
-      [2.65, 1.6],
-    ]) {
-      const panneau = new THREE.Mesh(garder(new THREE.BoxGeometry(lp - 0.32, h, 0.04)), mChene)
-      panneau.position.set(-s * (lp / 2), y, 0.07)
-      pivot.add(panneau)
-    }
-    // Poignée en laiton
-    const poignee = new THREE.Mesh(garder(new THREE.CylinderGeometry(0.025, 0.025, 0.6, 12)), mLaiton)
-    poignee.position.set(-s * (lp - 0.16), 1.5, 0.13)
-    pivot.add(poignee)
-    scene.add(pivot)
-    portes.push({ pivot, s })
-  }
+  soleil.shadow.mapSize.set(2048, 2048)
+  soleil.shadow.bias = -0.0002
+  soleil.shadow.normalBias = 0.03
+  Object.assign(soleil.shadow.camera, { left: -9, right: 9, top: 10, bottom: -3, near: 1, far: 50 })
+  scene.add(soleil, soleil.target)
 
   /* ------------------------------------------------- Salle étage 1 --- */
   const solSalle = new THREE.Mesh(garder(new THREE.PlaneGeometry(L, P)), mParquet)
@@ -226,7 +190,9 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
   for (let z = vZ0; z >= vZ1 - 0.01; z -= 1.5) boite(2 * vX, 0.14, 0.08, mPoutre, 0, H + puitsH - 0.08, z, false)
 
   // Éclairage intérieur : ciel diffus + lumière tombant de la verrière
-  scene.add(new THREE.HemisphereLight(0xfffaf2, 0xe2d6c4, 1.9))
+  // Lumière diffuse : faible dehors (ombres marquées), forte une fois dans la salle
+  const diffuse = new THREE.HemisphereLight(0xfffaf2, 0xe2d6c4, 0.5)
+  scene.add(diffuse)
   const zenith = new THREE.DirectionalLight(0xfff6e8, 1.6)
   zenith.position.set(1.5, 20, -9)
   zenith.target.position.set(0, 0, -12)
@@ -417,7 +383,8 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
       const x = Math.min(conteneur.clientWidth - demi, Math.max(demi, ((projete.x + 1) / 2) * conteneur.clientWidth))
       el.style.transform = `translate(${x}px,${((1 - projete.y) / 2) * conteneur.clientHeight}px) translate(-50%, 18px)`
     }
-    rendu.render(scene, camera)
+    if (composeur) composeur.render()
+    else rendu.render(scene, camera)
   }
   rendu.setAnimationLoop(boucle)
 
@@ -456,6 +423,7 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
     camera.fov = champ(camera.aspect)
     camera.updateProjectionMatrix()
     rendu.setSize(conteneur.clientWidth, conteneur.clientHeight)
+    composeur?.setSize(conteneur.clientWidth, conteneur.clientHeight)
   }
   window.addEventListener('pointermove', surMouvement)
   document.addEventListener('pointerleave', surSortie)
@@ -472,15 +440,24 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
     entrer() {
       if (phase !== 'porte') return
       changerPhase('ouverture')
-      const tl = gsap.timeline()
-      for (const { pivot, s } of portes) tl.to(pivot.rotation, { y: -s * 1.75, duration: 1.5, ease: 'power2.inOut' }, 0)
-      tl.call(() => {
-        changerPhase('elan')
-        animerCamera('centre', 1.15, 'power2.in', () => {
-          changerPhase('salle')
-          montrerFleches('centre')
-        })
-      })
+      // Béquilles, déverrouillage, entrebâillement puis grand battant ; la caméra s'élance
+      // pendant que les vantaux finissent leur course.
+      const tl = entree.ouvrir()
+      tl.to(pos, { z: pos.z - 0.45, y: pos.y + 0.03, duration: 1.4, ease: 'sine.inOut' }, 0.35) // on s'approche
+      tl.call(
+        () => {
+          changerPhase('elan')
+          gsap.to(diffuse, { intensity: 1.9, duration: 1.2, ease: 'power1.inOut' })
+          // La lumière « du seuil » ne sert qu'à l'ouverture : on l'éteint une fois entré
+          gsap.to(entree.lumieres, { intensity: 0, duration: 1.4, delay: 0.6, ease: 'power1.inOut' })
+          animerCamera('centre', 1.25, 'power2.in', () => {
+            changerPhase('salle')
+            montrerFleches('centre')
+          })
+        },
+        null,
+        1.95,
+      )
     },
     /** Se déplace vers 'gauche', 'droite' ou 'centre'. */
     allerVers(versVue, fin) {
@@ -500,6 +477,8 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
       document.removeEventListener('pointerleave', surSortie)
       window.removeEventListener('resize', surTaille)
       for (const o of aJeter) o.dispose?.()
+      composeur?.dispose()
+      scene.environment?.dispose()
       rendu.dispose()
       rendu.domElement.remove()
     },

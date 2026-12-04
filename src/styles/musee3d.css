@@ -121,6 +121,9 @@
   font-size: 1.6rem;
   font-style: italic;
   color: var(--m-doux);
+  margin: 0;
+  max-width: none;
+  text-align: center;
 }
 
 /* Accueil devant la porte */
@@ -420,6 +423,6 @@
   background: rgba(0, 0, 0, 0.15);
 }
 .musee3d .musee3d__entrer {
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 10px 30px rgba(0, 0, 0, 0.22);
 }
