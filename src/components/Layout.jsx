@@ -132,7 +132,7 @@ export default function Layout() {
             <button type="button" className="pied__inspecteur" onClick={() => setJury({ ouvert: true, auto: false })}>Mode Inspecteur</button>
           </nav>
           {/* Bouton discret « Mode Inspecteur » : branché à l'étape 8 (?jury=1) */}
-          <span className="surtitre pied__version">v0.7 · Salon complet</span>
+          <span className="surtitre pied__version">v0.8 · Musée 3D</span>
         </div>
       </footer>
     </>

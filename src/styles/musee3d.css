@@ -1,0 +1,390 @@
+/* Musée 3D — DA « galerie classique » : clair, serif, sobre (le rouge reste au casino). */
+.musee3d {
+  --m-encre: #24201c;
+  --m-doux: #6f655a;
+  --m-papier: #fbf9f4;
+  --m-or: #a88a55;
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  background: #e9e4da;
+  color: var(--m-encre);
+  font-family: Inter, system-ui, sans-serif;
+  user-select: none;
+}
+
+.musee3d__scene {
+  position: absolute;
+  inset: 0;
+  transition: filter 0.35s ease, transform 0.9s cubic-bezier(0.6, 0, 0.3, 1);
+}
+.musee3d__scene canvas {
+  display: block;
+}
+.musee3d--porte .musee3d__scene,
+.musee3d__scene--survol {
+  cursor: pointer;
+}
+
+/* Flou de mouvement pendant l'élan vers l'avant */
+.musee3d--elan .musee3d__scene {
+  filter: blur(6px) brightness(1.08);
+  transform: scale(1.12);
+}
+.musee3d__traits {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.55) 0deg 0.6deg, transparent 0.6deg 4deg);
+  mask-image: radial-gradient(circle, transparent 22%, #000 70%);
+  -webkit-mask-image: radial-gradient(circle, transparent 22%, #000 70%);
+  transition: opacity 0.3s ease;
+}
+.musee3d--elan .musee3d__traits {
+  opacity: 0.7;
+  animation: musee3d-traits 0.5s linear infinite;
+}
+@keyframes musee3d-traits {
+  to {
+    transform: scale(1.25);
+  }
+}
+
+/* Flou sur les côtés (profondeur de champ) + vignettage */
+.musee3d__flou {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 16vw;
+  pointer-events: none;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+.musee3d__flou--g {
+  left: 0;
+  mask-image: linear-gradient(to right, #000, transparent);
+  -webkit-mask-image: linear-gradient(to right, #000, transparent);
+}
+.musee3d__flou--d {
+  right: 0;
+  mask-image: linear-gradient(to left, #000, transparent);
+  -webkit-mask-image: linear-gradient(to left, #000, transparent);
+}
+.musee3d::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(40, 30, 20, 0.28));
+}
+
+/* En-tête discret */
+.musee3d__entete {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.1rem 1.6rem;
+}
+.musee3d__marque {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+}
+.musee3d__entete nav {
+  display: flex;
+  gap: 1.2rem;
+  font-size: 0.85rem;
+}
+.musee3d__entete a {
+  color: var(--m-encre);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.musee3d__entete a:hover,
+.musee3d__entete a:focus-visible {
+  border-color: currentColor;
+}
+.musee3d__casino {
+  font-weight: 600;
+}
+
+.musee3d__chargement {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.6rem;
+  font-style: italic;
+  color: var(--m-doux);
+}
+
+/* Accueil devant la porte */
+.musee3d--porte::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgba(30, 22, 14, 0.55));
+}
+.musee3d__accueil {
+  position: absolute;
+  left: 50%;
+  bottom: 6vh;
+  z-index: 2;
+  transform: translateX(-50%);
+  text-align: center;
+  width: min(92vw, 640px);
+  animation: musee3d-apparition 1.2s ease both;
+}
+.musee3d__accueil h1 {
+  margin: 0.2rem 0 1rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+}
+.musee3d__surtitre {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--m-doux);
+}
+.musee3d__accueil .musee3d__surtitre,
+.musee3d__aide {
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+}
+.musee3d__aide {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+.musee3d__fleche {
+  width: 14px;
+  height: 14px;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(45deg);
+  animation: musee3d-fleche 1.6s ease-in-out infinite;
+}
+@keyframes musee3d-fleche {
+  50% {
+    transform: translateY(6px) rotate(45deg);
+    opacity: 0.5;
+  }
+}
+
+/* Boutons */
+.musee3d button {
+  font: inherit;
+  cursor: pointer;
+}
+.musee3d__entrer,
+.musee3d__principal {
+  padding: 0.75rem 2.4rem;
+  border: 1px solid var(--m-encre);
+  border-radius: 999px;
+  background: var(--m-encre);
+  color: var(--m-papier);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.8rem !important;
+  transition: background 0.2s, color 0.2s;
+}
+.musee3d__entrer {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--m-encre);
+}
+.musee3d__entrer:hover,
+.musee3d__principal:hover {
+  background: transparent;
+  color: inherit;
+}
+.musee3d__entrer:hover {
+  color: #fff;
+}
+.musee3d button:focus-visible {
+  outline: 2px solid var(--m-or);
+  outline-offset: 3px;
+}
+
+/* Titre de l'étage */
+.musee3d__etage {
+  position: absolute;
+  top: 4.2rem;
+  left: 1.6rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  animation: musee3d-apparition 1.4s 0.4s ease both;
+}
+.musee3d__etage span {
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--m-doux);
+}
+.musee3d__etage strong {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+
+/* Choix gauche / droite */
+.musee3d__choix {
+  position: absolute;
+  left: 50%;
+  bottom: 4vh;
+  z-index: 2;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.8rem;
+  width: min(94vw, 760px);
+  justify-content: center;
+  animation: musee3d-apparition 0.8s ease both;
+}
+.musee3d__choix > button:not(.musee3d__principal) {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1.1rem;
+  border: 1px solid rgba(36, 32, 28, 0.18);
+  border-radius: 14px;
+  background: rgba(251, 249, 244, 0.86);
+  backdrop-filter: blur(8px);
+  color: var(--m-encre);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.15rem;
+  line-height: 1.15;
+  transition: background 0.2s, transform 0.2s;
+}
+.musee3d__choix > button:not(.musee3d__principal):hover {
+  background: #fff;
+  transform: translateY(-2px);
+}
+.musee3d__choix em {
+  font-family: Inter, sans-serif;
+  font-style: normal;
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--m-doux);
+}
+.musee3d__choix button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Cartel (fiche de l'œuvre) */
+.musee3d__voile {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(30, 24, 18, 0.35);
+  backdrop-filter: blur(4px);
+  animation: musee3d-apparition 0.3s ease both;
+}
+.musee3d__cartel {
+  width: min(560px, 100%);
+  max-height: 86vh;
+  overflow: auto;
+  padding: 2rem 2.2rem;
+  background: var(--m-papier);
+  border-radius: 4px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+  user-select: text;
+}
+.musee3d__cartel h2 {
+  margin: 0.4rem 0 0.2rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 2rem;
+  line-height: 1.1;
+}
+.musee3d__cartel h3 {
+  margin: 1.2rem 0 0.3rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--m-or);
+}
+.musee3d__cartel p {
+  margin: 0;
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+.musee3d__createur {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.1rem !important;
+  color: var(--m-doux);
+  margin-bottom: 1rem !important;
+}
+.musee3d__cartel .musee3d__principal {
+  margin-top: 1.6rem;
+}
+
+@keyframes musee3d-apparition {
+  from {
+    opacity: 0;
+    transform: translate(var(--tx, 0), 12px);
+  }
+}
+.musee3d__accueil,
+.musee3d__choix {
+  --tx: -50%;
+}
+
+@media (max-width: 640px) {
+  .musee3d__entete {
+    padding: 0.8rem 1rem;
+  }
+  .musee3d__marque {
+    display: none;
+  }
+  .musee3d__etage {
+    top: 3.2rem;
+    left: 1rem;
+  }
+  .musee3d__choix {
+    flex-wrap: wrap;
+  }
+  .musee3d__choix > button:not(.musee3d__principal) {
+    font-size: 1rem;
+  }
+  .musee3d__flou {
+    width: 10vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .musee3d--elan .musee3d__scene {
+    filter: none;
+    transform: none;
+  }
+  .musee3d__traits {
+    display: none;
+  }
+}
+.musee3d:focus {
+  outline: none;
+}

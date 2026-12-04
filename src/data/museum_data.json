@@ -31,7 +31,7 @@
     {
       "id": "salle_1",
       "numero": 1,
-      "nom": "L'Aube Connectée",
+      "nom": "L'Ère Mobile et Connectée",
       "era": "2006-2016",
       "periode": [
         2006,
@@ -50,7 +50,7 @@
     {
       "id": "salle_2",
       "numero": 2,
-      "nom": "Le Grand Apprentissage",
+      "nom": "Transition, Santé & IA",
       "era": "2016-2026",
       "periode": [
         2016,
@@ -67,7 +67,7 @@
     {
       "id": "salle_3",
       "numero": 3,
-      "nom": "L'Horizon Vert",
+      "nom": "Résilience & Ingéniosité",
       "era": "2026-2036",
       "periode": [
         2026,
@@ -85,7 +85,7 @@
     {
       "id": "salle_4",
       "numero": 4,
-      "nom": "Le Seuil 2046",
+      "nom": "Horizons de 2046",
       "era": "2036-2046",
       "periode": [
         2036,

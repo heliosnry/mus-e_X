@@ -1,8 +1,7 @@
-import { Routes, Route } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
-import Accueil from './pages/Accueil.jsx'
 import Charte from './pages/Charte.jsx'
-import AVenir from './pages/AVenir.jsx'
 import Salon from './pages/Salon.jsx'
 import Roulette from './pages/Roulette.jsx'
 import Bourse from './pages/Bourse.jsx'
@@ -17,16 +16,24 @@ import Atelier from './pages/Atelier.jsx'
 import Profil from './pages/Profil.jsx'
 import Coulisses from './pages/Coulisses.jsx'
 
+// Le musée 3D (Three.js) est chargé à part : le casino reste léger.
+const Musee3D = lazy(() => import('./pages/Musee3D.jsx'))
+
 export default function App() {
   return (
     <Routes>
+      {/* Accueil = le musée, en plein écran, hors de la mise en page du casino */}
+      <Route
+        index
+        element={
+          <Suspense fallback={<div className="musee3d" />}>
+            <Musee3D />
+          </Suspense>
+        }
+      />
+      <Route path="musee/*" element={<Navigate to="/" replace />} />
       <Route element={<Layout />}>
-        <Route index element={<Accueil />} />
         <Route path="charte" element={<Charte />} />
-        <Route
-          path="musee/*"
-          element={<AVenir titre="Le Musée" description="Expositions 2006–2046, lecture des œuvres et mini-quiz par salle : bientôt." />}
-        />
         <Route path="salon" element={<Salon />} />
         <Route path="salon/roulette" element={<Roulette />} />
         <Route path="salon/bourse" element={<Bourse />} />
