@@ -169,7 +169,7 @@ function Oeuvre({ oeuvre }) {
             {resultat.score} <span>pts</span>
           </p>
           <p className="resultat__record">{resultat.nouveau ? 'Nouveau record !' : `Record : ${resultat.record} pts`}</p>
-          {resultat.eclats > 0 && <p className="resultat__record">+{resultat.eclats} Éclats de Mémoire</p>}
+          {/* Les Éclats restent crédités mais ne s'affichent plus : la monnaie est masquée dans le musée. */}
           <dl className="resultat__details">
             {resultat.details.map(([k, v]) => (
               <div key={k}>

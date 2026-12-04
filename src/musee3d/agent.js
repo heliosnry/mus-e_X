@@ -4,7 +4,8 @@
  * smoking bleu nuit à revers de satin, chemise blanche, nœud papillon, pochette, chaussures
  * vernies et un cocktail « secoué, pas remué ». Taille ≈ 1,84 m.
  *
- * construireAgent() → { groupe, animer(t, regard) } ; regard = angle (rad) vers le visiteur.
+ * construireAgent() → { groupe, animer(t, regard, allure, dt) } ; regard = angle (rad) vers le visiteur,
+ * allure = 0 (immobile) à 1 (marche : jambes et bras gauche se balancent).
  * construireTable() → table de jeu ovale (tapis vert, jetons, cartes) du futur Salon des Hasards.
  */
 import * as THREE from 'three'
@@ -46,16 +47,20 @@ export function construireAgent() {
   const sourcil = new THREE.MeshStandardMaterial({ color: 0x33251a, roughness: 0.8 })
   const levres = new THREE.MeshPhysicalMaterial({ color: 0xb87562, roughness: 0.4 })
 
-  /* Jambes et chaussures vernies */
+  /* Jambes et chaussures vernies, sur un pivot de hanche (pour la marche) */
+  const jambes = []
   for (const s of [-1, 1]) {
-    groupe.add(membre(V(s * 0.095, 0.1, 0), V(s * 0.09, 0.9, 0), 0.075, smoking))
+    const hanche = new THREE.Group()
+    hanche.position.set(0, 0.9, 0)
+    groupe.add(hanche)
+    jambes.push(hanche)
+    hanche.add(membre(V(s * 0.095, -0.8, 0), V(s * 0.09, 0, 0), 0.075, smoking))
     // Galon de satin le long du pantalon (détail de smoking)
-    const galon = membre(V(s * 0.168, 0.12, 0), V(s * 0.16, 0.9, 0), 0.006, satin)
-    groupe.add(galon)
+    hanche.add(membre(V(s * 0.168, -0.78, 0), V(s * 0.16, 0, 0), 0.006, satin))
     const chaussure = new THREE.Mesh(new RoundedBoxGeometry(0.1, 0.075, 0.28, 4, 0.03), vernis)
-    chaussure.position.set(s * 0.1, 0.0375, 0.045)
+    chaussure.position.set(s * 0.1, 0.0375 - 0.9, 0.045)
     chaussure.castShadow = true
-    groupe.add(chaussure)
+    hanche.add(chaussure)
   }
 
   /* Buste : veste cintrée (tour), qui respire */
@@ -259,7 +264,15 @@ export function construireAgent() {
 
   /* Animation : respiration, regard vers le visiteur, gorgée toutes les 9 s */
   let regardActuel = 0
-  const animer = (t, regard = 0) => {
+  let pas = 0
+  /** allure : 0 (immobile) à 1 (marche) ; dt pour faire avancer le cycle de pas. */
+  const animer = (t, regard = 0, allure = 0, dt = 0) => {
+    pas += dt * 7 * allure
+    const balancier = Math.sin(pas) * 0.42 * allure
+    jambes[0].rotation.x = balancier
+    jambes[1].rotation.x = -balancier
+    brasG.rotation.x = -balancier * 0.7
+    groupe.position.y = Math.abs(Math.cos(pas)) * 0.025 * allure
     const souffle = Math.sin(t * 1.6)
     buste.scale.set(1 + souffle * 0.006, 1 + souffle * 0.004, 1 + souffle * 0.01)
     groupe.rotation.z = Math.sin(t * 0.45) * 0.008 // léger transfert d'appui

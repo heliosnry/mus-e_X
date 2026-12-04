@@ -16,6 +16,8 @@ import gsap from 'gsap'
 import { textureCartel } from './textures.js'
 import { construireEntree } from './entree.js'
 import { construireSalle } from './salle.js'
+import { construireAgent } from './agent.js'
+import { liberer } from './reliques.js'
 import { imageOeuvre } from '../oeuvres/illustrations.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
@@ -78,7 +80,7 @@ const champ = (aspect) =>
 /** Plus court chemin angulaire de a vers b. */
 const versAngle = (a, b) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a))
 
-export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, onProche, onGalerie, onAile }) {
+export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, onProche, onGalerie, onAile, onEntrerAile }) {
   /* ------------------------------------------------------------ Rendu --- */
   const rendu = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
   rendu.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
@@ -170,6 +172,18 @@ export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, o
   const porteAile = new THREE.Mesh(garder(new THREE.PlaneGeometry(2.3, 3.3)), garder(new THREE.MeshBasicMaterial({ visible: false })))
   porteAile.position.set(0, 1.65, -P + 0.09)
   scene.add(porteAile)
+
+  /* ---------------------------------- Le guide : l'Agent 00-Info (agent.js) ---
+   * Il attend le visiteur juste après l'entrée, puis l'accompagne : il se poste à côté du
+   * tableau que l'on regarde, devant la porte de l'aile, ou marche à quelques pas devant. */
+  const agent = construireAgent()
+  const guide = new THREE.Group()
+  guide.add(agent.groupe)
+  agent.groupe.traverse((o) => {
+    if (o.isMesh) o.castShadow = true
+  })
+  scene.add(guide)
+  const g = { x: 2.4, z: -6.2, cap: 0, allure: 0, suit: false }
 
   const diffuse = new THREE.HemisphereLight(0xfffaf2, 0xe2d6c4, 0.5)
   scene.add(diffuse)
@@ -281,9 +295,77 @@ export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, o
   let procheActuel = -2
   let galerieActuelle = 0
   let devantAile = false
+  let dansAile = false
   const dir = new THREE.Vector3()
 
   const arreterTrajets = () => gsap.killTweensOf(v)
+
+  /** Le guide ne traverse ni les bancs ni les piliers, ni le visiteur. */
+  const libreGuide = (x, z) =>
+    x > -L / 2 + 0.6 &&
+    x < L / 2 - 0.6 &&
+    z < -0.9 &&
+    z > -P + 0.8 &&
+    Math.hypot(x - v.x, z - v.z) > 0.75 &&
+    !obstacles.some((o) => Math.abs(x - o.x) < o.dx + 0.3 && Math.abs(z - o.z) < o.dz + 0.3)
+
+  /** Où le guide veut-il être ? Près du tableau regardé, de la porte de l'aile, ou devant le visiteur. */
+  function cibleGuide() {
+    if (procheActuel >= 0) {
+      const e = emplacement(procheActuel)
+      const sens = g.z > e.z ? 1 : -1 // il reste du côté d'où il vient
+      return { x: e.x - e.cote * 1.0, z: e.z + sens * 1.5, regard: true } // à côté du cadre, dans le champ
+    }
+    if (devantAile) return { x: -2.1, z: -P + 2.6, regard: true }
+    const d = Math.hypot(g.x - v.x, g.z - v.z)
+    if (g.suit || d > 6 || d < 0.9) {
+      // Quelques pas devant, légèrement de côté, et dans la salle
+      const fx = -Math.sin(v.yaw)
+      const fz = -Math.cos(v.yaw)
+      const [x, z] = borner(v.x + fx * 2.8 + fz * -1.1, v.z + fz * 2.8 + fx * 1.1)
+      return { x, z, regard: true }
+    }
+    return null // il attend, tourné vers le visiteur
+  }
+
+  function animerGuide(t, dt) {
+    if (phase === 'salle') {
+      let c = cibleGuide()
+      if (c) {
+        // La cimaise du centre se contourne par ses extrémités
+        if (g.z > Z_SEP !== c.z > Z_SEP && Math.abs(g.z - Z_SEP) > 0.4 && Math.abs(g.x) < 4.4) c = { x: (g.x < 0 ? -1 : 1) * 5.3, z: Z_SEP, etape: true }
+        const dx = c.x - g.x
+        const dz = c.z - g.z
+        const d = Math.hypot(dx, dz)
+        if (d > 22) {
+          // Trop loin (téléportation du visiteur via le plan) : il réapparaît à destination
+          g.x = c.x
+          g.z = c.z
+        } else if (d > 0.25) {
+          g.suit = !c.regard || d > 0.6
+          const vitesse = d > 7 ? 4 : 1.7
+          const pas = Math.min(d, vitesse * dt)
+          const nx = g.x + (dx / d) * pas
+          const nz = g.z + (dz / d) * pas
+          const avant = [g.x, g.z]
+          if (libreGuide(nx, nz)) [g.x, g.z] = [nx, nz]
+          else if (libreGuide(nx, g.z)) g.x = nx
+          else if (libreGuide(g.x, nz)) g.z = nz
+          const bouge = Math.hypot(g.x - avant[0], g.z - avant[1]) > 1e-4
+          g.allure += ((bouge ? Math.min(1, vitesse / 1.7) : 0) - g.allure) * Math.min(1, dt * 8)
+          if (bouge) g.cap = versAngle(g.cap, Math.atan2(dx, dz))
+        } else {
+          g.suit = false
+          g.allure += (0 - g.allure) * Math.min(1, dt * 8)
+        }
+      } else g.allure += (0 - g.allure) * Math.min(1, dt * 8)
+    }
+    // À l'arrêt, il se tourne vers le visiteur
+    if (g.allure < 0.3) g.cap = versAngle(g.cap, Math.atan2(v.x - g.x, v.z - g.z))
+    guide.rotation.y += (versAngle(guide.rotation.y, g.cap) - guide.rotation.y) * Math.min(1, dt * 5)
+    guide.position.set(g.x, 0, g.z)
+    agent.animer(t, 0, g.allure, dt)
+  }
 
   function boucle() {
     const dt = Math.min(0.05, horloge.getDelta())
@@ -329,12 +411,19 @@ export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, o
         devantAile = aile
         onAile?.(aile)
       }
+      // On franchit la porte de l'aile en marchant : la page de l'aile prend le relais (fondu)
+      if (!dansAile && v.z < -P + 1.7 && Math.abs(v.x) < 1.3) {
+        dansAile = true
+        touches.clear()
+        onEntrerAile?.()
+      } else if (dansAile && v.z > -P + 2.2) dansAile = false
       const gal = galerieDe(v.z)
       if (gal !== galerieActuelle) {
         galerieActuelle = gal
         onGalerie?.(gal)
       }
     }
+    animerGuide(t, dt)
     const balance = Math.sin(marche) * 0.025
     camera.position.set(v.x, OEIL + balance + Math.sin(t * 0.8) * 0.006, v.z)
     dir.set(-Math.sin(v.yaw) * Math.cos(v.pitch), Math.sin(v.pitch), -Math.cos(v.yaw) * Math.cos(v.pitch))
@@ -446,7 +535,7 @@ export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, o
     appui = null
     if (glisse) return
     const cible = viser(e)
-    if (cible.aile) allerA(0, -P + 4.6, 0, 0.06)
+    if (cible.aile) allerA(0, -P + 1.2, 0, 0.06)
     else if (cible.tableau !== undefined) allerTableau(cible.tableau, () => onTableau?.(cible.tableau))
     else if (cible.sol) {
       const [x, z] = borner(cible.sol.x, cible.sol.z)
@@ -537,13 +626,15 @@ export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, o
       diffuse.intensity = 1.9
       for (const l of [].concat(entree.lumieres)) l.intensity = 0
       Object.assign(v, { x: 0, z: -P + 2.4, yaw: Math.PI, pitch: 0 })
+      Object.assign(g, { x: 1.9, z: -P + 6.2, cap: Math.PI })
+      dansAile = true // il faut s'éloigner de la porte avant de pouvoir la refranchir
       changerPhase('salle')
       galerieActuelle = 2
       onGalerie?.(2)
     },
-    /** Se rend devant la porte de l'aile. */
+    /** Franchit la porte de l'aile (le passage déclenche onEntrerAile). */
     allerAile() {
-      if (phase === 'salle') allerA(0, -P + 4.6, 0, 0.06)
+      if (phase === 'salle') allerA(0, -P + 1.2, 0, 0.06)
     },
     /** Revient au centre de l'allée, un peu en retrait du tableau, regard vers le fond. */
     reculer() {
@@ -575,6 +666,7 @@ export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, o
       window.removeEventListener('blur', surFlou)
       window.removeEventListener('resize', surTaille)
       for (const o of aJeter) o.dispose?.()
+      liberer(guide)
       composeur?.dispose()
       scene.environment?.dispose()
       rendu.dispose()

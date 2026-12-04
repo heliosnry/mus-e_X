@@ -5,6 +5,7 @@ import { useBanque } from '../banque/contexte.js'
 import TcgCard from '../components/TcgCard.jsx'
 import { GAINS, JEUX, ecrireProgression, lireProgression } from '../musee3d/jeux/index.js'
 import { jouer } from '../son/sons.js'
+import { AGENT } from '../musee3d/pieces.js'
 import '../styles/musee3d.css'
 
 /** Plan de l'étage (mêmes règles de placement que la scène 3D, sans charger Three.js). */
@@ -16,6 +17,10 @@ function emplacement(i) {
   return { cote, x: cote * (PLAN.L / 2 - 0.06), z: (g ? PLAN.SEP - 5 : -5) - Math.floor(k / 2) * 5.2 }
 }
 const GALERIES = MUSEE.galeries
+
+/** Monnaie (Éclats), album et salon : masqués dans l'expérience musée (le code reste branché,
+ *  les gains sont toujours enregistrés). Repasser à true pour les réafficher. */
+const AVEC_MONNAIE = false
 
 export default function Musee3D() {
   const banque = useBanque()
@@ -36,8 +41,11 @@ export default function Musee3D() {
   const [pieces, setPieces] = useState(null) // petite animation « +20 Éclats »
   const [quiz, setQuiz] = useState(null) // numéro de la galerie dont on passe le quiz
   const [aile, setAile] = useState(false) // devant la porte de l'Aile des contrefaçons
+  const [accueilVu, setAccueilVu] = useState(false) // le guide a fini ses présentations
+  const [sortie, setSortie] = useState(false) // fondu avant de passer dans l'aile
   const navigate = useNavigate()
   const depuisAile = useRef(params.get('depuis') === 'aile') // lu une fois, à la création de la scène
+  const [retourAile] = useState(() => params.get('depuis') === 'aile')
 
   /* Création de la scène 3D (une fois les polices chargées pour les cartels). */
   useEffect(() => {
@@ -51,10 +59,14 @@ export default function Musee3D() {
           oeuvres: INVENTIONS,
           onPhase: setPhase,
           onSurvol: setSurvol,
-          onProche: setProche,
+          onProche: (i) => {
+            setProche(i)
+            if (i !== null) setAccueilVu(true)
+          },
           onGalerie: setGalerie,
           onTableau: (i) => actions.current.tableau?.(i),
           onAile: setAile,
+          onEntrerAile: () => actions.current.entrerAile?.(),
         })
         setPhase('porte')
         // Retour du labyrinthe : on réapparaît devant la porte de l'aile, sans repasser l'entrée
@@ -122,8 +134,14 @@ export default function Musee3D() {
     jouer('jackpot')
   }
 
+  /* Passage dans l'aile : on franchit la porte en marchant, fondu, puis la page de l'aile. */
+  const entrerAile = () => {
+    if (sortie) return
+    setSortie(true)
+    setTimeout(() => navigate('/labyrinthe'), 450)
+  }
   useEffect(() => {
-    actions.current = { tableau: (i) => setProche(i) }
+    actions.current = { tableau: (i) => setProche(i), entrerAile }
   })
 
   /* Clavier : Échap ferme, Entrée lit le cartel, J lance le jeu, M ouvre le plan. */
@@ -175,6 +193,7 @@ export default function Musee3D() {
   const jeuProche = oeuvreProche && JEUX[oeuvreProche.id]
   const gal = GALERIES[galerie - 1]
   const modal = cartel !== null || jeu !== null || plan || quiz !== null
+  const repliques = repliquesGuide({ proche, aile, accueilVu, depuisAile: retourAile })
   const lusGalerie = gal ? oeuvresGalerie(galerie).filter((o) => progression.lus.includes(o.id)).length : 0
 
   return (
@@ -186,7 +205,7 @@ export default function Musee3D() {
 
       <header className="musee3d__entete">
         <span className="musee3d__marque">Musée des Réussites de l’Humanité</span>
-        <nav aria-label="Autres espaces">
+        {AVEC_MONNAIE && <nav aria-label="Autres espaces">
           <span className="verre musee3d__solde" aria-live="polite" title="Éclats de Mémoire">
             <span className="musee3d__piece" aria-hidden="true" /> {banque.solde.toLocaleString('fr-FR')}
             {pieces && (
@@ -201,7 +220,7 @@ export default function Musee3D() {
           <Link to="/salon" className="verre">
             Salon →
           </Link>
-        </nav>
+        </nav>}
       </header>
 
       {phase === 'chargement' && <p className="musee3d__chargement">Ouverture des portes du musée…</p>}
@@ -247,14 +266,14 @@ export default function Musee3D() {
               </span>
               <span aria-hidden="true" />
               <button type="button" onClick={() => ouvrirCartel(proche)}>
-                Lire le cartel{!progression.lus.includes(oeuvreProche.id) && <b className="musee3d__prime">+{GAINS.lecture}</b>}
+                Lire le cartel{AVEC_MONNAIE && !progression.lus.includes(oeuvreProche.id) && <b className="musee3d__prime">+{GAINS.lecture}</b>}
               </button>
               {jeuProche && (
                 <>
                   <span aria-hidden="true" />
                   <button type="button" className="musee3d__jouer" onClick={() => setJeu(proche)}>
                     🎮 {jeuProche.nom}
-                    <b className="musee3d__prime">{progression.gagnes.includes(oeuvreProche.id) ? `+${GAINS.victoire}` : `+${GAINS.premiereVictoire} + carte`}</b>
+                    {AVEC_MONNAIE && <b className="musee3d__prime">{progression.gagnes.includes(oeuvreProche.id) ? `+${GAINS.victoire}` : `+${GAINS.premiereVictoire} + carte`}</b>}
                   </button>
                 </>
               )}
@@ -266,7 +285,7 @@ export default function Musee3D() {
                 <cite>Aile des contrefaçons</cite>
               </span>
               <span aria-hidden="true" />
-              <button type="button" className="musee3d__jouer" onClick={() => navigate('/labyrinthe')}>
+              <button type="button" className="musee3d__jouer" onClick={() => api.current?.allerAile()}>
                 Entrer dans l’aile →
               </button>
             </nav>
@@ -275,14 +294,14 @@ export default function Musee3D() {
             <button type="button" className="verre" onClick={() => setPlan(true)}>
               ◫ Plan
             </button>
-            <button type="button" className="verre" onClick={() => (aile ? navigate('/labyrinthe') : api.current?.allerAile())} title="La porte au fond de la Galerie II">
+            <button type="button" className="verre" onClick={() => api.current?.allerAile()} title="La porte au fond de la Galerie II">
               🗝 Aile des contrefaçons
             </button>
             {gal &&
               (quizOuvert(galerie) ? (
                 <button type="button" className="verre musee3d__quiz-btn" onClick={() => setQuiz(galerie)}>
                   🏛 Quiz de la galerie
-                  {!progression.quiz.includes(galerie) && <b className="musee3d__prime">+{MUSEE.recompenses.quiz_salle}</b>}
+                  {AVEC_MONNAIE && !progression.quiz.includes(galerie) && <b className="musee3d__prime">+{MUSEE.recompenses.quiz_salle}</b>}
                 </button>
               ) : (
                 <span className="verre musee3d__quiz-btn musee3d__quiz-btn--ferme" title="Lis tous les cartels de cette galerie pour débloquer son quiz">
@@ -307,6 +326,9 @@ export default function Musee3D() {
         </>
       )}
 
+      {phase === 'salle' && !modal && <BulleGuide key={repliques.key} lignes={repliques.lignes} cartel={repliques.cartel} accueil={repliques.accueil} fini={() => setAccueilVu(true)} lire={() => proche !== null && ouvrirCartel(proche)} />}
+      <div className={`fondu${sortie ? ' fondu--sortie' : retourAile ? ' fondu--retour' : ' fondu--rien'}`} aria-hidden="true" />
+
       {plan && (
         <Plan
           api={api}
@@ -325,17 +347,77 @@ export default function Musee3D() {
   )
 }
 
+/* -------------------------------------------------- Guide (bulle) --- */
+/** Ce que dit l'Agent 00-Info selon l'endroit : briefing du tableau regardé (tiré de son
+ *  cartel), porte de l'aile, ou présentations à l'arrivée. */
+function repliquesGuide({ proche, aile, accueilVu, depuisAile }) {
+  const m = AGENT.musee
+  if (proche !== null) {
+    const o = INVENTIONS[proche]
+    const intro = m.briefing[proche % m.briefing.length].replace('{n}', o.numero ?? proche + 1)
+    const lignes = [`${intro} «\u00a0${o.title}\u00a0», ${o.origine}, ${o.horizon ?? o.year}.`, o.description, m.futur + o.projection_2046]
+    if (JEUX[o.id]) lignes.push(m.defi)
+    return { key: `t${proche}`, lignes, cartel: true }
+  }
+  if (!accueilVu && depuisAile) return { key: 'accueil', lignes: [m.retour], accueil: true }
+  if (aile) return { key: 'aile', lignes: [m.aile] }
+  if (!accueilVu) return { key: 'accueil', lignes: depuisAile ? [m.retour] : m.accueil, accueil: true }
+  return { key: 'rien', lignes: [] }
+}
+
+function BulleGuide({ lignes, cartel, accueil, fini, lire }) {
+  const [rang, setRang] = useState(0)
+  const [ferme, setFerme] = useState(false)
+  if (ferme || !lignes.length) return null
+  const dernier = rang >= lignes.length - 1
+  return (
+    <aside className="bulle-guide verre-panneau" aria-live="polite" aria-label={`${AGENT.nom} vous parle`}>
+      <p className="bulle-guide__nom">
+        <span className="bulle-guide__pastille" aria-hidden="true" />
+        {AGENT.nom}
+        <button type="button" className="verre-fermer" onClick={() => (setFerme(true), accueil && fini())} aria-label="Faire taire le guide">
+          ×
+        </button>
+      </p>
+      <p className="bulle-guide__texte" key={rang}>
+        {lignes[rang]}
+      </p>
+      <div className="bulle-guide__actions">
+        {!dernier ? (
+          <button type="button" className="verre-bouton verre-bouton--petit" onClick={() => setRang((r) => r + 1)}>
+            Suite <span aria-hidden="true">→</span>
+          </button>
+        ) : accueil ? (
+          <button type="button" className="verre-bouton verre-bouton--petit" onClick={() => (setFerme(true), fini())}>
+            Allons-y
+          </button>
+        ) : null}
+        {cartel && (
+          <button type="button" className="verre-bouton verre-bouton--petit verre-bouton--discret" onClick={lire}>
+            Lire le cartel
+          </button>
+        )}
+        <span className="bulle-guide__compte">
+          {rang + 1}/{lignes.length}
+        </span>
+      </div>
+    </aside>
+  )
+}
+
 /* ------------------------------------------------------------- Cartel --- */
 function Cartel({ oeuvre, possede, fermer, jouer: lancerJeu }) {
   const bouton = useRef(null)
   useEffect(() => bouton.current?.focus(), [])
   return (
     <div className="musee3d__voile" onClick={fermer}>
-      <article className="musee3d__cartel musee3d__cartel--carte" role="dialog" aria-modal="true" aria-labelledby="cartel-titre" onClick={(e) => e.stopPropagation()}>
-        <div className="musee3d__cartel-carte">
-          <TcgCard card={oeuvre} numero={oeuvre.numero} locked={!possede} />
-          <p className="musee3d__cartel-note">{possede ? 'Cette carte est dans ton album.' : 'Carte pas encore dans ton album.'}</p>
-        </div>
+      <article className={`musee3d__cartel${AVEC_MONNAIE ? ' musee3d__cartel--carte' : ''}`} role="dialog" aria-modal="true" aria-labelledby="cartel-titre" onClick={(e) => e.stopPropagation()}>
+        {AVEC_MONNAIE && (
+          <div className="musee3d__cartel-carte">
+            <TcgCard card={oeuvre} numero={oeuvre.numero} locked={!possede} />
+            <p className="musee3d__cartel-note">{possede ? 'Cette carte est dans ton album.' : 'Carte pas encore dans ton album.'}</p>
+          </div>
+        )}
         <div>
           {/* Ordre d'un cartel de musée : auteur (gras), titre (italique), date et technique, puis le texte. */}
           <p className="musee3d__surtitre">{(oeuvre.galerie ?? 1) === 2 ? 'Galerie II · Innovations prospectives' : 'Galerie I · Innovations réelles'}</p>
@@ -349,7 +431,7 @@ function Cartel({ oeuvre, possede, fermer, jouer: lancerJeu }) {
           <h3>Et en 2046 ?</h3>
           <p>{oeuvre.projection_2046}</p>
           {oeuvre.secret_archive &&
-            (possede ? (
+            (possede || (!AVEC_MONNAIE && !lancerJeu) ? (
               <aside className="musee3d__archive">
                 <h3>🗝 Archive secrète</h3>
                 <p>{oeuvre.secret_archive}</p>
@@ -459,9 +541,11 @@ function QuizGalerie({ numero, oeuvres, dejaFait: dejaFaitProp, terminer, fermer
             <p>
               {reussi
                 ? dejaFait
-                  ? 'Toujours incollable. La prime du quiz a déjà été versée pour cette galerie.'
-                  : `Bravo, tu as bien visité la galerie : +${MUSEE.recompenses.quiz_salle} Éclats.`
-                : 'Il faut un sans-faute pour la prime. Relis les cartels et retente ta chance.'}
+                  ? 'Toujours incollable. Tu connais cette galerie par cœur.'
+                  : AVEC_MONNAIE
+                    ? `Bravo, tu as bien visité la galerie : +${MUSEE.recompenses.quiz_salle} Éclats.`
+                    : 'Bravo, tu as bien visité la galerie : sans-faute !'
+                : 'Il faut un sans-faute. Relis les cartels et retente ta chance.'}
             </p>
             <div className="musee3d__cartel-actions">
               {!reussi && (
@@ -505,9 +589,9 @@ function FenetreJeu({ oeuvre, dejaGagne, terminer, fermer }) {
           <div className="mj__regles">
             <p className="mj__ref">🎬 {def.reference}</p>
             <p>{def.consigne}</p>
-            <p className="mj__prime">
+            {AVEC_MONNAIE && <p className="mj__prime">
               Récompense : {dejaGagne ? `${GAINS.victoire} Éclats (revanche)` : `${GAINS.premiereVictoire} Éclats + la carte « ${oeuvre.title} » dans ton album`}
-            </p>
+            </p>}
             <button ref={bouton} type="button" className="mj-bouton mj-bouton--gros" onClick={() => setEtat('jeu')}>
               Lancer le défi
             </button>
@@ -527,7 +611,11 @@ function FenetreJeu({ oeuvre, dejaGagne, terminer, fermer }) {
             {resultat.gagne ? (
               <>
                 <p className="mj__victoire">🏆 Défi réussi !</p>
-                <p>{resultat.premiere ? `+${GAINS.premiereVictoire} Éclats, et la carte « ${oeuvre.title} » rejoint ton album.` : `+${GAINS.victoire} Éclats.`}</p>
+                {AVEC_MONNAIE ? (
+                  <p>{resultat.premiere ? `+${GAINS.premiereVictoire} Éclats, et la carte « ${oeuvre.title} » rejoint ton album.` : `+${GAINS.victoire} Éclats.`}</p>
+                ) : (
+                  <p>{resultat.premiere ? 'L’archive secrète de ce tableau est désormais lisible sur son cartel.' : 'Toujours aussi fort.'}</p>
+                )}
               </>
             ) : (
               <p>Pas cette fois. Le tableau t’attend pour une revanche.</p>

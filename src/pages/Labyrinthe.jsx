@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { OEUVRES, remplir } from '../quete/oeuvres.js'
 import { Toile } from '../quete/Visuels.jsx'
-import { lireProgression, finAtteinte, debloquerFin, useCodeSecret, ECLATS_QUETE } from '../quete/outils.js'
+import { lireProgression, finAtteinte, debloquerFin, useCodeSecret } from '../quete/outils.js'
 import { CODE_SECRET } from './QueteFin.jsx'
-import { useBanque } from '../banque/contexte.js'
 import { TABLEAUX, RELIQUES, AGENT } from '../musee3d/pieces.js'
 import '../styles/labyrinthe.css'
 
@@ -43,14 +42,12 @@ export default function Labyrinthe() {
   const api = useRef(null)
   const navigate = useNavigate()
   const [pret, setPret] = useState(false)
-  const [accueil, setAccueil] = useState(true)
-  const [retour] = useState(() => lirePosition() !== null) // de retour d'une œuvre
+  const [sortie, setSortie] = useState(false) // fondu au noir avant de changer de page
   const [verrou, setVerrou] = useState(false)
   const [cible, setCible] = useState(null)
   const [fenetre, setFenetre] = useState(null) // { type, id }
   const [message, setMessage] = useState(null)
   const actions = useRef({})
-  const banque = useBanque()
   const minuteur = useRef(null)
   useEffect(() => () => clearTimeout(minuteur.current), [])
 
@@ -76,6 +73,9 @@ export default function Labyrinthe() {
         })
         if (import.meta.env.DEV) window.__labyrinthe = api.current // pilotage pendant les tests
         setPret(true)
+        // Pas d'écran d'accueil : on entre dans l'aile en marchant, l'agent salue.
+        setMessage(lirePosition() ? AGENT.retour : AGENT.entree)
+        minuteur.current = setTimeout(() => setMessage(null), 7000)
       })
     return () => {
       annule = true
@@ -84,10 +84,17 @@ export default function Labyrinthe() {
     }
   }, [])
 
-  /* La scène se fige quand une fenêtre est ouverte */
+  /* La scène se fige quand une fenêtre est ouverte (ou pendant le chargement) */
   useEffect(() => {
-    api.current?.figer(fenetre !== null || accueil)
-  }, [fenetre, accueil, pret])
+    api.current?.figer(fenetre !== null || !pret)
+  }, [fenetre, pret])
+
+  /** Change de page après un court fondu (porte de l'aile, œuvres, fin). */
+  const partir = (chemin, options) => {
+    api.current?.figer(true)
+    setSortie(true)
+    setTimeout(() => navigate(chemin, options), 450)
+  }
 
   const fermer = () => {
     setFenetre(null)
@@ -102,8 +109,7 @@ export default function Labyrinthe() {
   }
   const ouvrirFin = () => {
     sessionStorage.removeItem(CLE_POSITION)
-    api.current?.figer(true)
-    navigate('/quete/fin', { state: { depuis: 'labyrinthe' } })
+    partir('/quete/fin', { state: { depuis: 'labyrinthe' } })
   }
   // Code secret de démonstration : taper NUITDELINFO dans l'aile ouvre la dernière porte.
   useCodeSecret(CODE_SECRET, () => {
@@ -114,8 +120,7 @@ export default function Labyrinthe() {
   const agir = (c) => {
     if (c.type === 'sortie') {
       sessionStorage.removeItem(CLE_POSITION)
-      api.current?.figer(true)
-      navigate('/?depuis=aile')
+      partir('/?depuis=aile')
       return
     }
     if (c.type === 'fin') {
@@ -137,8 +142,7 @@ export default function Labyrinthe() {
       } catch {
         // stockage indisponible : on repartira du départ
       }
-      api.current?.figer(true)
-      navigate(`/quete/${c.id}`, { state: { depuis: 'labyrinthe' } })
+      partir(`/quete/${c.id}`, { state: { depuis: 'labyrinthe' } })
       return
     }
     setFenetre({ type: c.type, id: c.id })
@@ -154,14 +158,6 @@ export default function Labyrinthe() {
     window.addEventListener('keydown', echap)
     return () => window.removeEventListener('keydown', echap)
   })
-
-  const commencer = () => {
-    setAccueil(false)
-    setTimeout(() => {
-      api.current?.figer(false)
-      if (window.matchMedia('(pointer: fine)').matches) api.current?.verrouiller()
-    }, 0)
-  }
 
   const tactile = (v) => ({
     onPointerDown: (e) => {
@@ -186,18 +182,23 @@ export default function Labyrinthe() {
       </div>
 
       <header className="laby__entete">
-        <Link to="/?depuis=aile" className="laby__verre" onClick={() => sessionStorage.removeItem(CLE_POSITION)}>
+        <Link
+          to="/?depuis=aile"
+          className="verre-bouton"
+          onClick={(e) => {
+            e.preventDefault()
+            sessionStorage.removeItem(CLE_POSITION)
+            partir('/?depuis=aile')
+          }}
+        >
           ← Musée
         </Link>
         <span className="laby__titre">Aile des contrefaçons</span>
-        <span className="laby__verre laby__solde" title="Éclats de Mémoire">
-          <span className="laby__piece" aria-hidden="true" /> {banque.solde.toLocaleString('fr-FR')}
-        </span>
       </header>
 
-      {!accueil && !fenetre && <div className={`laby__viseur${cible ? ' laby__viseur--actif' : ''}`} aria-hidden="true" />}
+      {pret && !fenetre && <div className={`laby__viseur${cible ? ' laby__viseur--actif' : ''}`} aria-hidden="true" />}
 
-      {!accueil && !fenetre && cible && (
+      {pret && !fenetre && cible && (
         <div className="laby__invite" role="status">
           <strong>{cible.titre}</strong>
           <span>
@@ -212,14 +213,14 @@ export default function Labyrinthe() {
         </p>
       )}
 
-      {!accueil && !fenetre && !verrou && pret && (
+      {pret && !fenetre && !verrou && pret && (
         <p className="laby__aide">
           <span className="laby__aide-souris">Cliquez dans la scène pour piloter à la souris · </span>
           ZQSD / flèches pour marcher · Maj pour courir · E pour interagir · Échap pour libérer la souris
         </p>
       )}
 
-      {!accueil && !fenetre && (
+      {pret && !fenetre && (
         <div className="laby__tactile" aria-hidden="true">
           <button type="button" {...tactile(1)}>▲</button>
           <button type="button" {...tactile(-1)}>▼</button>
@@ -229,33 +230,8 @@ export default function Labyrinthe() {
         </div>
       )}
 
-      {accueil && (
-        <section className="laby__accueil">
-          <div className="laby__carton">
-            <p className="laby__surtitre">Musée des Réussites de l’Humanité · aile secrète</p>
-            <h1>Aile des contrefaçons</h1>
-            <p>
-              Derrière la porte du fond de la Galerie II, un labyrinthe. Au fond des impasses, les <strong>œuvres vivantes</strong> : entrez
-              dedans pour jouer (+{ECLATS_QUETE.premiere} Éclats par première victoire). En chemin, des tableaux détournés et, dans la Rotonde, des
-              reliques sous vitrine gardées par l’<strong>Agent 00-Info</strong>. Tout au bout, une dernière porte reste scellée… tant que
-              toutes les œuvres ne sont pas tombées.
-            </p>
-            <ul className="laby__touches">
-              <li>
-                <kbd>Z</kbd>
-                <kbd>Q</kbd>
-                <kbd>S</kbd>
-                <kbd>D</kbd> ou flèches : marcher · <kbd>Maj</kbd> : courir
-              </li>
-              <li>Souris : regarder · <kbd>E</kbd> ou clic : interagir · <kbd>Échap</kbd> : libérer la souris</li>
-              <li>Sur écran tactile : glisser pour regarder, ▲ ▼ pour avancer, toucher une œuvre pour agir</li>
-            </ul>
-            <button type="button" className="laby__verre laby__verre--plein" onClick={commencer} disabled={!pret}>
-              {!pret ? 'Accrochage des tableaux…' : retour ? 'Reprendre la visite' : 'Commencer la visite'}
-            </button>
-          </div>
-        </section>
-      )}
+      {!pret && <p className="laby__chargement">Accrochage des tableaux…</p>}
+      <div className={`fondu${sortie ? ' fondu--sortie' : ''}`} aria-hidden="true" />
 
       {fenetre?.type === 'tableau' && <FicheTableau tableau={TABLEAUX.find((t) => t.id === fenetre.id)} fermer={fermer} />}
       {fenetre?.type === 'relique' && <FicheRelique relique={RELIQUES.find((r) => r.id === fenetre.id)} fermer={fermer} />}

@@ -1,0 +1,366 @@
+/* ==========================================================================
+   DA unique « verre » — panneaux, dialogues, cartels, fenêtres de jeu, écrans de fin.
+   Point de départ : le « liquid glass » d'Helios (musee3d.css, --lg-*). Partout les mêmes
+   jetons : verre fumé très flou, liseré lumineux, rayon 22 px, boutons en pilule,
+   titres en Cormorant Garamond, textes en Inter.
+
+   Les sélecteurs passent par « :root :is(…) » pour l'emporter sur les feuilles des pages
+   (chargées plus tard, à la demande) sans toucher à leur code : on habille, on ne retire rien.
+   ========================================================================== */
+
+:root {
+  --verre-fond: rgba(22, 21, 26, 0.5);
+  --verre-fond-fort: rgba(20, 19, 24, 0.74);
+  --verre-flou: blur(24px) saturate(1.7);
+  --verre-bords:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.4),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 0 18px rgba(255, 255, 255, 0.05);
+  --verre-ombre: 0 24px 70px rgba(0, 0, 0, 0.35);
+  --verre-rayon: 22px;
+  --verre-texte: #f6f2ea;
+  --verre-doux: rgba(246, 242, 234, 0.7);
+  --verre-filet: rgba(255, 255, 255, 0.16);
+  --verre-or: #e6c77e;
+  --verre-serif: 'Cormorant Garamond', Georgia, serif;
+  --verre-sans: Inter, system-ui, sans-serif;
+  /* Bouton « goutte » (même recette que le liquid glass d'Helios, sur fond sombre) */
+  --goutte-fond: rgba(255, 255, 255, 0.14);
+  --goutte-survol: rgba(255, 255, 255, 0.24);
+  --goutte-bords:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.7),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+/* ------------------------------------------------------------- Panneaux --- */
+:root
+  :is(
+    .verre-panneau,
+    .musee3d__cartel,
+    .musee3d__plan,
+    .musee3d__quiz,
+    .mj,
+    .laby__fiche,
+    .laby__dialogue,
+    .laby__message,
+    .laby__invite,
+    .dialogue__bulle,
+    .resultat
+  ) {
+  background: var(--verre-fond-fort);
+  backdrop-filter: var(--verre-flou);
+  -webkit-backdrop-filter: var(--verre-flou);
+  border: 0;
+  border-radius: var(--verre-rayon);
+  box-shadow: var(--verre-bords), var(--verre-ombre);
+  color: var(--verre-texte);
+  font-family: var(--verre-sans);
+}
+:root .dialogue__bulle::before {
+  display: none;
+}
+
+/* Voiles derrière les fenêtres : on garde la scène visible, floutée */
+:root :is(.musee3d__voile, .laby__voile) {
+  background: rgba(12, 11, 16, 0.3);
+  backdrop-filter: blur(8px) saturate(1.2);
+  -webkit-backdrop-filter: blur(8px) saturate(1.2);
+}
+
+/* Titres : la serif du musée partout */
+:root :is(.musee3d__cartel h2, .musee3d__plan h2, .musee3d__quiz h2, .mj h2, .laby__cartel h2, .plein-ecran h1, .resultat__score) {
+  font-family: var(--verre-serif);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--verre-texte);
+}
+:root :is(.musee3d__cartel h3, .musee3d__quiz h3) {
+  color: var(--verre-or);
+}
+
+/* Surtitres : capitales espacées dorées */
+:root :is(.musee3d__surtitre, .mj__surtitre, .laby__surtitre, .resultat__verdict, .surtitre, .bulle-guide__nom) {
+  font: 600 0.72rem/1.4 var(--verre-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--verre-or);
+}
+
+/* Cartel du musée (papier → verre) */
+:root .musee3d__cartel :is(p, .musee3d__auteur, h2, h3, cite, li) {
+  color: inherit;
+}
+:root .musee3d__cartel :is(.musee3d__date, .musee3d__credit, .musee3d__cartel-note),
+:root .musee3d__plan :is(small, .musee3d__plan-etat) {
+  color: var(--verre-doux);
+}
+:root .musee3d__cartel .musee3d__filet {
+  border-color: var(--verre-filet);
+  background: var(--verre-filet);
+}
+:root .musee3d__archive {
+  background: rgba(255, 255, 255, 0.06);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--verre-filet);
+  color: var(--verre-texte);
+}
+:root .musee3d__plan :is(header, h2, cite, button) {
+  color: var(--verre-texte);
+}
+:root .musee3d__plan-liste button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+:root .musee3d__plan-svg {
+  border-radius: 12px;
+}
+
+/* Cartel du labyrinthe (papier → verre) */
+:root .laby__cartel {
+  background: transparent;
+  color: var(--verre-texte);
+}
+:root .laby__cartel :is(.laby__technique, .laby__inspire, .laby__date) {
+  color: var(--verre-doux);
+  border-color: var(--verre-filet);
+}
+:root .laby__toile,
+:root .laby__inspecteur {
+  background: radial-gradient(ellipse at 50% 35%, rgba(255, 255, 255, 0.08), transparent 75%);
+}
+:root .laby__portrait {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Quiz du musée */
+:root .musee3d__quiz-options button {
+  color: var(--verre-texte);
+  text-shadow: none;
+}
+
+/* ---------------------------------------------------------------- Boutons --- */
+:root
+  :is(
+    .verre-bouton,
+    .plein-ecran .btn,
+    .laby .btn,
+    .mj-bouton,
+    .laby__verre,
+    .musee3d__cartel .musee3d__principal,
+    .musee3d__quiz .musee3d__principal
+  ) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1.35rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--goutte-fond);
+  backdrop-filter: blur(10px) saturate(1.9);
+  -webkit-backdrop-filter: blur(10px) saturate(1.9);
+  box-shadow: var(--goutte-bords), 0 6px 18px rgba(0, 0, 0, 0.18);
+  color: var(--verre-texte);
+  font: 500 0.9rem/1.2 var(--verre-sans);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  text-shadow: none;
+  cursor: pointer;
+  transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+:root :is(.verre-bouton, .plein-ecran .btn, .laby .btn, .mj-bouton, .laby__verre, .musee3d__cartel .musee3d__principal, .musee3d__quiz .musee3d__principal):hover:not(:disabled) {
+  background: var(--goutte-survol);
+  transform: scale(1.03);
+  box-shadow: var(--goutte-bords), 0 10px 28px rgba(0, 0, 0, 0.24);
+}
+:root :is(.verre-bouton, .plein-ecran .btn, .laby .btn, .mj-bouton, .laby__verre, .musee3d__principal):active:not(:disabled) {
+  transform: scale(0.97);
+}
+:root :is(.verre-bouton, .plein-ecran .btn, .laby .btn, .mj-bouton, .laby__verre):disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Principal : goutte claire, texte encre */
+:root
+  :is(
+    .verre-bouton--plein,
+    .plein-ecran .btn--plein,
+    .laby__verre--plein,
+    .mj-bouton--gros,
+    .musee3d__cartel .musee3d__principal:not(.musee3d__principal--fantome),
+    .musee3d__quiz .musee3d__principal:not(.musee3d__principal--fantome)
+  ) {
+  background: rgba(255, 255, 255, 0.9);
+  color: #141414;
+}
+:root :is(.verre-bouton--plein, .plein-ecran .btn--plein, .laby__verre--plein, .mj-bouton--gros, .musee3d__cartel .musee3d__principal:not(.musee3d__principal--fantome), .musee3d__quiz .musee3d__principal:not(.musee3d__principal--fantome)):hover:not(:disabled) {
+  background: #ffffff;
+}
+
+/* Discret : simple liseré */
+:root :is(.verre-bouton--discret, .plein-ecran .btn--fantome, .plein-ecran .btn--lien, .laby__verre--discret, .mj-bouton--fantome, .musee3d .musee3d__cartel .musee3d__principal--fantome, .musee3d .musee3d__quiz .musee3d__principal--fantome) {
+  background: transparent;
+  color: var(--verre-texte);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+:root .verre-bouton--petit {
+  padding: 0.45rem 0.95rem;
+  font-size: 0.82rem;
+}
+:root .musee3d .musee3d__cartel .musee3d__principal::before {
+  opacity: 0.25;
+}
+
+/* Fermer (×) : goutte ronde */
+:root :is(.verre-fermer, .mj__fermer, .mj .mj__fermer) {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--goutte-fond);
+  box-shadow: var(--goutte-bords);
+  color: var(--verre-texte);
+  font: 400 1.2rem/1 var(--verre-sans);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+:root :is(.verre-fermer, .mj__fermer):hover {
+  background: var(--goutte-survol);
+}
+
+/* ------------------------------------------------- Pages plein écran --- */
+.plein-ecran {
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -10%, rgba(230, 199, 126, 0.12), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 90% 110%, rgba(120, 110, 160, 0.14), transparent 70%),
+    #111015;
+  color: var(--verre-texte);
+}
+.plein-ecran .quete__fil a {
+  color: var(--verre-texte);
+}
+
+/* ------------------------------------------------- Bulle du guide 3D --- */
+.bulle-guide {
+  position: absolute;
+  z-index: 4;
+  top: 5.4rem;
+  right: 1.6rem;
+  width: min(390px, calc(100% - 3.2rem));
+  padding: 0.95rem 1.1rem 0.9rem;
+  animation: bulle-apparait 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  user-select: text;
+}
+.bulle-guide__nom {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.55rem;
+}
+.bulle-guide__nom .verre-fermer {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  font-size: 1rem;
+}
+.bulle-guide__pastille {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #7affa6;
+  box-shadow: 0 0 0 3px rgba(122, 255, 166, 0.2);
+  animation: pastille 1.8s ease-in-out infinite;
+}
+.bulle-guide__texte {
+  margin: 0;
+  font: 400 1rem/1.55 var(--verre-sans);
+  animation: bulle-texte 0.3s ease both;
+}
+.bulle-guide__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+.bulle-guide__compte {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--verre-doux);
+  font-variant-numeric: tabular-nums;
+}
+@keyframes bulle-apparait {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+}
+@keyframes bulle-texte {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes pastille {
+  50% {
+    box-shadow: 0 0 0 6px rgba(122, 255, 166, 0);
+  }
+}
+@media (max-width: 640px) {
+  .bulle-guide {
+    top: auto;
+    bottom: 8.5rem;
+    left: 0.8rem;
+    right: 0.8rem;
+    width: auto;
+  }
+}
+
+/* ------------------------------------------- Fondu entre musée et aile --- */
+.fondu {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #0b0a0d;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+  animation: fondu-ouvre 0.9s ease 0.1s both;
+}
+.fondu--rien {
+  animation: none;
+}
+.fondu--retour {
+  animation-duration: 1.2s;
+  animation-delay: 0.4s;
+}
+.fondu--sortie {
+  animation: none;
+  opacity: 1;
+}
+@keyframes fondu-ouvre {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fondu {
+    animation: none;
+    transition: none;
+  }
+  .bulle-guide,
+  .bulle-guide__texte {
+    animation: none;
+  }
+}

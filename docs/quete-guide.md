@@ -139,6 +139,23 @@ projecteurs et dalles lumineuses au plafond.
 - **Commandes** : ZQSD / WASD ou flèches, Maj pour courir, souris capturée au clic, `E` pour
   interagir ; sur écran tactile, glisser pour regarder, ▲ ▼ et « Agir ».
 
+## Musée épuré : guide 3D, passage vers l'aile, DA verre
+
+- **Sans menu ni monnaie** : le musée se suffit à lui-même. Le solde d'Éclats, les liens
+  Album / Salon et les primes sont masqués (`AVEC_MONNAIE = false` dans `Musee3D.jsx` : le
+  code d'Helios reste branché, les gains sont toujours enregistrés). La quête (`/quete…`)
+  est sortie du `Layout` : plein écran, sans barre de navigation.
+- **Guide 3D unique** : l'Agent 00-Info (`agent.js`, désormais avec hanches et marche)
+  attend le visiteur dans la Galerie I puis l'accompagne (`scene.js`) : il se poste à côté
+  du tableau regardé, devant la porte de l'aile, ou marche quelques pas devant. Sa bulle en
+  verre raconte chaque œuvre à partir de son cartel (description, « Et en 2046 ? », défi).
+- **Passage vers l'aile** : on franchit la double porte du fond de la Galerie II en
+  marchant, un fondu enchaîne sur l'aile (plus d'écran d'accueil). Choix : deux pages
+  plutôt qu'une seule scène, pour ne pas charger les deux mondes 3D en même temps.
+- **DA verre** (`src/styles/verre.css`) : mêmes panneaux fumés, flous, rayons, boutons en
+  pilule et titres en Cormorant Garamond pour les cartels, la fenêtre de jeu, le plan, le
+  quiz, les dialogues, les fiches de l'aile, les résultats et la Nuit Blanche.
+
 ## Ce qui reste pour plus tard
 
 - La page de chaque œuvre dans le musée (cartel complet, zoom sur la toile).

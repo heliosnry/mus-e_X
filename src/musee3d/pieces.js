@@ -126,11 +126,27 @@ export const RELIQUES = [
  *  Personnage original : aucun acteur, nom ou logo repris. */
 export const AGENT = {
   nom: 'Agent 00-Info',
-  role: 'Guide du labyrinthe, au service d’Ada',
+  role: 'Guide du musée et de son aile secrète, au service d’Ada',
+  entree: 'Je vous ai devancé : je vous attends dans la Rotonde, au centre du labyrinthe. Les œuvres vivantes dorment au fond des impasses. E pour entrer dedans.',
+  retour: 'Bon retour dans l’aile, agent. Les impasses n’ont pas bougé. Moi non plus.',
+  /** Répliques dans le musée d'Helios (il accompagne le visiteur d'un tableau à l'autre). */
+  musee: {
+    accueil: [
+      'Mon nom est Info. Agent Zéro-Zéro-Info. Je serai votre guide.',
+      'Bienvenue au Musée des Réussites de l’Humanité : vingt inventions, deux galeries. Approchez-vous d’un tableau, je vous fais le briefing.',
+      'Et tout au fond de la Galerie II, une double porte mène à une aile que le musée préfère taire. Nous y viendrons.',
+    ],
+    retour: 'Revenu de l’aile secrète, et en un seul morceau. Le musée vous attendait.',
+    aile: 'Voici la porte de l’Aile des contrefaçons. Avancez, elle s’ouvre toute seule. Je vous rejoins à l’intérieur.',
+    // Accroches en tête de chaque briefing (tirées dans l'ordre des tableaux)
+    briefing: ['Dossier n° {n}.', 'Pièce à conviction n° {n}.', 'Rapport n° {n}, classé «\u00a0à voir absolument\u00a0».', 'Fiche n° {n}, lue et approuvée.'],
+    futur: 'Et en 2046 ? Mes sources disent ceci : ',
+    defi: 'Ce tableau cache un défi. Réussissez-le et son archive secrète s’ouvre.',
+  },
   accueil: [
     'Mon nom est Info. Agent Zéro-Zéro-Info.',
     'Là-haut, le Musée des Réussites de l’Humanité expose les vraies inventions. Ici, c’est son aile secrète : les contrefaçons. Toutes garanties 100 % pas officielles. Ada, la conservatrice, m’a chargé de vous y guider.',
-    'Les toiles vivantes dorment au fond des impasses, dans leurs cadres dorés : appuyez sur E et entrez dedans. Chaque première victoire rapporte des Éclats, comme dans le musée. Et quand elles seront toutes tombées, la dernière porte, tout au bout, s’ouvrira.',
+    'Les toiles vivantes dorment au fond des impasses, dans leurs cadres dorés : appuyez sur E et entrez dedans. Quand elles seront toutes tombées, la dernière porte, tout au bout, s’ouvrira.',
   ],
   choix: [
     {

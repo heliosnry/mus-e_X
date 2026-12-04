@@ -415,3 +415,16 @@
 .laby__auteur { font-weight: 600; font-size: 0.95rem; }
 .laby__date { color: #6a6153; font-size: 0.875rem; }
 .laby__filet { border: 0; border-top: 1px solid #d8d0bf; margin: 0.4rem 0; }
+
+/* Chargement (l'écran d'accueil a disparu : on entre dans l'aile en marchant) */
+.laby__chargement {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.4rem;
+  font-style: italic;
+  color: #e9e1cf;
+}

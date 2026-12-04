@@ -45,6 +45,10 @@ export default function App() {
           </Suspense>
         }
       />
+      {/* Quête des œuvres vivantes : plein écran, sans menu ni monnaie (on y arrive depuis l'aile du musée) */}
+      <Route path="quete" element={<Suspense fallback={<div className="plein-ecran" />}><div className="plein-ecran"><Quete /></div></Suspense>} />
+      <Route path="quete/fin" element={<Suspense fallback={<div className="plein-ecran" />}><div className="plein-ecran"><QueteFin /></div></Suspense>} />
+      <Route path="quete/:id" element={<Suspense fallback={<div className="plein-ecran" />}><div className="plein-ecran"><QueteOeuvre /></div></Suspense>} />
       <Route path="musee/*" element={<Navigate to="/" replace />} />
       <Route element={<Layout />}>
         <Route path="charte" element={<Charte />} />
@@ -55,9 +59,6 @@ export default function App() {
         <Route path="salon/brevets" element={<BatailleBrevets />} />
         <Route path="salon/gigawatts" element={<Gigawatts />} />
         <Route path="salon/mines" element={<Mines />} />
-        <Route path="quete" element={<Suspense fallback={null}><Quete /></Suspense>} />
-        <Route path="quete/fin" element={<Suspense fallback={null}><QueteFin /></Suspense>} />
-        <Route path="quete/:id" element={<Suspense fallback={null}><QueteOeuvre /></Suspense>} />
         <Route path="atelier" element={<Atelier />} />
         <Route path="profil" element={<Profil />} />
         <Route path="coulisses" element={<Coulisses />} />
