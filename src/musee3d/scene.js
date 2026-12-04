@@ -8,22 +8,37 @@
  */
 import * as THREE from 'three'
 import gsap from 'gsap'
-import {
-  textureParquet,
-  texturePlatre,
-  textureChene,
-  textureGranit,
-  textureTableau,
-  textureCartel,
-  textureTitreEtage,
-} from './textures.js'
+import { textureTableau, textureCartel } from './textures.js'
 import { construireEntree } from './entree.js'
+import { construireSalle } from './salle.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
+
+/** Effet « objectif photo » appliqué en dernier : aberration chromatique sur les bords,
+ *  vignettage doux et grain argentique qui change à chaque image. */
+const OBJECTIF = {
+  uniforms: { tDiffuse: { value: null }, temps: { value: 0 }, grain: { value: 0.055 }, aberration: { value: 0.0022 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float temps; uniform float grain; uniform float aberration; varying vec2 vUv;
+    float bruit(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + temps * 43.1) * 43758.5453); }
+    void main(){
+      vec2 d = vUv - 0.5;
+      float r2 = dot(d, d);
+      vec2 decal = d * r2 * aberration * 4.0;
+      vec3 c = vec3(texture2D(tDiffuse, vUv + decal).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - decal).b);
+      c *= 1.0 - smoothstep(0.18, 0.75, r2) * 0.32;
+      float n = bruit(vUv * 1000.0) - 0.5;
+      float lum = dot(c, vec3(0.299, 0.587, 0.114));
+      c += n * grain * (1.0 - lum * 0.6);
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+}
 
 /* Dimensions de la salle (mètres). L'entrée est en z = 0, la salle s'étend vers -z. */
 const L = 14 // largeur
@@ -79,6 +94,7 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
      Désactivé sur les petits écrans pour garder 60 images/s. */
   const leger = Math.min(conteneur.clientWidth, conteneur.clientHeight) < 600
   let composeur = null
+  let objectif = null
   if (!leger) {
     composeur = new EffectComposer(rendu)
     composeur.addPass(new RenderPass(scene, camera))
@@ -88,36 +104,15 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
     composeur.addPass(ao)
     composeur.addPass(new UnrealBloomPass(new THREE.Vector2(conteneur.clientWidth, conteneur.clientHeight), 0.35, 0.4, 2.5)) // seuil élevé : seules les flammes brillent
     composeur.addPass(new OutputPass())
+    objectif = new ShaderPass(OBJECTIF)
+    composeur.addPass(objectif)
   }
 
   const aJeter = [] // géométries / matériaux / textures à libérer
   const garder = (o) => (aJeter.push(o), o)
 
   /* -------------------------------------------------------- Matériaux --- */
-  const mPlatre = garder(new THREE.MeshStandardMaterial({ map: garder(texturePlatre([4, 2])), roughness: 0.92 }))
-  const mPlafond = garder(new THREE.MeshStandardMaterial({ map: garder(texturePlatre([6, 6], [246, 245, 241])), roughness: 1 }))
-  const mBlanc = garder(new THREE.MeshStandardMaterial({ color: 0xf6f4ef, roughness: 0.55 }))
-  const mParquet = garder(
-    new THREE.MeshStandardMaterial({ map: garder(textureParquet([L / 2.2, P / 2.2])), roughness: 0.38, metalness: 0.02 }),
-  )
-  const mChene = garder(new THREE.MeshStandardMaterial({ map: garder(textureChene()), roughness: 0.45, metalness: 0.05 }))
-  const mLaiton = garder(new THREE.MeshStandardMaterial({ color: 0xc9a45c, roughness: 0.28, metalness: 1 }))
-  const mGranit = garder(new THREE.MeshStandardMaterial({ map: garder(textureGranit()), roughness: 0.6 }))
-  const mMarbre = garder(new THREE.MeshStandardMaterial({ color: 0xf1eee8, roughness: 0.3 }))
-  const mBronze = garder(new THREE.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.35, metalness: 0.9 }))
   const mCadre = garder(new THREE.MeshStandardMaterial({ color: 0x2b2420, roughness: 0.5 }))
-  const mVerre = garder(new THREE.MeshBasicMaterial({ color: 0xfffaf0 }))
-  const mPoutre = garder(new THREE.MeshStandardMaterial({ color: 0xe9e7e2, roughness: 0.6 }))
-  const mCuir = garder(new THREE.MeshStandardMaterial({ color: 0x3a3330, roughness: 0.7 }))
-
-  const boite = (l, h, p, mat, x, y, z, ombre = true) => {
-    const m = new THREE.Mesh(garder(new THREE.BoxGeometry(l, h, p)), mat)
-    m.position.set(x, y, z)
-    m.castShadow = ombre
-    m.receiveShadow = true
-    scene.add(m)
-    return m
-  }
 
   /* ------------------------------------------- Entrée (façade + porte) --- */
   const fZ = 0.4 // épaisseur du mur de façade
@@ -136,58 +131,7 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
   scene.add(soleil, soleil.target)
 
   /* ------------------------------------------------- Salle étage 1 --- */
-  const solSalle = new THREE.Mesh(garder(new THREE.PlaneGeometry(L, P)), mParquet)
-  solSalle.rotation.x = -Math.PI / 2
-  solSalle.position.set(0, 0.001, -P / 2)
-  solSalle.receiveShadow = true
-  scene.add(solSalle)
-
-  const mur = (l, h, x, y, z, rotY) => {
-    const m = new THREE.Mesh(garder(new THREE.PlaneGeometry(l, h)), mPlatre)
-    m.position.set(x, y, z)
-    m.rotation.y = rotY
-    m.receiveShadow = true
-    scene.add(m)
-  }
-  mur(P, H, -L / 2, H / 2, -P / 2, Math.PI / 2) // gauche
-  mur(P, H, L / 2, H / 2, -P / 2, -Math.PI / 2) // droite
-  mur(L, H, 0, H / 2, -P, 0) // fond
-  // Revers du mur d'entrée (côté intérieur), avec l'ouverture de la porte
-  for (const s of [-1, 1]) mur((L - PORTE_L) / 2, H, s * (PORTE_L / 2 + (L - PORTE_L) / 4), H / 2, -0.001, Math.PI)
-  mur(PORTE_L, H - PORTE_H, 0, PORTE_H + (H - PORTE_H) / 2, -0.001, Math.PI)
-
-  // Plinthes et corniches blanches
-  for (const s of [-1, 1]) {
-    boite(0.04, 0.16, P, mBlanc, s * (L / 2 - 0.02), 0.08, -P / 2, false)
-    boite(0.12, 0.14, P, mBlanc, s * (L / 2 - 0.06), H - 0.07, -P / 2, false)
-  }
-  boite(L, 0.16, 0.04, mBlanc, 0, 0.08, -P + 0.02, false)
-  boite(L, 0.14, 0.12, mBlanc, 0, H - 0.07, -P + 0.06, false)
-
-  // Plafond avec verrière centrale (lumière zénithale)
-  const vX = 4.4
-  const vZ0 = -3
-  const vZ1 = -P + 3
-  const plafond = (l, p, x, z) => {
-    const m = new THREE.Mesh(garder(new THREE.PlaneGeometry(l, p)), mPlafond)
-    m.rotation.x = Math.PI / 2
-    m.position.set(x, H, z)
-    scene.add(m)
-  }
-  plafond((L - 2 * vX) / 2, P, -(vX + (L - 2 * vX) / 4), -P / 2)
-  plafond((L - 2 * vX) / 2, P, vX + (L - 2 * vX) / 4, -P / 2)
-  plafond(2 * vX, -vZ0, 0, vZ0 / 2)
-  plafond(2 * vX, P + vZ1, 0, (vZ1 - P) / 2)
-  // Puits de lumière : vitrage lumineux + quadrillage de poutrelles
-  const puitsH = 0.9
-  const vitrage = new THREE.Mesh(garder(new THREE.PlaneGeometry(2 * vX, vZ0 - vZ1)), mVerre)
-  vitrage.rotation.x = Math.PI / 2
-  vitrage.position.set(0, H + puitsH, (vZ0 + vZ1) / 2)
-  scene.add(vitrage)
-  for (const s of [-1, 1]) boite(0.05, puitsH, vZ0 - vZ1, mPoutre, s * vX, H + puitsH / 2, (vZ0 + vZ1) / 2, false)
-  for (const z of [vZ0, vZ1]) boite(2 * vX, puitsH, 0.05, mPoutre, 0, H + puitsH / 2, z, false)
-  for (let x = -vX; x <= vX + 0.01; x += vX / 3) boite(0.08, 0.14, vZ0 - vZ1, mPoutre, x, H + puitsH - 0.08, (vZ0 + vZ1) / 2, false)
-  for (let z = vZ0; z >= vZ1 - 0.01; z -= 1.5) boite(2 * vX, 0.14, 0.08, mPoutre, 0, H + puitsH - 0.08, z, false)
+  construireSalle(scene, garder, { L, P, H, PORTE_L, PORTE_H, etage })
 
   // Éclairage intérieur : ciel diffus + lumière tombant de la verrière
   // Lumière diffuse : faible dehors (ombres marquées), forte une fois dans la salle
@@ -206,43 +150,6 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
     p.position.set(0, H - 0.3, z)
     scene.add(p)
   }
-
-  // Cimaise centrale (îlot) avec le nom de l'époque
-  boite(6.4, 4.2, 0.35, mPlatre, 0, 2.1, -17.5)
-  boite(6.4, 0.14, 0.4, mBlanc, 0, 0.07, -17.5, false)
-  const titre = new THREE.Mesh(
-    garder(new THREE.PlaneGeometry(6, 3)),
-    garder(new THREE.MeshStandardMaterial({ map: garder(textureTitreEtage(etage.numero, etage.periode, etage.nom)), transparent: true })),
-  )
-  titre.position.set(0, 2.4, -17.31)
-  scene.add(titre)
-
-  // Banc central (cuir + piètement chêne)
-  boite(2.6, 0.12, 0.6, mCuir, 0, 0.46, -10)
-  for (const s of [-1, 1]) boite(0.08, 0.4, 0.5, mChene, s * 1.15, 0.2, -10)
-
-  // Socles en granit + sculptures (marbre et bronze)
-  const sculpture = (x, z, mat, graine) => {
-    boite(0.7, 1.05, 0.7, mGranit, x, 0.525, z)
-    const pts = []
-    for (let i = 0; i <= 24; i++) {
-      const t = i / 24
-      const r = 0.12 + 0.16 * Math.sin(t * Math.PI * (1.4 + graine * 0.3)) ** 2 + 0.04 * Math.cos(t * 9 + graine)
-      pts.push(new THREE.Vector2(Math.max(0.03, r), t * 1.1))
-    }
-    const s = new THREE.Mesh(garder(new THREE.LatheGeometry(pts, 48)), mat)
-    s.position.set(x, 1.05, z)
-    s.castShadow = true
-    scene.add(s)
-  }
-  sculpture(-3.6, -15, mMarbre, 1)
-  sculpture(3.6, -15, mBronze, 2)
-  sculpture(-3.6, -5, mBronze, 3)
-  sculpture(3.6, -5, mMarbre, 4)
-
-  // Porte d'ascenseur boisée au fond (préparation des autres étages)
-  boite(2.2, 3, 0.08, mChene, 0, 1.5, -P + 0.05)
-  boite(2.5, 0.18, 0.12, mLaiton, 0, 3.1, -P + 0.07, false)
 
   /* ----------------------------------------------------- Œuvres --- */
   const tableaux = []
@@ -383,6 +290,7 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFle
       const x = Math.min(conteneur.clientWidth - demi, Math.max(demi, ((projete.x + 1) / 2) * conteneur.clientWidth))
       el.style.transform = `translate(${x}px,${((1 - projete.y) / 2) * conteneur.clientHeight}px) translate(-50%, 18px)`
     }
+    if (objectif) objectif.uniforms.temps.value = t % 100
     if (composeur) composeur.render()
     else rendu.render(scene, camera)
   }

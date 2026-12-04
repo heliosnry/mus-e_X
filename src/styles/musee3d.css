@@ -426,3 +426,35 @@
   background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2), 0 10px 30px rgba(0, 0, 0, 0.22);
 }
+
+/* Grain argentique sur petit écran (sur grand écran, il est calculé par le rendu 3D) */
+@media (max-width: 600px), (max-height: 600px) {
+  .musee3d__scene::after {
+    content: '';
+    position: absolute;
+    inset: -50%;
+    pointer-events: none;
+    opacity: 0.16;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    animation: musee3d-grain 0.5s steps(4) infinite;
+  }
+}
+@keyframes musee3d-grain {
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-1%, -2%); }
+}
+
+/* Dans la salle, le haut de l'écran montre la verrière sombre : textes clairs */
+.musee3d--salle .musee3d__etage strong,
+.musee3d--elan .musee3d__etage strong,
+.musee3d--salle .musee3d__marque {
+  color: #fff;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
+}
+.musee3d--salle .musee3d__etage span,
+.musee3d--elan .musee3d__etage span {
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+}
