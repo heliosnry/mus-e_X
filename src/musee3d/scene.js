@@ -3,9 +3,11 @@
  * (parquet en chevrons, verrière, cimaises blanches, deux œuvres gauche / droite).
  *
  * Aucune dépendance à React : le composant appelle creerMusee() et pilote la caméra
- * via l'objet renvoyé (entrer, allerVers, detruire).
+ * via l'objet renvoyé (entrer, allerVers, detruire). Architecture « en couches » :
+ * Three.js pour le rendu, GSAP pour les animations (porte, caméra, flèches), React pour l'interface.
  */
 import * as THREE from 'three'
+import gsap from 'gsap'
 import {
   textureParquet,
   texturePlatre,
@@ -28,7 +30,7 @@ const Z_OEUVRES = -10
 
 /** Points de vue de la caméra : position + point regardé. */
 export const VUES = {
-  dehors: { pos: [0, 1.8, 14.5], cible: [0, 3.4, 0] },
+  dehors: { pos: [0, 1.7, 6.8], cible: [0, 2.1, 0] },
   centre: { pos: [0, 1.7, -2.6], cible: [0, 2.0, -16] },
   gauche: { pos: [-2.2, 1.65, Z_OEUVRES], cible: [-L / 2, 1.95, Z_OEUVRES] },
   droite: { pos: [2.2, 1.65, Z_OEUVRES], cible: [L / 2, 1.95, Z_OEUVRES] },
@@ -38,10 +40,7 @@ export const VUES = {
 const champ = (aspect) =>
   aspect >= 1 ? 62 : Math.min(90, (2 * Math.atan(Math.tan((35 * Math.PI) / 180) / aspect) * 180) / Math.PI)
 
-const lisse = (t) => t * t * (3 - 2 * t)
-const lisseFort = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
-
-export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol }) {
+export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol, onFleche, onTableau, etiquette }) {
   /* ------------------------------------------------------------ Rendu --- */
   const rendu = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
   rendu.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
@@ -312,23 +311,86 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol }) {
     tableaux.push(toile)
   })
 
-  /* ------------------------------------------------ Animation --- */
-  let parallaxe = { x: 0, y: 0 }
-  let anim = null // { debut, duree, de, vers, fin }
-  let ouverture = null
+  /* ------------------------------------- Flèches au sol (façon Street View) --- */
+  // Chevron blanc translucide posé sur le parquet, avec une ombre douce dessous.
+  const forme = new THREE.Shape()
+  ;[
+    [-0.5, -0.15],
+    [0, 0.28],
+    [0.5, -0.15],
+    [0.5, 0.12],
+    [0, 0.55],
+    [-0.5, 0.12],
+  ].forEach(([x, y], i) => (i ? forme.lineTo(x, y) : forme.moveTo(x, y)))
+  const geoFleche = garder(new THREE.ShapeGeometry(forme))
+  const geoZone = garder(new THREE.CircleGeometry(0.75, 32)) // zone cliquable invisible, plus large
+
+  /** Flèches : où elles sont, vers où elles pointent, dans quelle vue elles apparaissent. */
+  const angle = (dx, dz) => Math.atan2(-dx, -dz)
+  const DEF_FLECHES = [
+    { id: 'vers-gauche', vue: 'centre', cible: 'gauche', p: [-1.3, -6.6], a: angle(-5.7, -3.4) },
+    { id: 'vers-droite', vue: 'centre', cible: 'droite', p: [1.3, -6.6], a: angle(5.7, -3.4) },
+  ]
+  const fleches = DEF_FLECHES.map((d) => {
+    const g = new THREE.Group()
+    g.position.set(d.p[0], 0.015, d.p[1])
+    g.rotation.y = d.a
+    const ombre = new THREE.Mesh(
+      geoFleche,
+      garder(new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false })),
+    )
+    ombre.rotation.x = -Math.PI / 2
+    ombre.position.set(0.03, -0.004, 0.05)
+    ombre.scale.setScalar(1.08)
+    const fleche = new THREE.Mesh(
+      geoFleche,
+      garder(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })),
+    )
+    fleche.rotation.x = -Math.PI / 2
+    const zone = new THREE.Mesh(geoZone, garder(new THREE.MeshBasicMaterial({ visible: false })))
+    zone.rotation.x = -Math.PI / 2
+    zone.userData.fleche = d.id
+    g.add(ombre, fleche, zone)
+    scene.add(g)
+    return { ...d, g, fleche, ombre, zone, visible: false }
+  })
+  const zones = fleches.map((f) => f.zone)
+
+  /** Affiche (en fondu) les flèches de la vue courante, cache les autres. */
+  const montrerFleches = (vue) => {
+    for (const f of fleches) {
+      f.visible = f.vue === vue
+      gsap.to(f.fleche.material, { opacity: f.visible ? 0.85 : 0, duration: 0.5, ease: 'power2.out' })
+      gsap.to(f.ombre.material, { opacity: f.visible ? 0.3 : 0, duration: 0.5, ease: 'power2.out' })
+      gsap.to(f.g.scale, { x: 1.5, y: 1, z: 1.5, duration: 0.3 })
+    }
+  }
+  let flecheSurvolee = null
+  const survolerFleche = (id) => {
+    if (id === flecheSurvolee) return
+    flecheSurvolee = id
+    for (const f of fleches) {
+      if (!f.visible) continue
+      const actif = f.id === id
+      gsap.to(f.fleche.material, { opacity: actif ? 1 : 0.85, duration: 0.25 })
+      gsap.to(f.g.scale, { x: actif ? 1.75 : 1.5, y: 1, z: actif ? 1.75 : 1.5, duration: 0.35, ease: 'back.out(2)' })
+    }
+  }
+
+  /* ------------------------------------------------ Animation (GSAP) --- */
+  const parallaxe = { x: 0, y: 0 }
+  const parallaxeVoulue = { x: 0, y: 0 }
   let phase = 'porte'
   const horloge = new THREE.Clock()
+  const projete = new THREE.Vector3()
 
-  const animerCamera = (vue, duree, fin) => {
-    anim = {
-      debut: horloge.getElapsedTime(),
-      duree,
-      dePos: pos.clone(),
-      deCible: cible.clone(),
-      versPos: new THREE.Vector3(...VUES[vue].pos),
-      versCible: new THREE.Vector3(...VUES[vue].cible),
-      fin,
-    }
+  /** Déplace la caméra (position + regard) vers une vue, avec une timeline GSAP. */
+  const animerCamera = (versVue, duree, ease, fin) => {
+    const v = VUES[versVue]
+    gsap
+      .timeline({ onComplete: fin })
+      .to(pos, { x: v.pos[0], y: v.pos[1], z: v.pos[2], duration: duree, ease }, 0)
+      .to(cible, { x: v.cible[0], y: v.cible[1], z: v.cible[2], duration: duree, ease }, 0)
   }
 
   const rayon = new THREE.Raycaster()
@@ -336,43 +398,58 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol }) {
 
   function boucle() {
     const t = horloge.getElapsedTime()
-    if (ouverture) {
-      const k = Math.min(1, (t - ouverture.debut) / 1.5)
-      const a = lisseFort(k) * 1.75
-      for (const { pivot, s } of portes) pivot.rotation.y = -s * a
-      if (k >= 1) {
-        const fin = ouverture.fin
-        ouverture = null
-        fin()
-      }
+    // Parallaxe amortie (reste centrée quand la souris ne bouge pas)
+    parallaxe.x += (parallaxeVoulue.x - parallaxe.x) * 0.05
+    parallaxe.y += (parallaxeVoulue.y - parallaxe.y) * 0.05
+    camera.position.set(pos.x + parallaxe.x * 0.05, pos.y + Math.sin(t * 0.8) * 0.01 - parallaxe.y * 0.03, pos.z)
+    camera.lookAt(cible.x + parallaxe.x * 0.12, cible.y - parallaxe.y * 0.08, cible.z)
+    camera.updateMatrixWorld()
+    // Étiquettes HTML accrochées aux flèches 3D
+    for (const f of fleches) {
+      const el = etiquette?.(f.id)
+      if (!el) continue
+      projete.set(f.g.position.x, 0.02, f.g.position.z).project(camera)
+      const visible = f.visible && phase === 'salle' && projete.z < 1
+      el.style.opacity = visible ? '1' : '0'
+      el.style.pointerEvents = visible ? 'auto' : 'none'
+      // Reste dans l'écran (téléphone étroit) : on borne l'abscisse de l'étiquette
+      const demi = el.offsetWidth / 2 + 10
+      const x = Math.min(conteneur.clientWidth - demi, Math.max(demi, ((projete.x + 1) / 2) * conteneur.clientWidth))
+      el.style.transform = `translate(${x}px,${((1 - projete.y) / 2) * conteneur.clientHeight}px) translate(-50%, 18px)`
     }
-    if (anim) {
-      const k = Math.min(1, (t - anim.debut) / anim.duree)
-      const e = anim.duree < 1.3 ? lisse(k) : lisseFort(k)
-      pos.lerpVectors(anim.dePos, anim.versPos, e)
-      cible.lerpVectors(anim.deCible, anim.versCible, e)
-      if (k >= 1) {
-        const fin = anim.fin
-        anim = null
-        fin?.()
-      }
-    }
-    // Respiration + parallaxe de la souris (sensation de présence)
-    camera.position.set(pos.x + parallaxe.x * 0.08, pos.y + Math.sin(t * 0.8) * 0.012 + parallaxe.y * 0.04, pos.z)
-    camera.lookAt(cible.x + parallaxe.x * 0.35, cible.y - parallaxe.y * 0.2, cible.z)
     rendu.render(scene, camera)
   }
   rendu.setAnimationLoop(boucle)
 
   /* ------------------------------------------------ Évènements --- */
+  const viser = (e) => {
+    const r = rendu.domElement.getBoundingClientRect()
+    souris.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
+    rayon.setFromCamera(souris, camera)
+    const z = rayon.intersectObjects(zones.filter((_, i) => fleches[i].visible))[0]
+    if (z) return { fleche: z.object.userData.fleche }
+    const tab = rayon.intersectObjects(tableaux)[0]
+    return tab ? { tableau: tab.object.userData.oeuvre } : {}
+  }
   const surMouvement = (e) => {
     const r = rendu.domElement.getBoundingClientRect()
-    parallaxe = { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: ((e.clientY - r.top) / r.height) * 2 - 1 }
-    if (phase !== 'salle' || !onSurvol) return
-    souris.set(parallaxe.x, -parallaxe.y)
-    rayon.setFromCamera(souris, camera)
-    const touche = rayon.intersectObjects(tableaux)[0]
-    onSurvol(touche ? touche.object.userData.oeuvre : null)
+    parallaxeVoulue.x = ((e.clientX - r.left) / r.width) * 2 - 1
+    parallaxeVoulue.y = ((e.clientY - r.top) / r.height) * 2 - 1
+    if (phase !== 'salle' || e.pointerType === 'touch') return
+    const v = viser(e)
+    survolerFleche(v.fleche ?? null)
+    onSurvol?.(v.fleche !== undefined || v.tableau !== undefined)
+  }
+  const surSortie = () => {
+    parallaxeVoulue.x = 0
+    parallaxeVoulue.y = 0
+  }
+  const surClic = (e) => {
+    if (phase !== 'salle') return
+    const v = viser(e)
+    const f = fleches.find((x) => x.id === v.fleche)
+    if (f) onFleche?.(f.cible)
+    else if (v.tableau !== undefined) onTableau?.(v.tableau)
   }
   const surTaille = () => {
     camera.aspect = conteneur.clientWidth / conteneur.clientHeight
@@ -381,6 +458,8 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol }) {
     rendu.setSize(conteneur.clientWidth, conteneur.clientHeight)
   }
   window.addEventListener('pointermove', surMouvement)
+  document.addEventListener('pointerleave', surSortie)
+  rendu.domElement.addEventListener('click', surClic)
   window.addEventListener('resize', surTaille)
 
   const changerPhase = (p) => {
@@ -389,26 +468,36 @@ export function creerMusee(conteneur, { oeuvres, etage, onPhase, onSurvol }) {
   }
 
   return {
-    /** Ouvre la porte puis projette la caméra dans la salle. */
+    /** Ouvre la porte (GSAP) puis projette la caméra dans la salle. */
     entrer() {
       if (phase !== 'porte') return
       changerPhase('ouverture')
-      ouverture = {
-        debut: horloge.getElapsedTime(),
-        fin: () => {
-          changerPhase('elan')
-          animerCamera('centre', 1.15, () => changerPhase('salle'))
-        },
-      }
+      const tl = gsap.timeline()
+      for (const { pivot, s } of portes) tl.to(pivot.rotation, { y: -s * 1.75, duration: 1.5, ease: 'power2.inOut' }, 0)
+      tl.call(() => {
+        changerPhase('elan')
+        animerCamera('centre', 1.15, 'power2.in', () => {
+          changerPhase('salle')
+          montrerFleches('centre')
+        })
+      })
     },
     /** Se déplace vers 'gauche', 'droite' ou 'centre'. */
-    allerVers(vue, fin) {
-      if (phase === 'porte' || phase === 'ouverture' || phase === 'elan') return
-      animerCamera(vue, 1.8, fin)
+    allerVers(versVue, fin) {
+      if (phase !== 'salle') return
+      montrerFleches(null)
+      flecheSurvolee = null
+      animerCamera(versVue, 1.8, 'power3.inOut', () => {
+        montrerFleches(versVue)
+        fin?.()
+      })
     },
     detruire() {
       rendu.setAnimationLoop(null)
+      gsap.killTweensOf([pos, cible, ...portes.map((p) => p.pivot.rotation)])
+      for (const f of fleches) gsap.killTweensOf([f.fleche.material, f.ombre.material, f.g.scale])
       window.removeEventListener('pointermove', surMouvement)
+      document.removeEventListener('pointerleave', surSortie)
       window.removeEventListener('resize', surTaille)
       for (const o of aJeter) o.dispose?.()
       rendu.dispose()

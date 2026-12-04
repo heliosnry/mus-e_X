@@ -19,11 +19,13 @@ export default function Musee3D() {
   const scene = useRef(null)
   const api = useRef(null)
   const racine = useRef(null)
+  const etiquettes = useRef({}) // étiquettes HTML suivies par les flèches 3D
+  const actions = useRef({}) // derniers gestionnaires (appelés depuis la scène 3D)
   const [oeuvres] = useState(tirerDeux)
   const [phase, setPhase] = useState('chargement') // chargement | porte | ouverture | elan | salle
   const [vue, setVue] = useState('centre') // centre | gauche | droite
   const [enRoute, setEnRoute] = useState(false)
-  const [survol, setSurvol] = useState(null)
+  const [survol, setSurvol] = useState(false)
   const [cartel, setCartel] = useState(null) // index de l'œuvre affichée
 
   /* Création de la scène 3D (une fois les polices chargées pour les cartels). */
@@ -43,6 +45,9 @@ export default function Musee3D() {
           etage: ETAGE,
           onPhase: setPhase,
           onSurvol: setSurvol,
+          onFleche: (cible) => actions.current.aller?.(cible),
+          onTableau: (i) => actions.current.tableau?.(i),
+          etiquette: (id) => etiquettes.current[id],
         })
         setPhase('porte')
       })
@@ -64,11 +69,20 @@ export default function Musee3D() {
     if (phase !== 'salle' || enRoute || cible === vue) return
     setCartel(null)
     setEnRoute(true)
+    setSurvol(false)
     api.current?.allerVers(cible, () => {
       setEnRoute(false)
       setVue(cible)
     })
   }
+  const clicTableau = (i) => {
+    const cote = i === 0 ? 'gauche' : 'droite'
+    if (vue === cote) setCartel(i)
+    else aller(cote)
+  }
+  useEffect(() => {
+    actions.current = { aller, tableau: clicTableau }
+  })
 
   /* Molette, swipe et clavier. */
   useEffect(() => {
@@ -108,30 +122,29 @@ export default function Musee3D() {
         if (e.key === 'ArrowLeft') aller(vue === 'droite' ? 'centre' : 'gauche')
         if (e.key === 'ArrowRight') aller(vue === 'gauche' ? 'centre' : 'droite')
         if (e.key === 'ArrowDown' || e.key === 'Escape') aller('centre')
-        if (e.key === 'Enter' && vue !== 'centre') setCartel(vue === 'gauche' ? 0 : 1)
+        if (e.key === 'Enter' && vue !== 'centre' && e.target === racine.current) setCartel(vue === 'gauche' ? 0 : 1)
       }
     }
     window.addEventListener('keydown', clavier)
     return () => window.removeEventListener('keydown', clavier)
   })
 
-  const clicScene = () => {
-    if (phase === 'porte') entrer()
-    else if (survol !== null) {
-      const cote = survol === 0 ? 'gauche' : 'droite'
-      if (vue === cote) setCartel(survol)
-      else aller(cote)
-    }
-  }
-
   const oeuvreVue = vue === 'gauche' ? 0 : vue === 'droite' ? 1 : null
+  const accrocher = (id) => (el) => {
+    etiquettes.current[id] = el
+  }
+  // Étiquettes posées sur les flèches au sol (comme les noms de rue dans Street View)
+  const ETIQUETTES = [
+    { id: 'vers-gauche', cible: 'gauche', texte: oeuvres[0].title, sens: '←' },
+    { id: 'vers-droite', cible: 'droite', texte: oeuvres[1].title, sens: '→' },
+  ]
 
   return (
     <div ref={racine} tabIndex={-1} className={`musee3d musee3d--${phase}`}>
       <div
         ref={scene}
-        className={`musee3d__scene${survol !== null ? ' musee3d__scene--survol' : ''}`}
-        onClick={clicScene}
+        className={`musee3d__scene${survol ? ' musee3d__scene--survol' : ''}`}
+        onClick={phase === 'porte' ? entrer : undefined}
         aria-hidden="true"
       />
       <div className="musee3d__flou musee3d__flou--g" aria-hidden="true" />
@@ -141,10 +154,8 @@ export default function Musee3D() {
       <header className="musee3d__entete">
         <span className="musee3d__marque">Musée des Réussites de l’Humanité</span>
         <nav aria-label="Autres espaces">
-          <Link to="/album">Album</Link>
-          <Link to="/salon" className="musee3d__casino">
-            Salon de la Sérendipité →
-          </Link>
+          <Link to="/album" className="verre">Album</Link>
+          <Link to="/salon" className="verre">Salon de la Sérendipité →</Link>
         </nav>
       </header>
 
@@ -152,20 +163,16 @@ export default function Musee3D() {
 
       {phase === 'porte' && (
         <section className="musee3d__accueil">
-          <p className="musee3d__surtitre">2006 — 2046 · Quatre étages, quarante ans d’inventions</p>
-          <h1>Bienvenue au musée</h1>
-          <button type="button" className="musee3d__entrer" onClick={entrer}>
-            Entrer
+          <h1 className="sr-only">Musée des Réussites de l’Humanité</h1>
+          <button type="button" className="verre musee3d__entrer" onClick={entrer}>
+            <span className="musee3d__chevron" aria-hidden="true" />
+            Glissez vers le bas pour entrer
           </button>
-          <p className="musee3d__aide">
-            <span className="musee3d__fleche" aria-hidden="true" />
-            Faites défiler vers le bas pour pousser la porte
-          </p>
         </section>
       )}
 
       {(phase === 'salle' || phase === 'elan') && (
-        <div className="musee3d__etage" key="etage">
+        <div className="musee3d__etage">
           <span>
             Étage {ETAGE.numero} · {ETAGE.periode}
           </span>
@@ -173,40 +180,46 @@ export default function Musee3D() {
         </div>
       )}
 
-      {phase === 'salle' && (
-        <nav className="musee3d__choix" aria-label="Choisir une œuvre">
-          {vue === 'centre' ? (
-            <>
-              <button type="button" disabled={enRoute} onClick={() => aller('gauche')}>
-                <span aria-hidden="true">←</span>
-                <em>À gauche</em>
-                {oeuvres[0].title}
-              </button>
-              <button type="button" disabled={enRoute} onClick={() => aller('droite')}>
-                <em>À droite</em>
-                {oeuvres[1].title}
-                <span aria-hidden="true">→</span>
-              </button>
-            </>
-          ) : (
-            <>
-              <button type="button" disabled={enRoute} onClick={() => aller('centre')}>
-                <span aria-hidden="true">↺</span> Revenir au centre
-              </button>
-              <button type="button" className="musee3d__principal" disabled={enRoute} onClick={() => setCartel(oeuvreVue)}>
-                Lire le cartel
-              </button>
-              <button type="button" disabled={enRoute} onClick={() => aller(vue === 'gauche' ? 'droite' : 'gauche')}>
-                Voir l’autre œuvre <span aria-hidden="true">{vue === 'gauche' ? '→' : '←'}</span>
-              </button>
-            </>
-          )}
+      <div className="musee3d__etiquettes">
+        {ETIQUETTES.map((e) => (
+          <button
+            key={e.id}
+            ref={accrocher(e.id)}
+            type="button"
+            className="verre musee3d__etiquette"
+            tabIndex={phase === 'salle' && !enRoute && ETIQUETTES_VISIBLES[vue].includes(e.id) ? 0 : -1}
+            onClick={() => aller(e.cible)}
+          >
+            <span aria-hidden="true">{e.sens}</span> {e.texte}
+          </button>
+        ))}
+      </div>
+
+      {phase === 'salle' && vue !== 'centre' && !enRoute && (
+        <nav className="musee3d__barre verre" aria-label="Œuvre">
+          <button type="button" onClick={() => aller('centre')}>
+            <span aria-hidden="true">↺</span> Retour
+          </button>
+          <span aria-hidden="true" />
+          <button type="button" onClick={() => setCartel(oeuvreVue)}>
+            Lire le cartel
+          </button>
+          <span aria-hidden="true" />
+          <button type="button" onClick={() => aller(vue === 'gauche' ? 'droite' : 'gauche')}>
+            Autre œuvre
+          </button>
         </nav>
       )}
 
       {cartel !== null && <Cartel oeuvre={oeuvres[cartel]} fermer={() => setCartel(null)} />}
     </div>
   )
+}
+
+const ETIQUETTES_VISIBLES = {
+  centre: ['vers-gauche', 'vers-droite'],
+  gauche: [],
+  droite: [],
 }
 
 function Cartel({ oeuvre, fermer }) {
