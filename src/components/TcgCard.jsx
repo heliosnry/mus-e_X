@@ -1,10 +1,11 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { RARETES } from '../config/rarities.js'
+import { imageOeuvre } from '../oeuvres/illustrations.js'
 
 /**
  * Carte TCG (ratio 2.5 : 3.5) — anatomie du cahier des charges §1.B :
- * bandeau (année + titre), fenêtre blueprint, jauges Impact / Sérendipité,
+ * bandeau (année + titre), fenêtre = le tableau du musée (illustration générée), jauges Impact / Sérendipité,
  * anecdote historique et lien vers l'archive secrète du musée.
  *
  * `card` suit le format de museum_data.json (étape 2).
@@ -44,9 +45,15 @@ export default function TcgCard({ card, numero, locked = false }) {
           <span className="carte__annee">{card.year}</span>
         </header>
 
-        <div className="carte__fenetre blueprint" aria-hidden="true">
-          <BlueprintSchema seed={card.id} />
-        </div>
+        {card.id.startsWith('inv_') ? (
+          <div className="carte__fenetre carte__fenetre--tableau" aria-hidden="true">
+            <img src={imageOeuvre(card)} alt="" loading="lazy" decoding="async" />
+          </div>
+        ) : (
+          <div className="carte__fenetre blueprint" aria-hidden="true">
+            <BlueprintSchema seed={card.id} />
+          </div>
+        )}
 
         <div className="carte__jauges">
           <Jauge type="impact" label="Impact Humain" valeur={card.stats.impact} />
@@ -57,7 +64,7 @@ export default function TcgCard({ card, numero, locked = false }) {
 
         <footer className="carte__pied">
           <span className="carte__numero">{numero}</span>
-          <Link to={`/musee/${card.id}#archives`}>Archive secrète →</Link>
+          <Link to={card.id.startsWith('inv_') ? `/?oeuvre=${card.id}` : '/'}>Voir le tableau →</Link>
         </footer>
       </div>
     </article>

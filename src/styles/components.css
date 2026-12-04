@@ -319,6 +319,8 @@
 .carte__annee { font-size: 0.7rem; font-weight: 700; color: var(--or); font-variant-numeric: tabular-nums; }
 .carte__fenetre { height: 38%; margin: 7px 9px; border-radius: 6px; display: grid; place-items: center; border: 1px solid rgb(82 54 171 / 0.5); }
 .carte__fenetre svg { width: 70%; height: 80%; }
+.carte__fenetre--tableau { overflow: hidden; padding: 0; border: 3px solid #3a2c1e; box-shadow: inset 0 0 0 1px rgb(255 220 160 / 0.35), 0 2px 6px rgb(0 0 0 / 0.5); background: #1c1611; }
+.carte__fenetre--tableau img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .carte__jauges { padding: 0 9px; display: grid; gap: 4px; }
 .jauge { display: grid; grid-template-columns: 1fr auto; gap: 1px 6px; font-size: 0.6rem; }
 .jauge__label { color: var(--texte-doux); }

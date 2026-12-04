@@ -196,7 +196,9 @@ export default function BanqueProvider({ children }) {
         signaler(JURY.credit)
       },
       garantirSecret: (valeur = true) => dispatch({ type: 'jurySecret', valeur }),
-      remplirAlbum: () => dispatch({ type: 'remplirCollection', ids: INVENTIONS.map((c) => c.id) }),
+      /** Carte gagnée dans le musée (mini-jeu d'un tableau) : ajoutée si elle manque. */
+      obtenirCarte: (id) => dispatch({ type: 'remplirCollection', ids: [id] }),
+      remplirAlbum: () =>dispatch({ type: 'remplirCollection', ids: INVENTIONS.map((c) => c.id) }),
       reveleSecretes: () => dispatch({ type: 'remplirCollection', ids: SECRETES.map((c) => c.id) }),
 
       reinitialiser: () => dispatch({ type: 'reinitialiser' }),

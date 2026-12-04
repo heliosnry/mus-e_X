@@ -1,9 +1,18 @@
 /* Musée 3D — DA « galerie classique » : clair, serif, sobre (le rouge reste au casino). */
 .musee3d {
-  --m-encre: #24201c;
-  --m-doux: #6f655a;
-  --m-papier: #fbf9f4;
-  --m-or: #a88a55;
+  /* Charte relevée sur les sites de musées (Louvre, Orsay, MoMA, Tate, Met, Rijksmuseum, Pompidou) :
+     noir doux plutôt que noir pur, gris secondaire lisible (contraste AA), papier blanc cassé,
+     un seul accent de couleur. Échelle typographique : 12 / 14 / 16 / 20 / 32 px. */
+  --m-encre: #1c1c1c;
+  --m-doux: #6b6b6b;
+  --m-papier: #fbfaf7;
+  --m-or: #9c7c45;
+  --m-filet: rgba(28, 28, 28, 0.14);
+  --m-serif: 'Cormorant Garamond', Georgia, serif;
+  --m-sans: Inter, system-ui, sans-serif;
+  --m-surtitre: 600 0.75rem/1.4 var(--m-sans); /* 12 px, capitales espacées */
+  --m-texte: 400 1rem/1.6 var(--m-sans); /* 16 px, interligne 1,6 */
+  --m-bouton: 500 0.875rem/1.3 var(--m-sans); /* 14 px, casse normale */
   position: fixed;
   inset: 0;
   overflow: clip;
@@ -129,8 +138,8 @@
 /* Accueil devant la porte */
 .musee3d__surtitre {
   margin: 0;
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
+  font: var(--m-surtitre);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--m-doux);
 }
@@ -174,9 +183,8 @@
   border-radius: 999px;
   background: var(--m-encre);
   color: var(--m-papier);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-size: 0.8rem !important;
+  font: var(--m-bouton);
+  letter-spacing: 0.01em;
   transition: background 0.2s, color 0.2s;
 }
 .musee3d__entrer {
@@ -209,14 +217,15 @@
   animation: musee3d-apparition 1.4s 0.4s ease both;
 }
 .musee3d__etage span {
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
+  font: var(--m-surtitre);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--m-doux);
 }
 .musee3d__etage strong {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-weight: 400;
+  font-family: var(--m-serif);
+  font-weight: 300; /* titres d'affichage fins, comme Louvre / Orsay / Met */
+  line-height: 1.05;
   font-size: clamp(1.5rem, 3vw, 2.2rem);
 }
 
@@ -236,38 +245,48 @@
   width: min(560px, 100%);
   max-height: 86vh;
   overflow: auto;
-  padding: 2rem 2.2rem;
+  padding: 2.2rem 2.4rem;
+  text-align: left;
   background: var(--m-papier);
   border-radius: 4px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
   user-select: text;
 }
+/* Titre de l'œuvre : en italique, règle commune à tous les cartels (MoMA, Met, Louvre…). */
 .musee3d__cartel h2 {
-  margin: 0.4rem 0 0.2rem;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-weight: 500;
+  margin: 0.15rem 0 0.25rem;
+  font-family: var(--m-serif);
+  font-style: italic;
+  font-weight: 400;
   font-size: 2rem;
   line-height: 1.1;
+  letter-spacing: -0.005em;
 }
 .musee3d__cartel h3 {
-  margin: 1.2rem 0 0.3rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
+  margin: 1.4rem 0 0.35rem;
+  font: var(--m-surtitre);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--m-or);
 }
-.musee3d__cartel p {
+.musee3d__cartel p:where(:not(.carte *)) {
   margin: 0;
-  line-height: 1.6;
-  font-size: 0.95rem;
+  font: var(--m-texte);
+  max-width: 62ch;
 }
-.musee3d__createur {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-style: italic;
-  font-size: 1.1rem !important;
+/* Auteur en gras, date et technique en romain gris, filet fin, crédit en petit : l'ordre d'un vrai cartel. */
+.musee3d__cartel .musee3d__surtitre { margin-bottom: 0.9rem; font: var(--m-surtitre); letter-spacing: 0.12em; }
+.musee3d__cartel .musee3d__auteur { font-weight: 600; font-size: 0.95rem; }
+.musee3d__cartel .musee3d__date { color: var(--m-doux); font-size: 0.875rem; }
+.musee3d__filet { border: 0; border-top: 1px solid var(--m-filet); margin: 1.1rem 0 1.2rem; }
+.musee3d__cartel .musee3d__credit {
+  margin-top: 1.4rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--m-filet);
+  font-size: 0.75rem;
   color: var(--m-doux);
-  margin-bottom: 1rem !important;
 }
+.musee3d cite { font-style: italic; }
 .musee3d__cartel .musee3d__principal {
   margin-top: 1.6rem;
 }
@@ -417,7 +436,7 @@
 .musee3d__barre button:hover {
   background: rgba(0, 0, 0, 0.06);
 }
-.musee3d__barre > span {
+.musee3d__barre > span[aria-hidden] {
   width: 1px;
   height: 1.1rem;
   background: rgba(0, 0, 0, 0.15);
@@ -457,4 +476,911 @@
 .musee3d--elan .musee3d__etage span {
   color: rgba(255, 255, 255, 0.82);
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------------------------------------------------------------------------
+   Musée à un seul étage : navigation libre, Éclats, plan, défis des tableaux
+   ------------------------------------------------------------------------- */
+.musee3d__scene--survol canvas { cursor: pointer; }
+.musee3d--salle .musee3d__scene canvas { cursor: grab; }
+.musee3d--salle .musee3d__scene canvas:active { cursor: grabbing; }
+
+.musee3d__etage em {
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--m-doux);
+}
+
+/* Compteur d'Éclats */
+.musee3d .musee3d__solde {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.musee3d__piece {
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #f5b041 45%, #a86a12);
+  box-shadow: inset 0 0 0 1.5px rgba(120, 70, 10, 0.5);
+}
+.musee3d__gain {
+  position: absolute;
+  right: 0.4rem;
+  top: 100%;
+  color: #a86a12;
+  font-weight: 700;
+  animation: musee3d-gain 1.8s ease forwards;
+  pointer-events: none;
+}
+@keyframes musee3d-gain {
+  0% { opacity: 0; transform: translateY(14px) scale(0.8); }
+  20% { opacity: 1; transform: translateY(0) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
+/* Aide de navigation */
+.musee3d .musee3d__aide-nav {
+  position: absolute;
+  top: 4.4rem;
+  right: 1.6rem;
+  z-index: 2;
+  margin: 0;
+  max-width: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.5rem 0.45rem 1rem;
+  font-size: 0.78rem;
+  animation: musee3d-apparition 0.6s 0.4s ease both;
+}
+.musee3d__aide-nav button {
+  border: 0;
+  background: transparent;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+}
+
+/* Barre devant un tableau */
+.musee3d__barre-titre {
+  display: flex;
+  flex-direction: column;
+  padding: 0.2rem 0.9rem 0.2rem 1rem;
+  font-family: var(--m-serif);
+  font-size: 1.1rem;
+  line-height: 1.15;
+  max-width: 34ch;
+}
+.musee3d__barre-titre small {
+  font: var(--m-surtitre);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--m-doux);
+}
+.musee3d__prime {
+  margin-left: 0.45rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #f5b041;
+  color: #3a2408;
+  font-size: 0.7rem;
+}
+.musee3d .musee3d__jouer {
+  background: rgba(110, 37, 133, 0.1);
+}
+
+/* Commandes en bas à gauche (plan + pas à pas) */
+.musee3d__commandes {
+  position: absolute;
+  left: 1.6rem;
+  bottom: 4vh;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.musee3d__commandes > button {
+  padding: 0.5rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.musee3d__pad {
+  display: none;
+  gap: 0.35rem;
+}
+.musee3d__pad button {
+  width: 2.6rem;
+  height: 2.6rem;
+  font-size: 1.1rem;
+}
+@media (pointer: coarse) {
+  .musee3d__pad { display: flex; }
+}
+
+/* Cartel = la carte du tableau + le texte */
+.musee3d__cartel--carte {
+  width: min(860px, 100%);
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+.musee3d__cartel-carte .carte {
+  width: 240px;
+}
+.musee3d__cartel-note {
+  margin-top: 0.6rem !important;
+  font-size: 0.78rem !important;
+  color: var(--m-doux);
+  text-align: center;
+}
+.musee3d__cartel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.6rem;
+}
+.musee3d__cartel-actions .musee3d__principal {
+  margin: 0;
+  padding: 0.7rem 1.4rem;
+}
+.musee3d .musee3d__principal--fantome {
+  background: transparent;
+  color: var(--m-encre);
+}
+@media (max-width: 720px) {
+  .musee3d__cartel--carte { grid-template-columns: 1fr; }
+  .musee3d__cartel-carte { display: grid; justify-items: center; }
+}
+
+/* Plan de l'étage */
+.musee3d__plan {
+  width: min(760px, 100%);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--m-papier);
+  border-radius: 6px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+.musee3d__plan header,
+.mj__tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.4rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+.musee3d__plan h2,
+.mj__tete h2 {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 1.6rem;
+}
+.mj__fermer {
+  border: 0;
+  background: rgba(0, 0, 0, 0.06);
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  font-size: 1.2rem !important;
+  color: inherit;
+}
+.musee3d__plan-corps {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 1rem;
+  padding: 1rem 1.4rem 1.4rem;
+  min-height: 0;
+  overflow: auto;
+}
+.musee3d__plan-svg {
+  width: 100%;
+  height: auto;
+  max-height: 72vh;
+}
+.musee3d__plan-point {
+  cursor: pointer;
+}
+.musee3d__plan-point:hover rect {
+  fill: #a88a55;
+}
+.musee3d__plan-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+  user-select: text;
+}
+.musee3d__plan-liste button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.8rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  font-size: 0.88rem !important;
+  color: var(--m-encre);
+}
+.musee3d__plan-liste button:hover {
+  background: rgba(168, 138, 85, 0.14);
+}
+.musee3d__plan-liste small {
+  color: var(--m-doux);
+  margin-left: 0.3rem;
+}
+.musee3d__plan-num {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  color: var(--m-or);
+  text-align: right;
+}
+.musee3d__plan-liste li:nth-child(11) {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+.musee3d__plan-etat {
+  display: flex;
+  gap: 0.3rem;
+  color: #2f8f5b;
+}
+@media (max-width: 640px) {
+  .musee3d__plan-corps { grid-template-columns: 1fr; }
+  .musee3d__plan-svg { display: none; }
+  .musee3d__commandes { left: 1rem; }
+  .musee3d__aide-nav { display: none !important; }
+}
+@media (max-width: 960px) {
+  .musee3d .musee3d__barre { inset: auto 0.8rem 6.2rem; width: auto; flex-wrap: wrap; justify-content: center; border-radius: 18px; }
+  .musee3d__barre-titre { width: 100%; max-width: none; align-items: center; text-align: center; padding-top: 0.5rem; }
+  .musee3d__commandes { flex-direction: row; flex-wrap: wrap; align-items: center; right: 1rem; }
+  .musee3d__barre-titre + span[aria-hidden] { display: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   Fenêtre des mini-jeux : borne d'arcade sombre au milieu du musée clair
+   ------------------------------------------------------------------------- */
+.musee3d__voile--jeu {
+  background: rgba(14, 16, 24, 0.55);
+}
+.mj {
+  width: min(560px, 100%);
+  max-height: 94vh;
+  overflow: auto;
+  background: #14161f;
+  color: #f2eee6;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 90px rgba(0, 0, 0, 0.5);
+  user-select: none;
+}
+.mj .mj__tete {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.mj__surtitre {
+  margin: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f5b041;
+}
+.mj .mj__fermer {
+  background: rgba(255, 255, 255, 0.08);
+}
+.mj__regles {
+  padding: 1.2rem 1.4rem 1.6rem;
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+}
+.mj__regles p {
+  margin: 0;
+  line-height: 1.55;
+  max-width: none;
+}
+.mj__ref {
+  color: #c9c3d8;
+  font-style: italic;
+}
+.mj__prime {
+  color: #f5b041;
+  font-weight: 600;
+}
+.mj__victoire {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 2rem;
+  color: #f5b041;
+}
+.mj-pile {
+  padding: 1rem 1.4rem 1.4rem;
+  display: grid;
+  gap: 0.8rem;
+  justify-items: center;
+}
+.mj-score {
+  margin: 0;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: #c9c3d8;
+  max-width: none;
+  text-align: center;
+}
+.mj-alerte {
+  color: #ff5a5a;
+}
+.mj-canvas {
+  width: min(300px, 78vw);
+  aspect-ratio: 1;
+  border-radius: 8px;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+.mj-canvas--haut {
+  aspect-ratio: 3 / 4;
+  width: min(300px, 66vw);
+  max-height: 52vh;
+  object-fit: contain;
+}
+.mj-telephone {
+  padding: 1.4rem 0.8rem 2.4rem;
+  background: #2a2d36;
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 2px #3a3e4a;
+}
+.mj-bouton {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.65rem 1.3rem;
+  background: linear-gradient(135deg, #e31937, #6e2585);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem !important;
+}
+.mj-bouton--gros {
+  padding: 0.9rem 1.6rem;
+  touch-action: none;
+}
+.mj-bouton--fantome {
+  background: rgba(255, 255, 255, 0.08);
+}
+.mj-bouton:active {
+  transform: scale(0.97);
+}
+.mj-choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+}
+.mj-fin {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: center;
+  text-align: center;
+}
+.mj-fin p {
+  margin: 0;
+  max-width: 40ch;
+}
+.mj-fin--gagne strong {
+  color: #f5b041;
+}
+/* Croix directionnelle */
+.mj-croix {
+  display: grid;
+  grid-template-columns: repeat(3, 3rem);
+  grid-template-rows: repeat(3, 2.6rem);
+  gap: 0.25rem;
+}
+.mj-croix button {
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  touch-action: none;
+}
+.mj-croix__haut { grid-area: 1 / 2; }
+.mj-croix__gauche { grid-area: 2 / 1; }
+.mj-croix__droite { grid-area: 2 / 3; }
+.mj-croix__bas { grid-area: 3 / 2; }
+/* Minage */
+.mj-chaine {
+  display: flex;
+  gap: 0.5rem;
+}
+.mj-bloc {
+  padding: 0.5rem 0.8rem;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+  font-family: monospace;
+}
+.mj-bloc--mine {
+  border: 1px solid #f5b041;
+  background: rgba(245, 176, 65, 0.18);
+}
+.mj-hash {
+  margin: 0;
+  font-family: monospace;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  letter-spacing: 0.08em;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  background: #0b0c11;
+  max-width: none;
+}
+.mj-hash__zero {
+  color: #5be07a;
+  text-shadow: 0 0 12px #5be07a;
+}
+.mj-hash--ok { box-shadow: 0 0 0 2px #5be07a; }
+.mj-hash--ko { box-shadow: 0 0 0 2px #ff5a5a; }
+/* Chat ou pas chat */
+.mj-image {
+  font-size: 6rem;
+  line-height: 1.2;
+}
+/* Gattaca */
+.mj-adn {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.mj-adn__ligne {
+  border: 0;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  font-family: monospace;
+  font-size: clamp(0.72rem, 2.6vw, 0.95rem) !important;
+  letter-spacing: 0.05em;
+}
+.mj-adn__ligne:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+.mj-adn__ligne--bonne { box-shadow: 0 0 0 2px #5be07a; }
+.mj-adn__ligne--fausse { box-shadow: 0 0 0 2px #ff5a5a; }
+.mj-base--A { color: #5ad16a; }
+.mj-base--C { color: #4aa3ff; }
+.mj-base--G { color: #ffd24a; }
+.mj-base--T { color: #ff7a8a; }
+/* Réplique */
+.mj-replique {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.6rem;
+  text-align: center;
+  max-width: none;
+}
+.mj-mot {
+  background: rgba(245, 176, 65, calc(var(--att) * 0.35));
+  border-radius: 4px;
+}
+.mj-trou {
+  color: #f5b041;
+  border-bottom: 2px solid #f5b041;
+}
+.mj-source {
+  margin: 0;
+  color: #c9c3d8;
+  font-style: italic;
+}
+/* Simon */
+.mj-simon {
+  display: grid;
+  grid-template-columns: repeat(2, 6.5rem);
+  gap: 0.6rem;
+}
+.mj-simon__pad {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 18px;
+  background: var(--c);
+  opacity: 0.45;
+  color: #111;
+  font-size: 2rem !important;
+  font-weight: 700;
+  transition: opacity 0.12s, transform 0.12s;
+}
+.mj-simon__pad:not(:disabled):active,
+.mj-simon__pad--allume {
+  opacity: 1;
+  transform: scale(1.05);
+  box-shadow: 0 0 30px var(--c);
+}
+.mj-simon__pad:disabled { cursor: default; }
+/* Voight-Kampff */
+.mj-entretien {
+  position: relative;
+  width: 100%;
+  padding: 1rem 1.2rem;
+  border-radius: 10px;
+  background: #0b0c11;
+}
+.mj-entretien p { margin: 0; max-width: none; }
+.mj-entretien__q { color: #c9c3d8; font-size: 0.85rem; }
+.mj-entretien__r { margin-top: 0.5rem !important; font-size: 1.05rem; line-height: 1.45; padding-right: 3rem; }
+.mj-pupille {
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, #111 30%, #3a6f8f 32%, #9fd6e8 60%, #f2eee6 62%);
+  animation: mj-pupille 2.4s ease-in-out infinite;
+}
+@keyframes mj-pupille { 50% { transform: scale(0.85); } }
+/* Schrödinger */
+.mj-memory {
+  display: grid;
+  grid-template-columns: repeat(4, 4.2rem);
+  gap: 0.45rem;
+}
+.mj-memory__carte {
+  aspect-ratio: 3 / 4;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #2f4f8f, #5236ab);
+  color: #fff;
+  font-size: 1.6rem !important;
+  transition: transform 0.25s;
+}
+.mj-memory__carte:not(.mj-memory__carte--vue) { font-size: 0.85rem !important; color: #9fd6e8; font-family: Georgia, serif; }
+.mj-memory__carte--vue { background: #f2eee6; transform: rotateY(180deg) scaleX(-1); }
+.mj-memory__carte--paire { box-shadow: 0 0 0 2px #5be07a; }
+
+/* Archive secrète dans le cartel */
+.musee3d__archive {
+  margin-top: 1.2rem;
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--m-or);
+  background: rgba(168, 138, 85, 0.1);
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+.musee3d__archive h3 { margin-top: 0 !important; }
+.musee3d__archive p { margin: 0.3rem 0 0; font-style: italic; }
+.musee3d__archive--scellee { opacity: 0.75; border-left-style: dashed; }
+
+/* Quiz de galerie */
+.musee3d__commandes > .musee3d__quiz-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.musee3d__quiz-btn--ferme { color: var(--m-doux); cursor: help; }
+.musee3d__quiz { max-width: 36rem; }
+.musee3d__quiz-options { display: grid; gap: 0.5rem; margin-top: 1rem; }
+.musee3d__quiz-options button {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(36, 32, 28, 0.2);
+  border-radius: 0.5rem;
+  background: var(--m-papier);
+  color: var(--m-encre);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.musee3d__quiz-options button:hover:not(:disabled) { border-color: var(--m-or); }
+.musee3d__quiz-options .est-juste { background: #dcefd9; border-color: #3d8b3d; }
+.musee3d__quiz-options .est-faux { background: #f6dada; border-color: #b03a3a; }
+.musee3d__quiz-options .est-eteint { opacity: 0.5; }
+
+/* ---------------------------------------------------------------------------
+   « Liquid glass » (façon Apple) : verre presque transparent, flou + saturation
+   forte, liseré lumineux sur les bords, reflet spéculaire qui glisse au survol.
+   Placé en fin de fichier : remplace le verre dépoli ci-dessus.
+   ------------------------------------------------------------------------- */
+.musee3d {
+  --lg-fond: rgba(255, 255, 255, 0.16);
+  --lg-fond-survol: rgba(255, 255, 255, 0.28);
+  --lg-flou: blur(10px) saturate(1.9) brightness(1.08);
+  --lg-bords:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.85),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.25),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.32),
+    inset 0 0 14px rgba(255, 255, 255, 0.12);
+  --lg-ombre: 0 2px 6px rgba(0, 0, 0, 0.1), 0 10px 30px rgba(0, 0, 0, 0.14);
+}
+
+.musee3d .verre,
+.musee3d .musee3d__entrer,
+.musee3d__quiz-options button,
+.musee3d .musee3d__principal {
+  isolation: isolate;
+  border: 0;
+  background: var(--lg-fond);
+  backdrop-filter: var(--lg-flou);
+  -webkit-backdrop-filter: var(--lg-flou);
+  box-shadow: var(--lg-bords), var(--lg-ombre);
+  color: #141414;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.45);
+  transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.3s ease;
+}
+
+/* Spécificité nulle : un élément déjà positionné (barre, aide…) garde son positionnement. */
+:where(.musee3d .verre, .musee3d .musee3d__entrer, .musee3d__quiz-options button, .musee3d .musee3d__principal) {
+  position: relative;
+}
+
+/* Reflet : un dégradé lumineux en haut à gauche, qui glisse au survol. */
+.musee3d .verre::before,
+.musee3d .musee3d__entrer::before,
+.musee3d__quiz-options button::before,
+.musee3d .musee3d__principal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 20% 0%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.08));
+  transition: transform 0.5s ease, opacity 0.3s ease;
+}
+
+.musee3d .verre:hover,
+.musee3d .musee3d__entrer:hover,
+.musee3d__quiz-options button:hover:not(:disabled),
+.musee3d .musee3d__principal:hover {
+  background: var(--lg-fond-survol);
+  box-shadow: var(--lg-bords), 0 4px 10px rgba(0, 0, 0, 0.12), 0 14px 40px rgba(0, 0, 0, 0.18);
+}
+.musee3d button.verre:hover,
+.musee3d a.verre:hover,
+.musee3d .musee3d__entrer:hover,
+.musee3d .musee3d__principal:hover {
+  transform: scale(1.04);
+}
+.musee3d button.verre:active,
+.musee3d a.verre:active,
+.musee3d .musee3d__entrer:active,
+.musee3d .musee3d__principal:active,
+.musee3d__quiz-options button:active {
+  transform: scale(0.97);
+}
+.musee3d .verre:hover::before,
+.musee3d .musee3d__entrer:hover::before,
+.musee3d .musee3d__principal:hover::before {
+  transform: translateX(12%);
+}
+
+/* La barre devant un tableau est un seul bloc de verre : ses boutons sont des « gouttes » intérieures. */
+.musee3d__barre button {
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.musee3d__barre button:hover {
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+.musee3d .musee3d__jouer {
+  background: rgba(150, 80, 200, 0.14);
+}
+.musee3d__barre > span[aria-hidden] {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* Sur le papier du cartel, le verre transparent ne se verrait pas : verre fumé sombre. */
+.musee3d .musee3d__cartel .musee3d__principal {
+  --lg-fond: rgba(30, 26, 22, 0.78);
+  --lg-fond-survol: rgba(30, 26, 22, 0.9);
+  color: #fbf9f4;
+  text-shadow: none;
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 6px 18px rgba(0, 0, 0, 0.2);
+}
+.musee3d .musee3d__cartel .musee3d__principal--fantome {
+  --lg-fond: rgba(255, 255, 255, 0.5);
+  --lg-fond-survol: rgba(255, 255, 255, 0.8);
+  color: var(--m-encre);
+  box-shadow: inset 0 1px 0.5px #fff, inset 0 0 0 1px rgba(36, 32, 28, 0.18), 0 6px 18px rgba(0, 0, 0, 0.1);
+}
+.musee3d .musee3d__cartel .musee3d__principal::before {
+  opacity: 0.45;
+}
+
+/* Réponses du quiz : verre clair, teinté vert / rouge une fois la réponse donnée. */
+.musee3d__quiz-options button {
+  border-radius: 0.9rem;
+  --lg-fond: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 1px 0.5px #fff, inset 0 0 0 1px rgba(36, 32, 28, 0.12), 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+.musee3d__quiz-options .est-juste { background: rgba(90, 190, 110, 0.32); }
+.musee3d__quiz-options .est-faux { background: rgba(220, 70, 70, 0.28); }
+
+/* Boutons des mini-jeux : on garde leur couleur, avec le liseré et le reflet du verre. */
+.mj-bouton {
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 6px 18px rgba(110, 37, 133, 0.3);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 50%), linear-gradient(135deg, #e31937, #6e2585);
+}
+
+/* Sans flou disponible, ou si l'utilisateur veut moins de transparence : verre plus opaque. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .musee3d { --lg-fond: rgba(255, 255, 255, 0.78); --lg-fond-survol: rgba(255, 255, 255, 0.9); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .musee3d { --lg-fond: rgba(255, 255, 255, 0.85); --lg-fond-survol: rgba(255, 255, 255, 0.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .musee3d .verre,
+  .musee3d .musee3d__entrer,
+  .musee3d .musee3d__principal { transform: none !important; }
+}
+
+/* Boutons : 14 px, graisse 500, casse normale (Louvre, Orsay, Met) — plus fort que « button { font: inherit } ». */
+.musee3d .musee3d__entrer,
+.musee3d .musee3d__principal {
+  font: var(--m-bouton);
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Neuf nouveaux mini-jeux (nouveaux.jsx)
+   ------------------------------------------------------------------------- */
+.mj-astuce { margin: 0; font-size: 0.8rem; color: #c9c3d8; }
+
+/* Combler l'ADN */
+.mj-brins { display: grid; gap: 0.35rem; }
+.mj-brins > div { display: flex; gap: 0.2rem; justify-content: center; }
+.mj-base {
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.9rem;
+  border-radius: 0.35rem;
+  font: 700 0.95rem/1 ui-monospace, monospace;
+  color: #14161f;
+  background: #f2eee6;
+}
+.mj-base--A { background: #ff8a7a; }
+.mj-base--T { background: #ffd36e; }
+.mj-base--C { background: #7fd1ff; }
+.mj-base--G { background: #8fe39b; }
+.mj-base--vide { background: rgba(255, 255, 255, 0.08); color: #c9c3d8; }
+.mj-base--cible { outline: 2px solid #fff; outline-offset: 2px; transform: translateY(-2px); }
+.mj .mj-bouton--base { width: 3.2rem; color: #14161f; font: 700 1.1rem/1 ui-monospace, monospace; }
+
+/* Plus que ce qu'on voit (pliage) */
+.mj-pliage {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 3.6rem);
+  gap: 0.25rem;
+  padding: 0.4rem 1.8rem;
+  border-right: 3px solid #5be07a;
+}
+.mj-pliage__entree {
+  position: absolute;
+  left: 0.2rem;
+  top: calc(0.4rem + var(--depart) * 3.85rem + 1.1rem);
+  color: #5be07a;
+}
+.mj-tuile {
+  width: 3.6rem;
+  height: 3.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.06);
+  transition: background 0.2s;
+}
+.mj-tuile svg { width: 100%; height: 100%; transition: transform 0.15s; }
+.mj-tuile line { stroke: #8b86a3; stroke-width: 7; stroke-linecap: round; }
+.mj-tuile circle { fill: #8b86a3; }
+.mj-tuile--allumee { background: rgba(91, 224, 122, 0.14); }
+.mj-tuile--allumee line { stroke: #5be07a; }
+.mj-tuile--allumee circle { fill: #5be07a; }
+.mj-tuile:hover { background: rgba(255, 255, 255, 0.12); }
+
+/* Le réacteur de Tony */
+.mj-reacteur { display: flex; gap: 0.5rem; }
+.mj-reacteur span { width: 0.9rem; height: 0.9rem; border-radius: 50%; background: rgba(255, 255, 255, 0.12); }
+.mj-reacteur .est-actif { box-shadow: 0 0 0 2px #7fd1ff; }
+.mj-reacteur .est-ok { background: #7fd1ff; box-shadow: 0 0 12px #7fd1ff; }
+.mj-reacteur .est-ko { background: #ff5a5a; }
+.mj-jauge {
+  position: relative;
+  width: min(320px, 100%);
+  height: 2.4rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1d2030, #2a2f45);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.mj-jauge__zone { position: absolute; top: 0; bottom: 0; background: rgba(91, 224, 122, 0.45); }
+.mj-jauge__aiguille {
+  position: absolute;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 0 10px #7fd1ff;
+}
+
+/* Je suis désolé, Dave */
+.mj-grille-agent {
+  display: grid;
+  grid-template-columns: repeat(6, 2.6rem);
+  grid-auto-rows: 2.6rem;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.08);
+}
+.mj-grille-agent span {
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  background: #1d2030;
+  border-radius: 3px;
+}
+.mj-grille-agent .est-mur { background: #4a4560; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3); }
+.mj-programme { margin: 0; min-height: 1.4rem; font: 600 1rem/1.4 ui-monospace, monospace; letter-spacing: 0.1em; }
+.mj .mj-bouton--fleche { width: 2.8rem; padding-inline: 0; font-size: 1.1rem !important; }
+
+/* Pilule rouge, pilule bleue */
+.mj-recepteur { display: grid; justify-items: center; gap: 0.35rem; }
+.mj-recepteur small { font-size: 0.75rem; color: #c9c3d8; }
+.mj-motif { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 3rem; }
+.mj-motif i { aspect-ratio: 1; border-radius: 2px; background: rgba(255, 255, 255, 0.12); }
+.mj-motif i.est-plein { background: #f2eee6; }
+.mj-motif--recepteur { width: 5.4rem; gap: 3px; }
+.mj-motif--recepteur i { background: rgba(127, 209, 255, 0.12); border: 1px dashed rgba(127, 209, 255, 0.5); }
+.mj-motif--recepteur i.est-plein { background: #4a4560; border-style: solid; border-color: #4a4560; }
+.mj-pilules { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+.mj-pilule {
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.5), 0 6px 16px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s;
+}
+.mj-pilule:hover:not(:disabled) { transform: scale(1.06); }
+.mj-pilule--rouge { background: linear-gradient(180deg, #e2475a, #a51d32); }
+.mj-pilule--bleue { background: linear-gradient(180deg, #4d8ff0, #1f4fa8); }
+.mj-pilule.est-juste { box-shadow: 0 0 0 3px #5be07a; }
+.mj-pilule.est-faux { box-shadow: 0 0 0 3px #ff5a5a; opacity: 0.7; }
+.mj-pilule:disabled:not(.est-juste):not(.est-faux) { opacity: 0.45; }
+
+/* Facteur auto-guérisseur */
+.mj-panneaux { display: grid; grid-template-columns: repeat(4, 3.6rem); gap: 0.35rem; }
+.mj-panneau {
+  height: 3.6rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: linear-gradient(145deg, #b9c0cc, #8d95a3);
+  color: #2a1a1a;
+  font: 700 1.3rem/1 Inter, sans-serif;
+  transition: background 0.2s, transform 0.1s;
+}
+.mj-panneau:active { transform: scale(0.94); }
+.mj-panneau--1 { background: linear-gradient(145deg, #d8b9a8, #a98b80); }
+.mj-panneau--2 { background: linear-gradient(145deg, #ff9a7a, #c4523f); color: #fff; box-shadow: 0 0 14px rgba(255, 90, 60, 0.6); }
+.mj-panneau--casse { animation: mj-casse 0.4s ease; }
+@keyframes mj-casse {
+  30% { transform: translateX(-4px); background: #ff3b3b; }
+  60% { transform: translateX(4px); }
 }

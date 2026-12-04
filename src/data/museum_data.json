@@ -1,13 +1,13 @@
 {
   "meta": {
-    "version": 2,
+    "version": 3,
     "titre": "Musée des Réussites de l'Humanité",
     "periode": [
       2006,
       2046
     ],
     "annee_charniere": 2026,
-    "avertissement": "Les fiches 2006–2025 décrivent des faits historiques. Les fiches 2026–2046 sont des projections fictives créées pour la Nuit de l'Informatique.",
+    "avertissement": "La Galerie I (2006–2025) décrit des faits historiques. La Galerie II (2026–2046) présente des projections prospectives créées pour la Nuit de l'Informatique.",
     "recompenses": {
       "lecture_oeuvre": 20,
       "quiz_salle": 100,
@@ -25,19 +25,37 @@
       "Numérique & IA",
       "Énergie & Climat",
       "Espace & Matériaux"
+    ],
+    "galeries": [
+      {
+        "numero": 1,
+        "nom": "Galerie I : les innovations réelles",
+        "periode": [
+          2006,
+          2026
+        ]
+      },
+      {
+        "numero": 2,
+        "nom": "Galerie II : les innovations prospectives",
+        "periode": [
+          2026,
+          2046
+        ]
+      }
     ]
   },
   "salles": [
     {
       "id": "salle_1",
       "numero": 1,
-      "nom": "L'Ère Mobile et Connectée",
+      "nom": "L’Ère Mobile et Génomique",
       "era": "2006-2016",
       "periode": [
         2006,
         2015
       ],
-      "description": "Le monde tient dans une poche, la monnaie devient un code, la biologie apprend à se reprogrammer et les fusées reviennent se poser.",
+      "description": "Le monde tient dans une poche, l’ADN se lit pour quelques centaines de dollars, la monnaie devient un code et les fusées reviennent se poser.",
       "inventions": [
         "inv_01",
         "inv_02",
@@ -45,42 +63,45 @@
         "inv_04",
         "inv_05",
         "inv_06"
-      ]
+      ],
+      "galerie": 1
     },
     {
       "id": "salle_2",
       "numero": 2,
-      "nom": "Transition, Santé & IA",
+      "nom": "Le Temps des Modèles",
       "era": "2016-2026",
       "periode": [
         2016,
         2025
       ],
-      "description": "Les machines apprennent à lire, à replier les protéines et à converser ; la médecine accélère comme jamais.",
+      "description": "Les machines apprennent le langage, le corps apprend à se vacciner par message et la pensée commande un curseur.",
       "inventions": [
         "inv_07",
         "inv_08",
         "inv_09",
         "inv_10"
-      ]
+      ],
+      "galerie": 1
     },
     {
       "id": "salle_3",
       "numero": 3,
-      "nom": "Résilience & Ingéniosité",
+      "nom": "Énergie, Agents et Qubits",
       "era": "2026-2036",
       "periode": [
         2026,
         2035
       ],
-      "description": "Projection : l'énergie se stocke, le béton respire, le plastique se digère et l'étoile artificielle s'allume.",
+      "description": "Projection : la batterie devient solide, les agents travaillent, les robots sortent des usines et les qubits se corrigent.",
       "inventions": [
         "inv_11",
         "inv_12",
         "inv_13",
         "inv_14",
         "inv_15"
-      ]
+      ],
+      "galerie": 2
     },
     {
       "id": "salle_4",
@@ -91,52 +112,24 @@
         2036,
         2046
       ],
-      "description": "Projection : le calcul devient quantique, le soleil fabrique du carburant et le musée garde la mémoire de tout.",
+      "description": "Projection : l’air devient carburant, les matériaux cicatrisent, le soleil brille la nuit et l’étoile artificielle s’allume.",
       "inventions": [
         "inv_16",
         "inv_17",
         "inv_18",
         "inv_19",
         "inv_20"
-      ]
+      ],
+      "galerie": 2
     }
   ],
   "inventions": [
     {
       "id": "inv_01",
       "numero": "01/20",
-      "title": "Cellules souches reprogrammées (iPS)",
-      "year": 2006,
-      "era": "2006-2016",
-      "domain": "Santé & Vivant",
-      "rarity": "Brevet Lépine",
-      "stats": {
-        "impact": 88,
-        "serendipity": 35
-      },
-      "public_summary": "Quatre gènes suffisent à rajeunir une cellule de peau en cellule capable de tout devenir.",
-      "secret_archive": "L'équipe a d'abord testé 24 gènes candidats en même temps, puis les a retirés un par un pour trouver le quatuor minimal. Une méthode d'élimination presque artisanale.",
-      "quiz": {
-        "question": "Combien de gènes Shinya Yamanaka a-t-il activés pour reprogrammer une cellule adulte ?",
-        "options": [
-          "Quatre",
-          "Quarante",
-          "Un seul"
-        ],
-        "answer_index": 0
-      },
-      "salle": "salle_1",
-      "capsule": "archives",
-      "statut": "historique",
-      "origine": "Shinya Yamanaka, université de Kyoto",
-      "description": "En 2006, l'équipe de Shinya Yamanaka montre qu'on peut ramener une cellule adulte à l'état embryonnaire en activant seulement quatre gènes. Ces cellules iPS évitent d'utiliser des embryons et ouvrent la voie à la médecine régénérative personnalisée.",
-      "projection_2046": "En 2046, chaque nouveau-né dispose d'une réserve de cellules iPS personnelles, prête à réparer un cœur ou une rétine."
-    },
-    {
-      "id": "inv_02",
-      "numero": "02/20",
-      "title": "Smartphone tactile",
+      "title": "Le smartphone capacitif",
       "year": 2007,
+      "horizon": "2007",
       "era": "2006-2016",
       "domain": "Numérique & IA",
       "rarity": "Standard",
@@ -144,563 +137,632 @@
         "impact": 92,
         "serendipity": 30
       },
-      "public_summary": "Un écran multitouch remplace le clavier et met internet dans toutes les poches.",
-      "secret_archive": "Le projet tactile était au départ destiné à une tablette. Il a été réorienté vers le téléphone, jugé plus urgent : la tablette n'arrivera qu'en 2010.",
+      "public_summary": "Un écran que l’on touche du doigt et un magasin d’applications : le téléphone devient un ordinateur de poche.",
+      "secret_archive": "Le premier iPhone présenté sur scène en janvier 2007 était un prototype fragile : l'équipe avait répété un « chemin doré » d'actions précis pour éviter qu'il ne plante en direct.",
       "quiz": {
-        "question": "Quelle technologie d'écran l'iPhone de 2007 a-t-il popularisée ?",
+        "question": "Quelle technologie d’écran a permis le multipoint sans stylet ?",
         "options": [
-          "Le stylet obligatoire",
-          "Le multitouch capacitif",
-          "L'écran noir et blanc"
+          "Capacitive",
+          "Résistive",
+          "À cristaux liquides seuls"
+        ],
+        "answer_index": 0
+      },
+      "salle": "salle_1",
+      "galerie": 1,
+      "capsule": "archives",
+      "statut": "historique",
+      "origine": "Apple, Cupertino — puis Android et les magasins d’applications",
+      "description": "L'arrivée de l'iPhone démocratise l'écran tactile multipoint sans stylet et l'internet mobile permanent. Associé aux magasins d'applications (App Store, Google Play), il transforme le téléphone en terminal universel de paiement, de navigation, de photographie et de communication.",
+      "projection_2046": "En 2046, le « téléphone » s’est dissous dans les lunettes, les montres et la voix ; le smartphone est devenu une pièce de musée."
+    },
+    {
+      "id": "inv_02",
+      "numero": "02/20",
+      "title": "Le séquençage génomique à haut débit",
+      "year": 2008,
+      "horizon": "2007–2010",
+      "era": "2006-2016",
+      "domain": "Santé & Vivant",
+      "rarity": "Standard",
+      "stats": {
+        "impact": 84,
+        "serendipity": 25
+      },
+      "public_summary": "Lire un génome humain passe de milliards de dollars à quelques centaines : la médecine devient personnalisée.",
+      "secret_archive": "Le coût du séquençage a baissé plus vite que la loi de Moore entre 2008 et 2015 : aucune autre technologie n’avait chuté aussi vite.",
+      "quiz": {
+        "question": "Combien a coûté le tout premier génome humain (Projet Génome Humain) ?",
+        "options": [
+          "Environ 300 dollars",
+          "Environ 3 milliards de dollars",
+          "Environ 3 millions de dollars"
         ],
         "answer_index": 1
       },
       "salle": "salle_1",
+      "galerie": 1,
       "capsule": "archives",
       "statut": "historique",
-      "origine": "Apple (iPhone), puis toute l'industrie",
-      "description": "Présenté en janvier 2007, l'iPhone popularise l'écran capacitif multitouch et la navigation au doigt. Avec l'arrivée des magasins d'applications en 2008, le téléphone devient un ordinateur de poche.",
-      "projection_2046": "En 2046, le smartphone s'est fondu dans des lunettes et des bagues : l'écran tactile est devenu une pièce de musée."
+      "origine": "Illumina, 454 Life Sciences et les laboratoires de génomique",
+      "description": "La chute spectaculaire du coût de lecture de l'ADN — passé de plusieurs milliards à quelques centaines de dollars — ouvre l'ère de la médecine génomique personnalisée, du diagnostic précoce des cancers et du suivi épidémiologique en temps réel.",
+      "projection_2046": "En 2046, chaque nouveau-né peut avoir son génome lu en une heure, avec son accord, pour prévenir plutôt que guérir."
     },
     {
       "id": "inv_03",
       "numero": "03/20",
-      "title": "Blockchain",
-      "year": 2008,
+      "title": "La blockchain et la finance décentralisée",
+      "year": 2009,
+      "horizon": "2009",
       "era": "2006-2016",
       "domain": "Numérique & IA",
       "rarity": "Standard",
       "stats": {
-        "impact": 70,
-        "serendipity": 25
+        "impact": 68,
+        "serendipity": 45
       },
-      "public_summary": "Un registre partagé et infalsifiable permet d'échanger de la valeur sans banque centrale.",
-      "secret_archive": "Le tout premier bloc contient un titre du journal The Times du 3 janvier 2009 sur un nouveau sauvetage des banques : un message glissé en pleine crise financière.",
+      "public_summary": "Un registre partagé que personne ne contrôle seul : on échange de la valeur sans banque au milieu.",
+      "secret_archive": "Le premier bloc de Bitcoin contient un titre de journal du 3 janvier 2009 sur le sauvetage des banques : un message glissé dans le code.",
       "quiz": {
-        "question": "Sous quel pseudonyme a été publié le livre blanc de Bitcoin en 2008 ?",
+        "question": "Qu’est-ce qu’un « contrat intelligent » ?",
         "options": [
-          "Ada Lovelace",
-          "Alan Turing",
-          "Satoshi Nakamoto"
+          "Un contrat signé par une IA",
+          "Un contrat papier scanné",
+          "Un programme qui s’exécute seul sur la blockchain"
         ],
         "answer_index": 2
       },
       "salle": "salle_1",
+      "galerie": 1,
       "capsule": "archives",
       "statut": "historique",
-      "origine": "Satoshi Nakamoto (pseudonyme)",
-      "description": "Le livre blanc de Bitcoin (octobre 2008) décrit un registre de transactions copié chez tous les participants et sécurisé par la cryptographie. Le premier bloc est miné le 3 janvier 2009.",
-      "projection_2046": "En 2046, les registres distribués certifient diplômes, cadastres et votes : la spéculation a cédé la place à la traçabilité."
+      "origine": "Satoshi Nakamoto (pseudonyme), réseau Bitcoin",
+      "description": "Introduite avec le Bitcoin, la technologie des registres distribués permet de valider et sécuriser des transactions numériques sans tiers de confiance central, donnant naissance aux contrats intelligents (smart contracts) et à la tokenisation d'actifs.",
+      "projection_2046": "En 2046, les registres distribués servent surtout à tracer : diplômes, cadastres, origine des matières premières."
     },
     {
       "id": "inv_04",
       "numero": "04/20",
-      "title": "Ciseaux Génétiques CRISPR-Cas9",
+      "title": "L’apprentissage profond et la vision par ordinateur",
       "year": 2012,
+      "horizon": "2012",
       "era": "2006-2016",
-      "domain": "Santé & Vivant",
-      "rarity": "Brevet Lépine",
+      "domain": "Numérique & IA",
+      "rarity": "Hasard Heureux",
       "stats": {
-        "impact": 96,
-        "serendipity": 78
+        "impact": 91,
+        "serendipity": 72
       },
-      "public_summary": "Outil moléculaire permettant de modifier l'ADN avec une précision inédite.",
-      "secret_archive": "Le système CRISPR a d'abord intéressé des industriels du yaourt : ils voulaient protéger leurs ferments lactiques des virus. La révolution génétique est sortie d'un pot de yaourt.",
+      "public_summary": "Des cartes graphiques de jeu vidéo entraînent des réseaux de neurones : la machine apprend à voir.",
+      "secret_archive": "AlexNet a été entraîné sur deux cartes graphiques de joueur, dans une chambre d’étudiant : le hasard heureux qui a lancé l’IA moderne.",
       "quiz": {
-        "question": "Quel organisme a inspiré la découverte du système CRISPR-Cas9 ?",
+        "question": "Sur quel type de processeur AlexNet a-t-il été entraîné ?",
         "options": [
-          "Les bactéries",
-          "Les tardigrades",
-          "Les champignons"
+          "Des cartes graphiques (GPU)",
+          "Un supercalculateur à cartes perforées",
+          "Un ordinateur quantique"
         ],
         "answer_index": 0
       },
       "salle": "salle_1",
+      "galerie": 1,
       "capsule": "archives",
       "statut": "historique",
-      "origine": "Emmanuelle Charpentier et Jennifer Doudna",
-      "description": "En 2012, Emmanuelle Charpentier et Jennifer Doudna montrent qu'un mécanisme de défense bactérien peut être programmé pour couper l'ADN à un endroit choisi. Elles reçoivent le prix Nobel de chimie 2020.",
-      "projection_2046": "En 2046, plusieurs maladies génétiques rares se soignent en une injection, et des cultures résistent seules à la sécheresse."
+      "origine": "AlexNet — Krizhevsky, Sutskever et Hinton, université de Toronto",
+      "description": "La victoire d'AlexNet lors du concours ImageNet marque l'essor des réseaux de neurones profonds entraînés sur processeurs graphiques (GPU), révolutionnant la reconnaissance vocale, la traduction automatique et l'analyse d'images médicales.",
+      "projection_2046": "En 2046, la vision artificielle relit chaque radio en appui du médecin et guide les fauteuils et les drones."
     },
     {
       "id": "inv_05",
       "numero": "05/20",
-      "title": "Apprentissage profond sur GPU",
+      "title": "Les ciseaux génétiques CRISPR-Cas9",
       "year": 2012,
+      "horizon": "2012",
       "era": "2006-2016",
-      "domain": "Numérique & IA",
-      "rarity": "Hasard Heureux",
+      "domain": "Santé & Vivant",
+      "rarity": "Brevet Lépine",
       "stats": {
-        "impact": 90,
-        "serendipity": 72
+        "impact": 94,
+        "serendipity": 66
       },
-      "public_summary": "Des cartes graphiques de jeu vidéo apprennent à reconnaître des images mieux que tous les algorithmes.",
-      "secret_archive": "Les GPU ont été conçus pour afficher des jeux vidéo, pas pour l'IA. Leur capacité à faire des milliers de petits calculs en parallèle s'est révélée parfaite pour entraîner des neurones artificiels.",
+      "public_summary": "Un outil emprunté aux bactéries coupe l’ADN au bon endroit : on corrige des maladies héréditaires.",
+      "secret_archive": "CRISPR est à l’origine le système immunitaire des bactéries contre les virus : des chercheurs en yaourts l’avaient étudié bien avant la médecine.",
       "quiz": {
-        "question": "Pour quel usage les cartes graphiques (GPU) avaient-elles été conçues à l’origine ?",
+        "question": "D’où vient le système CRISPR-Cas9 ?",
         "options": [
-          "La prévision météo",
-          "Les jeux vidéo",
-          "Les calculatrices de poche"
+          "D’un virus de plante",
+          "Du système immunitaire des bactéries",
+          "D’un ordinateur de laboratoire"
         ],
         "answer_index": 1
       },
       "salle": "salle_1",
+      "galerie": 1,
       "capsule": "archives",
       "statut": "historique",
-      "origine": "Alex Krizhevsky, Ilya Sutskever et Geoffrey Hinton (AlexNet)",
-      "description": "En 2012, le réseau de neurones AlexNet écrase la compétition de reconnaissance d'images ImageNet. Il a été entraîné sur deux cartes graphiques grand public, ce qui lance la vague de l'apprentissage profond.",
-      "projection_2046": "En 2046, des puces inspirées du cerveau apprennent en consommant mille fois moins que les GPU de 2012."
+      "origine": "Emmanuelle Charpentier et Jennifer Doudna (prix Nobel 2020)",
+      "description": "Cette technique d'édition du génome permet de couper et modifier précisément une séquence d'ADN dans n'importe quelle cellule vivante, accélérant la recherche agronomique et aboutissant aux premières thérapies géniques approuvées contre des maladies héréditaires comme la drépanocytose.",
+      "projection_2046": "En 2046, des dizaines de maladies génétiques rares se soignent par une seule injection."
     },
     {
       "id": "inv_06",
       "numero": "06/20",
-      "title": "Fusée réutilisable",
+      "title": "Les lanceurs spatiaux réutilisables",
       "year": 2015,
+      "horizon": "2015",
       "era": "2006-2016",
       "domain": "Espace & Matériaux",
       "rarity": "Standard",
       "stats": {
-        "impact": 74,
+        "impact": 82,
         "serendipity": 20
       },
-      "public_summary": "Le premier étage d'une fusée orbitale revient se poser debout et repart voler.",
-      "secret_archive": "Avant la réussite, plusieurs étages ont explosé sur la barge d'atterrissage. Les vidéos de ces échecs ont été publiées sous forme de bêtisier.",
+      "public_summary": "Une fusée qui revient se poser debout : l’accès à l’espace devient dix fois moins cher.",
+      "secret_archive": "Avant le succès de décembre 2015, plusieurs premiers étages avaient explosé sur la barge d’atterrissage en mer.",
       "quiz": {
-        "question": "Qu'a réussi la fusée Falcon 9 en décembre 2015 ?",
+        "question": "Comment le premier étage du Falcon 9 revient-il ?",
         "options": [
-          "Atteindre Mars",
-          "Décoller sans carburant",
-          "Poser son premier étage à la verticale"
+          "Il plane comme un avion",
+          "Il tombe en mer sous parachute",
+          "Il se pose à la verticale sur ses moteurs"
         ],
         "answer_index": 2
       },
       "salle": "salle_1",
+      "galerie": 1,
       "capsule": "archives",
       "statut": "historique",
-      "origine": "SpaceX (Falcon 9)",
-      "description": "Le 21 décembre 2015, le premier étage d'une Falcon 9 se pose verticalement après avoir lancé des satellites. Réutiliser les lanceurs fait chuter le coût d'accès à l'espace.",
-      "projection_2046": "En 2046, une fusée décolle chaque heure quelque part dans le monde : l'orbite basse est devenue une zone industrielle."
+      "origine": "SpaceX, Falcon 9 — Cap Canaveral",
+      "description": "Avec le premier retour et atterrissage vertical réussi d'un premier étage de fusée Falcon 9, le transport orbital divise ses coûts par dix, permettant le déploiement de constellations satellitaires à bas coût et le renouveau de l'exploration spatiale.",
+      "projection_2046": "En 2046, un même lanceur vole des centaines de fois, comme un avion de ligne."
     },
     {
       "id": "inv_07",
       "numero": "07/20",
-      "title": "Architecture Transformer",
+      "title": "L’architecture Transformer et l’IA générative",
       "year": 2017,
+      "horizon": "2017–2022",
       "era": "2016-2026",
       "domain": "Numérique & IA",
-      "rarity": "Brevet Lépine",
-      "stats": {
-        "impact": 93,
-        "serendipity": 48
-      },
-      "public_summary": "Le mécanisme d'attention permet aux machines de lire une phrase entière d'un coup.",
-      "secret_archive": "Le modèle visait d'abord la traduction automatique. Personne n'imaginait qu'il servirait à écrire, coder ou dialoguer quelques années plus tard.",
-      "quiz": {
-        "question": "Quel est le titre de l'article de 2017 qui a introduit l'architecture Transformer ?",
-        "options": [
-          "Attention Is All You Need",
-          "Deep Blue Thinking",
-          "The Imitation Game"
-        ],
-        "answer_index": 0
-      },
-      "salle": "salle_2",
-      "capsule": "archives",
-      "statut": "historique",
-      "origine": "Équipe de recherche de Google (8 auteurs)",
-      "description": "L'article « Attention Is All You Need » propose une architecture de réseau qui traite tous les mots d'un texte en parallèle et pèse leurs relations. Elle devient la base des grands modèles de langage.",
-      "projection_2046": "En 2046, l'architecture Transformer s'enseigne au lycée, comme la machine à vapeur au XXe siècle."
-    },
-    {
-      "id": "inv_08",
-      "numero": "08/20",
-      "title": "AlphaFold 2",
-      "year": 2020,
-      "era": "2016-2026",
-      "domain": "Santé & Vivant",
-      "rarity": "Standard",
-      "stats": {
-        "impact": 87,
-        "serendipity": 28
-      },
-      "public_summary": "Une IA prédit la forme 3D des protéines, un casse-tête vieux de 50 ans.",
-      "secret_archive": "Avant AlphaFold, des milliers de joueurs pliaient des protéines à la main dans le jeu en ligne Foldit pour aider les chercheurs.",
-      "quiz": {
-        "question": "Que prédit AlphaFold 2 ?",
-        "options": [
-          "La météo à dix jours",
-          "La forme 3D des protéines",
-          "Le cours de la bourse"
-        ],
-        "answer_index": 1
-      },
-      "salle": "salle_2",
-      "capsule": "archives",
-      "statut": "historique",
-      "origine": "DeepMind (Demis Hassabis, John Jumper)",
-      "description": "Lors de la compétition CASP14 fin 2020, AlphaFold 2 prédit la structure des protéines avec une précision proche de l'expérience. Plus de 200 millions de structures sont ensuite publiées gratuitement.",
-      "projection_2046": "En 2046, on dessine sur ordinateur des protéines inédites : enzymes dépolluantes et médicaments sur mesure."
-    },
-    {
-      "id": "inv_09",
-      "numero": "09/20",
-      "title": "Vaccins à ARNm",
-      "year": 2020,
-      "era": "2016-2026",
-      "domain": "Santé & Vivant",
-      "rarity": "Hasard Heureux",
-      "stats": {
-        "impact": 94,
-        "serendipity": 82
-      },
-      "public_summary": "Des décennies de recherche discrète deviennent une réponse mondiale en moins d'un an.",
-      "secret_archive": "Katalin Karikó et Drew Weissman se sont rencontrés devant une photocopieuse de l'université de Pennsylvanie. Leur collaboration a mené au prix Nobel 2023.",
-      "quiz": {
-        "question": "Quelle modification a rendu l'ARN messager utilisable comme vaccin ?",
-        "options": [
-          "Le congeler à −200 °C",
-          "L'enrober de sucre",
-          "Remplacer l'uridine par la pseudouridine"
-        ],
-        "answer_index": 2
-      },
-      "salle": "salle_2",
-      "capsule": "archives",
-      "statut": "historique",
-      "origine": "Katalin Karikó et Drew Weissman, puis BioNTech et Moderna",
-      "description": "Un ARN messager enveloppé dans une gouttelette de lipides apprend aux cellules à fabriquer une protéine du virus. Les premiers vaccins sont autorisés en décembre 2020, moins d'un an après l'identification du SARS-CoV-2.",
-      "projection_2046": "En 2046, des vaccins ARNm personnalisés entraînent le système immunitaire contre les cancers de chaque patient."
-    },
-    {
-      "id": "inv_10",
-      "numero": "10/20",
-      "title": "IA générative conversationnelle",
-      "year": 2022,
-      "era": "2016-2026",
-      "domain": "Numérique & IA",
-      "rarity": "Holographique 2046",
-      "stats": {
-        "impact": 97,
-        "serendipity": 60
-      },
-      "public_summary": "On parle à une machine en langage naturel et elle répond, explique, code et crée.",
-      "secret_archive": "Plusieurs capacités (raisonner étape par étape, traduire des langues rares) n'avaient pas été programmées : elles sont apparues en augmentant la taille des modèles. C'est l'ancêtre lointain de Chronos, le guide du musée.",
-      "quiz": {
-        "question": "Sur quoi reposent les assistants conversationnels arrivés fin 2022 ?",
-        "options": [
-          "De grands modèles de langage",
-          "Des dictionnaires papier numérisés",
-          "Des opérateurs humains cachés"
-        ],
-        "answer_index": 0
-      },
-      "salle": "salle_2",
-      "capsule": "archives",
-      "statut": "historique",
-      "origine": "Laboratoires d'IA (OpenAI, Anthropic, Google…)",
-      "description": "Fin 2022, les assistants conversationnels fondés sur de grands modèles de langage arrivent auprès du grand public et atteignent des centaines de millions d'utilisateurs en quelques mois.",
-      "projection_2046": "En 2046, chaque élève a un tuteur IA, et chaque musée, un guide comme Chronos."
-    },
-    {
-      "id": "inv_11",
-      "numero": "11/20",
-      "title": "Batterie sodium-ion grand public",
-      "year": 2027,
-      "era": "2026-2036",
-      "domain": "Énergie & Climat",
-      "rarity": "Standard",
-      "stats": {
-        "impact": 72,
-        "serendipity": 22
-      },
-      "public_summary": "Le sel de mer remplace le lithium : les batteries deviennent bon marché et abondantes.",
-      "secret_archive": "Le sodium était étudié dès les années 1980, puis abandonné au profit du lithium. Il a fallu quarante ans pour qu'on lui redonne sa chance.",
-      "quiz": {
-        "question": "Quel élément remplace le lithium dans les batteries de la fiche 11/20 ?",
-        "options": [
-          "Le plomb",
-          "Le sodium",
-          "L'or"
-        ],
-        "answer_index": 1
-      },
-      "salle": "salle_3",
-      "capsule": "horizon",
-      "statut": "projection",
-      "origine": "Projection : consortium industriel international",
-      "description": "Projection : les batteries au sodium équipent les voitures citadines et les maisons. Moins denses que le lithium, elles sont bien moins chères et ne dépendent plus de mines rares.",
-      "projection_2046": "En 2046, des batteries au sodium stockent l'énergie solaire du jour pour éclairer les villes la nuit."
-    },
-    {
-      "id": "inv_12",
-      "numero": "12/20",
-      "title": "Traducteur vocal universel",
-      "year": 2028,
-      "era": "2026-2036",
-      "domain": "Numérique & IA",
-      "rarity": "Standard",
-      "stats": {
-        "impact": 80,
-        "serendipity": 18
-      },
-      "public_summary": "Une oreillette traduit n'importe quelle conversation en temps réel, avec la voix de la personne.",
-      "secret_archive": "Les premières versions traduisaient aussi les bruits de fond : un aboiement devenait parfois « bonjour » en finnois.",
-      "quiz": {
-        "question": "Que conserve le traducteur vocal universel lorsqu'il traduit ?",
-        "options": [
-          "L'accent du fabricant",
-          "Les bruits de fond",
-          "Le timbre de voix de l'interlocuteur"
-        ],
-        "answer_index": 2
-      },
-      "salle": "salle_3",
-      "capsule": "horizon",
-      "statut": "projection",
-      "origine": "Projection : écouteurs et modèles de langage embarqués",
-      "description": "Projection : des écouteurs traduisent instantanément plus de 200 langues sans connexion internet, en conservant le timbre de voix de l'interlocuteur.",
-      "projection_2046": "En 2046, plus aucune langue ne sépare les gens : les langues rares connaissent même un renouveau."
-    },
-    {
-      "id": "inv_13",
-      "numero": "13/20",
-      "title": "Béton capteur de CO₂",
-      "year": 2030,
-      "era": "2026-2036",
-      "domain": "Espace & Matériaux",
-      "rarity": "Brevet Lépine",
-      "stats": {
-        "impact": 84,
-        "serendipity": 40
-      },
-      "public_summary": "Un ciment qui absorbe le carbone de l'air en durcissant transforme les villes en puits de carbone.",
-      "secret_archive": "La formule aurait été trouvée en étudiant les mortiers romains, qui continuent de se renforcer avec le temps.",
-      "quiz": {
-        "question": "Quelle part des émissions mondiales de CO₂ le ciment représente-t-il environ ?",
-        "options": [
-          "8 %",
-          "0,1 %",
-          "50 %"
-        ],
-        "answer_index": 0
-      },
-      "salle": "salle_3",
-      "capsule": "horizon",
-      "statut": "projection",
-      "origine": "Projection : laboratoires de génie civil",
-      "description": "Projection : un liant minéral piège le CO₂ atmosphérique pendant sa prise. Le secteur du ciment, responsable d'environ 8 % des émissions mondiales, devient neutre puis négatif.",
-      "projection_2046": "En 2046, les nouveaux quartiers captent plus de CO₂ qu'il n'en a fallu pour les construire."
-    },
-    {
-      "id": "inv_14",
-      "numero": "14/20",
-      "title": "Enzyme mangeuse de plastique",
-      "year": 2032,
-      "era": "2026-2036",
-      "domain": "Énergie & Climat",
-      "rarity": "Hasard Heureux",
-      "stats": {
-        "impact": 86,
-        "serendipity": 88
-      },
-      "public_summary": "Des enzymes industrielles digèrent les bouteilles et les recyclent à l'infini.",
-      "secret_archive": "Point de départ réel : en 2016, des chercheurs japonais trouvent près d'une usine de recyclage une bactérie qui se nourrit de bouteilles. En 2018, une équipe rend l'enzyme plus efficace… par une mutation accidentelle.",
-      "quiz": {
-        "question": "Où a été découverte, en 2016, la bactérie capable de digérer le plastique PET ?",
-        "options": [
-          "Au fond d'un volcan",
-          "Près d'une usine de recyclage",
-          "Dans un glacier"
-        ],
-        "answer_index": 1
-      },
-      "salle": "salle_3",
-      "capsule": "horizon",
-      "statut": "projection",
-      "origine": "Projection, à partir de la bactérie Ideonella sakaiensis découverte en 2016",
-      "description": "Projection : des usines utilisent des enzymes optimisées pour décomposer le plastique PET en ses briques de base, qui redeviennent un plastique neuf de qualité identique.",
-      "projection_2046": "En 2046, les anciennes décharges de plastique sont exploitées comme des mines de matière première."
-    },
-    {
-      "id": "inv_15",
-      "numero": "15/20",
-      "title": "Fusion à gain net",
-      "year": 2034,
-      "era": "2026-2036",
-      "domain": "Énergie & Climat",
-      "rarity": "Holographique 2046",
-      "stats": {
-        "impact": 99,
-        "serendipity": 55
-      },
-      "public_summary": "Projection 2046 : la première centrale de démonstration injecte du courant sur le réseau.",
-      "secret_archive": "Le 5 décembre 2022, le laser du NIF a pour la première fois tiré plus d'énergie de la cible qu'il n'en avait apporté. Douze ans plus tard, l'étoile artificielle alimente une ville.",
-      "quiz": {
-        "question": "Que signifie « gain net » pour un réacteur à fusion ?",
-        "options": [
-          "Ne produire aucun déchet",
-          "Être rentable en bourse",
-          "Produire plus d'énergie qu'il n'en consomme"
-        ],
-        "answer_index": 2
-      },
-      "salle": "salle_3",
-      "capsule": "horizon",
-      "statut": "projection",
-      "origine": "Projection, dans la lignée de l'ignition obtenue au NIF (États-Unis) en 2022",
-      "description": "Projection : une centrale de démonstration produit durablement plus d'électricité qu'elle n'en consomme, en fusionnant des noyaux d'hydrogène comme le Soleil.",
-      "projection_2046": "En 2046, une dizaine de centrales à fusion alimentent les réseaux électriques européens."
-    },
-    {
-      "id": "inv_16",
-      "numero": "16/20",
-      "title": "Ordinateur quantique tolérant aux fautes",
-      "year": 2036,
-      "era": "2036-2046",
-      "domain": "Numérique & IA",
-      "rarity": "Standard",
-      "stats": {
-        "impact": 85,
-        "serendipity": 30
-      },
-      "public_summary": "Des milliers de qubits corrigent leurs propres erreurs et simulent la chimie de la matière.",
-      "secret_archive": "Pour protéger un seul qubit « logique » fiable, il faut des centaines de qubits physiques qui se surveillent mutuellement.",
-      "quiz": {
-        "question": "Comment s'appelle l'unité d'information d'un ordinateur quantique ?",
-        "options": [
-          "Le qubit",
-          "Le quark",
-          "Le pixel"
-        ],
-        "answer_index": 0
-      },
-      "salle": "salle_4",
-      "capsule": "horizon",
-      "statut": "projection",
-      "origine": "Projection : laboratoires publics et privés",
-      "description": "Projection : un calculateur quantique corrige ses erreurs en continu et simule des molécules impossibles à calculer autrement, accélérant la conception de médicaments et de matériaux.",
-      "projection_2046": "En 2046, la chimie se fait d'abord sur ordinateur quantique, puis seulement au laboratoire."
-    },
-    {
-      "id": "inv_17",
-      "numero": "17/20",
-      "title": "Photosynthèse artificielle",
-      "year": 2038,
-      "era": "2036-2046",
-      "domain": "Énergie & Climat",
-      "rarity": "Hasard Heureux",
-      "stats": {
-        "impact": 90,
-        "serendipity": 79
-      },
-      "public_summary": "Des feuilles synthétiques transforment soleil, eau et CO₂ en carburant liquide.",
-      "secret_archive": "Le catalyseur décisif serait né d'une erreur de pipetage : une stagiaire aurait doublé la dose de cobalt et multiplié le rendement par trois.",
-      "quiz": {
-        "question": "Que fabrique la photosynthèse artificielle de la fiche 17/20 ?",
-        "options": [
-          "Du sucre en poudre",
-          "Du carburant à partir de lumière, d'eau et de CO₂",
-          "De l'électricité statique"
-        ],
-        "answer_index": 1
-      },
-      "salle": "salle_4",
-      "capsule": "horizon",
-      "statut": "projection",
-      "origine": "Projection : chimistes et biologistes de synthèse",
-      "description": "Projection : des panneaux imitent la feuille végétale et fabriquent directement du carburant à partir de lumière, d'eau et de CO₂, stockable pour l'hiver.",
-      "projection_2046": "En 2046, les toits des villes produisent le carburant liquide des avions et des navires."
-    },
-    {
-      "id": "inv_18",
-      "numero": "18/20",
-      "title": "Interface cerveau-machine médicale",
-      "year": 2040,
-      "era": "2036-2046",
-      "domain": "Santé & Vivant",
-      "rarity": "Brevet Lépine",
-      "stats": {
-        "impact": 82,
-        "serendipity": 34
-      },
-      "public_summary": "Des personnes paralysées écrivent, parlent et marchent de nouveau par la pensée.",
-      "secret_archive": "Les premiers patients ont appris plus vite que la machine : leur cerveau s'est adapté à l'algorithme autant que l'algorithme à leur cerveau.",
-      "quiz": {
-        "question": "Que décode l'implant d'une interface cerveau-machine médicale ?",
-        "options": [
-          "Les rêves",
-          "La température du corps",
-          "L'intention de mouvement"
-        ],
-        "answer_index": 2
-      },
-      "salle": "salle_4",
-      "capsule": "horizon",
-      "statut": "projection",
-      "origine": "Projection : neurochirurgie et neurosciences",
-      "description": "Projection : un implant de la taille d'une pièce de monnaie décode l'intention de mouvement et pilote un exosquelette ou une voix de synthèse, sans fil et pour des années.",
-      "projection_2046": "En 2046, les implants rendent la parole aux patients atteints de la maladie de Charcot."
-    },
-    {
-      "id": "inv_19",
-      "numero": "19/20",
-      "title": "Organes bio-imprimés",
-      "year": 2043,
-      "era": "2036-2046",
-      "domain": "Santé & Vivant",
       "rarity": "Brevet Lépine",
       "stats": {
         "impact": 95,
         "serendipity": 42
       },
-      "public_summary": "Un rein imprimé avec vos propres cellules met fin aux listes d'attente de greffe.",
-      "secret_archive": "La boucle est bouclée : sans les quatre gènes de Yamanaka en 2006, cette fiche n'existerait pas.",
+      "public_summary": "Le mécanisme d’attention apprend aux machines le langage : elles écrivent, codent et dessinent sur demande.",
+      "secret_archive": "Le nom « Transformer » aurait été choisi simplement parce qu’il sonnait bien ; l’article ne visait au départ que la traduction automatique.",
       "quiz": {
-        "question": "De quelles cellules sont faits les organes bio-imprimés de la fiche 19/20 ?",
+        "question": "Quel mécanisme est au cœur des Transformers ?",
         "options": [
-          "Des cellules du patient, reprogrammées (iPS)",
-          "De cellules d'animaux",
-          "De plastique recyclé"
+          "L’attention",
+          "La rétropropagation inversée",
+          "Le tri à bulles"
+        ],
+        "answer_index": 0
+      },
+      "salle": "salle_2",
+      "galerie": 1,
+      "capsule": "archives",
+      "statut": "historique",
+      "origine": "Article « Attention Is All You Need » (Google, 2017), puis les grands modèles de langage",
+      "description": "L'invention du mécanisme d'attention (Transformers) aboutit aux grands modèles de langage (LLM) et aux modèles de diffusion, capables de rédiger, coder, raisonner et générer des images ou vidéos à partir de simples instructions en langage naturel.",
+      "projection_2046": "En 2046, parler à une machine est aussi banal qu’allumer la lumière ; la question devient : à qui fait-on confiance ?"
+    },
+    {
+      "id": "inv_08",
+      "numero": "08/20",
+      "title": "Les vaccins à ARN messager",
+      "year": 2020,
+      "horizon": "2020",
+      "era": "2016-2026",
+      "domain": "Santé & Vivant",
+      "rarity": "Hasard Heureux",
+      "stats": {
+        "impact": 95,
+        "serendipity": 58
+      },
+      "public_summary": "Un message génétique emballé dans une bulle de gras apprend au corps à se défendre.",
+      "secret_archive": "Katalin Karikó a travaillé des années sans financement sur l’ARNm, jugé trop instable ; sa modification d’une seule « lettre » a tout débloqué.",
+      "quiz": {
+        "question": "Qu’est-ce qui protège l’ARNm dans le vaccin ?",
+        "options": [
+          "Une coque en silicium",
+          "Des nanoparticules lipidiques",
+          "Un virus vivant"
+        ],
+        "answer_index": 1
+      },
+      "salle": "salle_2",
+      "galerie": 1,
+      "capsule": "archives",
+      "statut": "historique",
+      "origine": "Katalin Karikó et Drew Weissman (prix Nobel 2023), BioNTech, Moderna",
+      "description": "Validés à l'échelle mondiale lors de la pandémie de Covid-19, les vaccins à ARNm utilisent une séquence génétique synthétique encapsulée dans des nanoparticules lipidiques pour apprendre au système immunitaire à produire lui-même un antigène cible, ouvrant la voie à des vaccins thérapeutiques contre le cancer.",
+      "projection_2046": "En 2046, des vaccins à ARN personnalisés entraînent le système immunitaire contre la tumeur propre à chaque patient."
+    },
+    {
+      "id": "inv_09",
+      "numero": "09/20",
+      "title": "AlphaFold et la structure des protéines",
+      "year": 2020,
+      "horizon": "2020–2024",
+      "era": "2016-2026",
+      "domain": "Santé & Vivant",
+      "rarity": "Holographique 2046",
+      "stats": {
+        "impact": 91,
+        "serendipity": 34
+      },
+      "public_summary": "Une IA devine la forme 3D des protéines à partir de leur recette : un défi de 50 ans résolu.",
+      "secret_archive": "DeepMind a publié gratuitement plus de 200 millions de structures prédites, presque toutes les protéines connues de la science.",
+      "quiz": {
+        "question": "À partir de quoi AlphaFold prédit-il la forme d’une protéine ?",
+        "options": [
+          "Une photo au microscope",
+          "Son poids",
+          "Sa séquence d’acides aminés"
+        ],
+        "answer_index": 2
+      },
+      "salle": "salle_2",
+      "galerie": 1,
+      "capsule": "archives",
+      "statut": "historique",
+      "origine": "DeepMind — Demis Hassabis et John Jumper (prix Nobel de chimie 2024)",
+      "description": "En résolvant un défi biologique vieux de cinquante ans, l'intelligence artificielle prédit la forme tridimensionnelle de quasi toutes les protéines connues à partir de leur séquence d'acides aminés, accélérant drastiquement la conception de nouveaux médicaments.",
+      "projection_2046": "En 2046, on conçoit des protéines sur mesure qui digèrent les polluants ou réparent les tissus."
+    },
+    {
+      "id": "inv_10",
+      "numero": "10/20",
+      "title": "Les interfaces cerveau-machine sans fil",
+      "year": 2024,
+      "horizon": "2024–2026",
+      "era": "2016-2026",
+      "domain": "Santé & Vivant",
+      "rarity": "Standard",
+      "stats": {
+        "impact": 79,
+        "serendipity": 36
+      },
+      "public_summary": "Un implant lit l’intention de mouvement : un patient paralysé déplace un curseur par la pensée.",
+      "secret_archive": "Le décodeur ne lit pas les « pensées » : il apprend à reconnaître l’activité des neurones moteurs quand le patient imagine bouger la main.",
+      "quiz": {
+        "question": "Que permet d’abord une interface cerveau-machine médicale ?",
+        "options": [
+          "Contrôler un curseur ou un bras robotisé",
+          "Lire les souvenirs",
+          "Télécharger des connaissances"
+        ],
+        "answer_index": 0
+      },
+      "salle": "salle_2",
+      "galerie": 1,
+      "capsule": "archives",
+      "statut": "historique",
+      "origine": "Essais cliniques d’implants cérébraux à haute densité d’électrodes",
+      "description": "Les premiers essais cliniques humains d'implants cérébraux à haute densité d'électrodes permettent à des patients paralysés de contrôler un curseur, un clavier ou un bras robotisé par la seule pensée, restaurant une autonomie numérique directe.",
+      "projection_2046": "En 2046, des patients paralysés écrivent, parlent par synthèse vocale et marchent avec un exosquelette piloté par implant."
+    },
+    {
+      "id": "inv_11",
+      "numero": "11/20",
+      "title": "Les batteries solides",
+      "year": 2028,
+      "horizon": "horizon 2028",
+      "era": "2026-2036",
+      "domain": "Énergie & Climat",
+      "rarity": "Standard",
+      "stats": {
+        "impact": 86,
+        "serendipity": 22
+      },
+      "public_summary": "Un électrolyte solide à la place du liquide : deux fois plus d’autonomie, recharge en dix minutes.",
+      "secret_archive": "Le problème des dendrites, ces filaments métalliques qui percent la batterie, a bloqué la technologie pendant vingt ans.",
+      "quiz": {
+        "question": "Que remplace-t-on dans une batterie solide ?",
+        "options": [
+          "Le câble de recharge",
+          "L’électrolyte liquide",
+          "Le boîtier en plastique"
+        ],
+        "answer_index": 1
+      },
+      "salle": "salle_3",
+      "galerie": 2,
+      "capsule": "horizon",
+      "statut": "projection",
+      "origine": "Projection : constructeurs automobiles et laboratoires d’électrochimie",
+      "description": "En remplaçant l'électrolyte liquide inflammable par un matériau solide, ces batteries doublent l'autonomie des véhicules électriques et des aéronefs régionaux tout en réduisant le temps de recharge à moins de dix minutes.",
+      "projection_2046": "En 2046, les avions régionaux électriques relient les villes à moins de 500 km."
+    },
+    {
+      "id": "inv_12",
+      "numero": "12/20",
+      "title": "Les agents IA autonomes",
+      "year": 2029,
+      "horizon": "horizon 2029",
+      "era": "2026-2036",
+      "domain": "Numérique & IA",
+      "rarity": "Standard",
+      "stats": {
+        "impact": 88,
+        "serendipity": 38
+      },
+      "public_summary": "Des IA qui ne répondent plus seulement : elles mènent des projets entiers, sous le regard d’un humain.",
+      "secret_archive": "La difficulté n’était pas l’intelligence des agents mais leur fiabilité sur des centaines d’étapes d’affilée.",
+      "quiz": {
+        "question": "Qu’est-ce qui distingue un agent IA d’un simple assistant ?",
+        "options": [
+          "Il a un corps robotique",
+          "Il fonctionne sans électricité",
+          "Il enchaîne seul des tâches complexes"
+        ],
+        "answer_index": 2
+      },
+      "salle": "salle_3",
+      "galerie": 2,
+      "capsule": "horizon",
+      "statut": "projection",
+      "origine": "Projection : laboratoires d’IA et entreprises",
+      "description": "Au-delà des assistants conversationnels, des agents spécialisés dotés de mémoire persistante orchestrent de bout en bout des processus complexes — gestion financière, recherche scientifique, maintenance logicielle ou logistique — sous supervision humaine.",
+      "projection_2046": "En 2046, chaque laboratoire a ses agents qui lancent les expériences la nuit et résument les résultats au matin."
+    },
+    {
+      "id": "inv_13",
+      "numero": "13/20",
+      "title": "Les robots humanoïdes polyvalents",
+      "year": 2031,
+      "horizon": "horizon 2031",
+      "era": "2026-2036",
+      "domain": "Espace & Matériaux",
+      "rarity": "Brevet Lépine",
+      "stats": {
+        "impact": 83,
+        "serendipity": 30
+      },
+      "public_summary": "Des robots à forme humaine sortent des usines pour aider à la ferme, à l’atelier et à la maison.",
+      "secret_archive": "La forme humaine n’a pas été choisie par goût de la science-fiction : nos maisons et nos outils sont faits pour des mains et des jambes.",
+      "quiz": {
+        "question": "Pourquoi donner une forme humaine à ces robots ?",
+        "options": [
+          "Nos lieux et outils sont faits pour le corps humain",
+          "C’est moins cher à fabriquer",
+          "La loi l’impose"
+        ],
+        "answer_index": 0
+      },
+      "salle": "salle_3",
+      "galerie": 2,
+      "capsule": "horizon",
+      "statut": "projection",
+      "origine": "Projection : roboticiens et modèles vision-langage-action",
+      "description": "Dotés de modèles de vision-langage-action embarqués et d'actionneurs souples, ces robots quittent les usines fermées pour assister les opérations logistiques, l'artisanat, l'agriculture et l'aide à domicile auprès des personnes âgées.",
+      "projection_2046": "En 2046, un robot d’aide à domicile permet à des personnes âgées de vivre chez elles plus longtemps."
+    },
+    {
+      "id": "inv_14",
+      "numero": "14/20",
+      "title": "Le calcul quantique tolérant aux fautes",
+      "year": 2033,
+      "horizon": "horizon 2033",
+      "era": "2026-2036",
+      "domain": "Numérique & IA",
+      "rarity": "Holographique 2046",
+      "stats": {
+        "impact": 90,
+        "serendipity": 52
+      },
+      "public_summary": "Des qubits enfin fiables simulent les molécules : on invente des catalyseurs impossibles à calculer avant.",
+      "secret_archive": "Il faut des milliers de qubits physiques imparfaits pour fabriquer un seul qubit « logique » sans erreur.",
+      "quiz": {
+        "question": "Comment appelle-t-on l’unité d’information quantique ?",
+        "options": [
+          "Le quark",
+          "Le qubit",
+          "Le quintet"
+        ],
+        "answer_index": 1
+      },
+      "salle": "salle_3",
+      "galerie": 2,
+      "capsule": "horizon",
+      "statut": "projection",
+      "origine": "Projection : laboratoires de physique quantique",
+      "description": "Grâce à la correction d’erreurs quantiques à grande échelle, les ordinateurs quantiques résolvent des problèmes moléculaires et de matériaux insolubles classiquement, notamment la conception de catalyseurs pour capter le carbone ou produire des engrais à froid.",
+      "projection_2046": "En 2046, les engrais se fabriquent à température ambiante grâce à un catalyseur conçu sur ordinateur quantique."
+    },
+    {
+      "id": "inv_15",
+      "numero": "15/20",
+      "title": "Les médicaments conçus par IA et organoïdes",
+      "year": 2035,
+      "horizon": "horizon 2035",
+      "era": "2026-2036",
+      "domain": "Santé & Vivant",
+      "rarity": "Standard",
+      "stats": {
+        "impact": 89,
+        "serendipity": 40
+      },
+      "public_summary": "Un jumeau numérique et des mini-organes sur puce testent le bon médicament pour toi, en quelques semaines.",
+      "secret_archive": "Les organoïdes sont des amas de cellules de quelques millimètres qui s’organisent seuls comme un mini-foie ou un mini-intestin.",
+      "quiz": {
+        "question": "Qu’est-ce qu’un organoïde ?",
+        "options": [
+          "Un robot chirurgien",
+          "Un organe en plastique",
+          "Un mini-organe cultivé en laboratoire"
+        ],
+        "answer_index": 2
+      },
+      "salle": "salle_3",
+      "galerie": 2,
+      "capsule": "horizon",
+      "statut": "projection",
+      "origine": "Projection : biologie numérique et organes sur puce",
+      "description": "Des jumeaux numériques biologiques et des mini-organes cultivés sur puce permettent de tester et synthétiser sur mesure une molécule adaptée au profil génétique exact d’un patient en quelques semaines.",
+      "projection_2046": "En 2046, les essais sur animaux reculent fortement, remplacés par les organes sur puce."
+    },
+    {
+      "id": "inv_16",
+      "numero": "16/20",
+      "title": "Capture du carbone et carburants solaires",
+      "year": 2037,
+      "horizon": "horizon 2037",
+      "era": "2036-2046",
+      "domain": "Énergie & Climat",
+      "rarity": "Brevet Lépine",
+      "stats": {
+        "impact": 87,
+        "serendipity": 35
+      },
+      "public_summary": "On aspire le CO₂ de l’air et on le transforme, avec du soleil, en carburant pour les avions.",
+      "secret_archive": "Le CO₂ ne représente que 0,04 % de l’air : il faut filtrer d’énormes volumes pour en capter une tonne.",
+      "quiz": {
+        "question": "Avec quoi combine-t-on le CO₂ capté pour faire du carburant ?",
+        "options": [
+          "De l’hydrogène vert",
+          "Du charbon",
+          "De l’hélium"
         ],
         "answer_index": 0
       },
       "salle": "salle_4",
+      "galerie": 2,
       "capsule": "horizon",
       "statut": "projection",
-      "origine": "Projection, héritière des cellules iPS (fiche 01/20)",
-      "description": "Projection : des imprimantes déposent couche par couche des cellules du patient, issues de cellules iPS, pour fabriquer un organe compatible sans traitement anti-rejet.",
-      "projection_2046": "En 2046, les listes d’attente de greffe ont disparu dans les pays équipés de bio-imprimantes."
+      "origine": "Projection : installations modulaires de capture directe",
+      "description": "Des installations modulaires extraient le CO₂ atmosphérique à bas coût énergétique et le combinent à de l’hydrogène vert pour produire des carburants de synthèse neutres en carbone destinés à l’aviation long-courrier et au transport maritime.",
+      "projection_2046": "En 2046, les long-courriers volent avec un carburant fait d’air et de soleil."
     },
     {
-      "id": "inv_20",
-      "numero": "20/20",
-      "title": "Archives de Mémoire Vivante",
-      "year": 2046,
+      "id": "inv_17",
+      "numero": "17/20",
+      "title": "Les matériaux auto-réparants",
+      "year": 2039,
+      "horizon": "horizon 2039",
       "era": "2036-2046",
-      "domain": "Numérique & IA",
-      "rarity": "Standard",
+      "domain": "Espace & Matériaux",
+      "rarity": "Hasard Heureux",
       "stats": {
-        "impact": 76,
-        "serendipity": 64
+        "impact": 77,
+        "serendipity": 81
       },
-      "public_summary": "Le musée que vous visitez ce soir : quarante ans d'inventions racontés par leur hasard.",
-      "secret_archive": "Chaque Éclat de Mémoire que vous gagnez représente un souvenir sauvé. Collectionnez-les bien.",
+      "public_summary": "Des matériaux qui cicatrisent seuls à la lumière : ponts, coques et vêtements durent des décennies.",
+      "secret_archive": "L’idée vient de la peau et des os, mais aussi d’un béton romain qui se « répare » grâce à des grains de chaux.",
       "quiz": {
-        "question": "Quelle IA guide les visiteurs du Musée des Réussites de l’Humanité ?",
+        "question": "Qu’est-ce qui déclenche la réparation de ces matériaux ?",
         "options": [
-          "Hermès",
-          "Chronos",
-          "Atlas"
+          "Un aimant",
+          "La lumière ou l’humidité",
+          "Le froid extrême"
         ],
         "answer_index": 1
       },
       "salle": "salle_4",
+      "galerie": 2,
       "capsule": "horizon",
       "statut": "projection",
-      "origine": "Projection : le Musée des Réussites de l'Humanité",
-      "description": "Projection : le Musée des Réussites de l'Humanité ouvre ses portes en 2046 et rassemble les inventions de 2006 à 2046, guidé par l'IA Chronos.",
-      "projection_2046": "En 2046, le musée ouvre ses portes : chaque Éclat de Mémoire gagné y est un souvenir sauvé."
+      "origine": "Projection : chimie des polymères et biologie synthétique",
+      "description": "Intégrant des polymères dynamiques et des micro-organismes programmés, les revêtements d’infrastructures, coques et vêtements referment automatiquement leurs microfissures sous l’effet de la lumière ou de l’humidité, prolongeant leur durée de vie de plusieurs décennies.",
+      "projection_2046": "En 2046, on ne repeint plus les ponts : leur revêtement se répare après chaque orage."
+    },
+    {
+      "id": "inv_18",
+      "numero": "18/20",
+      "title": "Les centrales solaires orbitales",
+      "year": 2041,
+      "horizon": "horizon 2041",
+      "era": "2036-2046",
+      "domain": "Énergie & Climat",
+      "rarity": "Standard",
+      "stats": {
+        "impact": 84,
+        "serendipity": 26
+      },
+      "public_summary": "Des panneaux solaires en orbite, sans nuit ni nuages, envoient l’énergie au sol par micro-ondes.",
+      "secret_archive": "L’idée date d’une nouvelle de science-fiction d’Isaac Asimov en 1941 : il a fallu un siècle et des fusées réutilisables.",
+      "quiz": {
+        "question": "Comment l’énergie descend-elle jusqu’au sol ?",
+        "options": [
+          "Par un câble géant",
+          "Par des batteries larguées",
+          "Par faisceau micro-ondes"
+        ],
+        "answer_index": 2
+      },
+      "salle": "salle_4",
+      "galerie": 2,
+      "capsule": "horizon",
+      "statut": "projection",
+      "origine": "Projection : agences spatiales et énergéticiens",
+      "description": "Des réflecteurs et panneaux photovoltaïques assemblés en orbite géostationnaire captent l’énergie solaire en continu sans contrainte météorologique et la transmettent vers des antennes terrestres via des faisceaux micro-ondes sécurisés.",
+      "projection_2046": "En 2046, les premières antennes au sol alimentent des villes la nuit avec la lumière du soleil."
+    },
+    {
+      "id": "inv_19",
+      "numero": "19/20",
+      "title": "Les organes bio-imprimés et la xénogreffe",
+      "year": 2043,
+      "horizon": "horizon 2043",
+      "era": "2036-2046",
+      "domain": "Santé & Vivant",
+      "rarity": "Brevet Lépine",
+      "stats": {
+        "impact": 93,
+        "serendipity": 31
+      },
+      "public_summary": "Un rein imprimé avec tes propres cellules : plus de liste d’attente, plus de rejet.",
+      "secret_archive": "Le plus dur n’est pas d’imprimer les cellules mais les vaisseaux sanguins minuscules qui les nourrissent.",
+      "quiz": {
+        "question": "Pourquoi un organe imprimé avec ses propres cellules n’est-il pas rejeté ?",
+        "options": [
+          "Le corps le reconnaît comme le sien",
+          "Il est stérilisé",
+          "Il est en plastique"
+        ],
+        "answer_index": 0
+      },
+      "salle": "salle_4",
+      "galerie": 2,
+      "capsule": "horizon",
+      "statut": "projection",
+      "origine": "Projection : bio-impression 3D et édition génétique",
+      "description": "L’impression 3D cellulaire à partir des propres cellules souches du receveur et l’édition génétique avancée éliminent les listes d’attente de transplantation et suppriment le recours aux traitements immunosuppresseurs à vie.",
+      "projection_2046": "En 2046, la liste d’attente de greffe de rein a disparu dans plusieurs pays."
+    },
+    {
+      "id": "inv_20",
+      "numero": "20/20",
+      "title": "Les réacteurs commerciaux à fusion",
+      "year": 2046,
+      "horizon": "horizon 2045–2046",
+      "era": "2036-2046",
+      "domain": "Énergie & Climat",
+      "rarity": "Holographique 2046",
+      "stats": {
+        "impact": 97,
+        "serendipity": 45
+      },
+      "public_summary": "Une étoile en bouteille, tenue par des aimants et une IA : l’électricité abondante et propre.",
+      "secret_archive": "Le plasma atteint 150 millions de degrés, dix fois le cœur du Soleil ; une IA ajuste les aimants des milliers de fois par seconde.",
+      "quiz": {
+        "question": "Quels atomes fusionnent dans ces réacteurs ?",
+        "options": [
+          "Uranium et plutonium",
+          "Deutérium et tritium",
+          "Carbone et oxygène"
+        ],
+        "answer_index": 1
+      },
+      "salle": "salle_4",
+      "galerie": 2,
+      "capsule": "horizon",
+      "statut": "projection",
+      "origine": "Projection : tokamaks à aimants supraconducteurs pilotés par IA",
+      "description": "Grâce aux aimants supraconducteurs à haute température et au pilotage du plasma par IA en temps réel, la fusion deutérium-tritium dépasse durablement le seuil de rentabilité énergétique net et fournit une électricité pilotable, abondante et sans déchets radioactifs à vie longue.",
+      "projection_2046": "Cette année, le premier réacteur à fusion commercial injecte son électricité dans le réseau."
     }
   ],
   "secretes": [
