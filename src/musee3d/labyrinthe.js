@@ -180,7 +180,7 @@ function plaqueCanvas(titre, ligne2, ligne3) {
   return cv
 }
 
-export function creerLabyrinthe(conteneur, { oeuvres, vignettes = {}, gagnees = [], carte, depart, onCible, onAction, onVerrou }) {
+export function creerLabyrinthe(conteneur, { oeuvres, vignettes = {}, gagnees = [], finOuverte = false, carte, depart, onCible, onAction, onVerrou }) {
   /* ------------------------------------------------------------ Rendu --- */
   const largeur = () => conteneur.clientWidth
   const hauteur = () => conteneur.clientHeight
@@ -429,8 +429,57 @@ export function creerLabyrinthe(conteneur, { oeuvres, vignettes = {}, gagnees = 
     img.src = url
   }
 
+  /* Portes : sortie vers le musée (au départ) et dernière porte (impasse la plus lointaine) */
+  const mBoisPorte = garder(new THREE.MeshPhysicalMaterial({ color: 0x3a2418, roughness: 0.45, clearcoat: 0.5 }))
+  const construirePorte = (empl, titre, sous, couleurVoyant, ouverte) => {
+    const g = new THREE.Group()
+    const chambranle = cadre(1.5, 2.6, 0.14, mOr)
+    chambranle.position.y = 0
+    g.add(chambranle)
+    for (const sx of [-1, 1]) {
+      const battant = new THREE.Mesh(garder(new RoundedBoxGeometry(0.74, 2.58, 0.06, 2, 0.01)), mBoisPorte)
+      battant.position.set(sx * 0.375, 0, 0.04)
+      battant.castShadow = true
+      g.add(battant)
+      for (const y of [-0.55, 0.55]) {
+        const panneau = new THREE.Mesh(garder(new THREE.BoxGeometry(0.5, 0.9, 0.02)), mOrSombre)
+        panneau.position.set(sx * 0.375, y, 0.075)
+        g.add(panneau)
+      }
+      const poignee = new THREE.Mesh(garder(new THREE.SphereGeometry(0.035, 16, 12)), mOr)
+      poignee.position.set(sx * 0.08, -0.1, 0.1)
+      g.add(poignee)
+    }
+    // Lumière qui filtre sous la porte quand elle est ouverte
+    const filet = new THREE.Mesh(garder(new THREE.PlaneGeometry(1.4, 0.04)), garder(new THREE.MeshBasicMaterial({ color: ouverte ? new THREE.Color(2.6, 2.0, 1.1) : new THREE.Color(0.15, 0.12, 0.1) })))
+    filet.position.set(0, -1.3, 0.08)
+    g.add(filet)
+    const voyant = new THREE.Mesh(garder(new THREE.SphereGeometry(0.05, 16, 12)), garder(new THREE.MeshBasicMaterial({ color: couleurVoyant })))
+    voyant.position.set(0.95, 0.2, 0.06)
+    g.add(voyant)
+    const plaque = new THREE.Mesh(
+      garder(new THREE.PlaneGeometry(1.6, 0.5)),
+      garder(new THREE.MeshStandardMaterial({ map: garder(canvasTexture(plaqueCanvas(titre, sous, ''))), metalness: 0.1, roughness: 0.7, color: 0x6a6258 })),
+    )
+    plaque.position.set(0, 1.72, 0.02)
+    g.add(plaque)
+    const zone = new THREE.Mesh(garder(new THREE.PlaneGeometry(1.6, 2.7)), garder(new THREE.MeshBasicMaterial({ visible: false })))
+    zone.position.z = 0.12
+    g.add(zone)
+    const pos = accrocher(empl, g, 1.6, 2.6, 1.31)
+    return { zone, pos }
+  }
+  const mDepart = murs[DEPART[1]][DEPART[0]]
+  const coteSortie = ['o', 's', 'n', 'e'].find((d) => mDepart[d])
+  const sortie = construirePorte({ x: DEPART[0], z: DEPART[1], d: coteSortie }, 'Musée des Réussites', 'Retour à la Galerie II', new THREE.Color(0.4, 2.2, 1.0), true)
+  interactifs.push({ type: 'sortie', id: 'musee', titre: 'Retour au musée', sous: 'Revenir dans la Galerie II', zone: sortie.zone, pos: sortie.pos })
+  const restantes = impasses.slice(oeuvres.length)
+  const derniere = restantes.pop() ?? couloirs[couloirs.length - 1]
+  const fin = construirePorte(derniere, 'La dernière porte', finOuverte ? 'Elle est ouverte…' : 'Scellée · finir toutes les œuvres', finOuverte ? new THREE.Color(0.4, 2.2, 1.0) : new THREE.Color(2.4, 0.25, 0.2), finOuverte)
+  interactifs.push({ type: 'fin', id: 'fin', titre: 'La dernière porte', sous: finOuverte ? 'Ouvrir la dernière porte' : 'Porte scellée', zone: fin.zone, pos: fin.pos, ouverte: finOuverte })
+
   // Les tableaux : impasses restantes puis couloirs, espacés
-  const placesTableaux = [...impasses.slice(oeuvres.length), ...couloirs.filter((_, i) => i % 2 === 0), ...couloirs.filter((_, i) => i % 2 === 1)]
+  const placesTableaux = [...restantes, ...couloirs.filter((_, i) => i % 2 === 0), ...couloirs.filter((_, i) => i % 2 === 1)]
   TABLEAUX.forEach((t, i) => {
     const empl = placesTableaux[i]
     if (!empl) return
@@ -642,7 +691,6 @@ export function creerLabyrinthe(conteneur, { oeuvres, vignettes = {}, gagnees = 
 
   /* ------------------------------------------------------- Visiteur --- */
   const regarde = (d) => ({ n: 0, o: Math.PI / 2, s: Math.PI, e: -Math.PI / 2 })[d]
-  const mDepart = murs[DEPART[1]][DEPART[0]]
   const ouvert = Object.keys(DIRS).find((d) => !mDepart[d]) ?? 'n'
   const [dx0, dz0] = centre(...DEPART)
   const joueur = {
@@ -745,12 +793,12 @@ export function creerLabyrinthe(conteneur, { oeuvres, vignettes = {}, gagnees = 
     if (hit && hit.object !== cloisons && hit.distance < PORTEE) trouve = interactifs.find((it) => it.zone === hit.object) ?? null
     if (trouve !== cible) {
       cible = trouve
-      onCible?.(cible ? { type: cible.type, id: cible.id, titre: cible.titre, sous: cible.sous, disponible: cible.disponible } : null)
+      onCible?.(cible ? { type: cible.type, id: cible.id, titre: cible.titre, sous: cible.sous, disponible: cible.disponible, ouverte: cible.ouverte } : null)
     }
   }
   function agir() {
     if (!cible || fige) return
-    onAction?.({ type: cible.type, id: cible.id, disponible: cible.disponible })
+    onAction?.({ type: cible.type, id: cible.id, disponible: cible.disponible, ouverte: cible.ouverte })
   }
 
   /* ------------------------------------------------------- Mini-carte --- */
@@ -783,7 +831,7 @@ export function creerLabyrinthe(conteneur, { oeuvres, vignettes = {}, gagnees = 
     for (const it of interactifs) {
       if (it.type === 'relique') continue
       const [x, y] = versCarte(it.pos.x, it.pos.z)
-      c.fillStyle = it.type === 'agent' ? '#ffffff' : it.type === 'tableau' ? 'rgba(220,210,190,0.55)' : it.gagne ? '#7affa6' : it.disponible === false ? '#8a8378' : '#e6c77e'
+      c.fillStyle = it.type === 'fin' ? (it.ouverte ? '#7affa6' : '#ff5a4a') : it.type === 'sortie' ? '#9fd3ff' : it.type === 'agent' ? '#ffffff' : it.type === 'tableau' ? 'rgba(220,210,190,0.55)' : it.gagne ? '#7affa6' : it.disponible === false ? '#8a8378' : '#e6c77e'
       c.beginPath()
       c.arc(x, y, it.type === 'quete' ? 3.6 : it.type === 'agent' ? 3.2 : 2, 0, Math.PI * 2)
       c.fill()

@@ -24,6 +24,7 @@
   position: absolute;
   top: 14px;
   left: 16px;
+  right: 16px;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -51,7 +52,7 @@
 
 .laby__carte {
   position: absolute;
-  top: 14px;
+  top: 60px;
   right: 16px;
   width: 168px;
   height: 168px;
@@ -352,3 +353,65 @@
   .laby *,
   .laby { animation: none !important; transition: none !important; }
 }
+
+/* ---------------------------------------------------------------------------
+   Harmonisation avec le musée d'Helios : boutons « liquid glass » (mêmes
+   variables que musee3d.css) et cartels au format musée (auteur en gras,
+   titre en italique, date, crédit).
+   ------------------------------------------------------------------------- */
+.laby {
+  --lg-fond: rgba(255, 255, 255, 0.16);
+  --lg-fond-survol: rgba(255, 255, 255, 0.28);
+  --lg-flou: blur(10px) saturate(1.9) brightness(1.08);
+  --lg-bords:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.85),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.25),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.32),
+    inset 0 0 14px rgba(255, 255, 255, 0.12);
+  --lg-ombre: 0 2px 6px rgba(0, 0, 0, 0.1), 0 10px 30px rgba(0, 0, 0, 0.14);
+}
+.laby__verre {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lg-fond);
+  backdrop-filter: var(--lg-flou);
+  -webkit-backdrop-filter: var(--lg-flou);
+  box-shadow: var(--lg-bords), var(--lg-ombre);
+  color: #fff;
+  font: 500 0.875rem/1.3 var(--font-texte);
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background 0.25s ease, transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.laby__verre:hover { background: var(--lg-fond-survol); transform: translateY(-1px); }
+.laby__verre:disabled { opacity: 0.5; cursor: wait; transform: none; }
+.laby__verre--plein { --lg-fond: rgba(230, 199, 126, 0.3); --lg-fond-survol: rgba(230, 199, 126, 0.45); }
+.laby__verre--discret { --lg-fond: transparent; box-shadow: none; color: #d9d4c8; font-style: italic; }
+.laby__cartel .laby__verre {
+  --lg-fond: rgba(30, 26, 22, 0.82);
+  --lg-fond-survol: rgba(30, 26, 22, 0.95);
+}
+.laby__solde { gap: 0.45rem; padding: 0.45rem 0.9rem; font-variant-numeric: tabular-nums; }
+.laby__piece {
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #f5b041 45%, #a86a12);
+  box-shadow: inset 0 0 0 1.5px rgba(120, 70, 10, 0.5);
+}
+.laby__entete .laby__verre { padding: 0.45rem 0.95rem; font-size: 0.8rem; }
+/* Titre en italique, comme les cartels du musée */
+.laby__cartel h2,
+.laby__carton h1 { font-style: italic; font-weight: 400; }
+.laby__invite strong { font-style: italic; font-weight: 500; }
+
+.laby__entete .laby__solde { margin-left: auto; }
+.laby__auteur { font-weight: 600; font-size: 0.95rem; }
+.laby__date { color: #6a6153; font-size: 0.875rem; }
+.laby__filet { border: 0; border-top: 1px solid #d8d0bf; margin: 0.4rem 0; }

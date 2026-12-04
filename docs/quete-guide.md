@@ -101,7 +101,17 @@ sert de chute à la blague.
   pour que la nuit continue. Au lever du jour : un faux trophée « 100 % pas officiel » et un
   générique de fin. Un bouton remet la quête à zéro.
 
-## Le Labyrinthe des Œuvres (3D, `/labyrinthe`)
+## L'Aile des contrefaçons (labyrinthe 3D, `/labyrinthe`)
+
+**Intégration au musée d'Helios** : le labyrinthe est une aile du Musée des Réussites de
+l'Humanité. On y entre par la double porte au fond de la Galerie II (enseigne « Aile des
+contrefaçons », bouton « 🗝 Aile des contrefaçons » dans les commandes, repère sur le
+plan) ; la porte bleue du départ ramène au fond de la Galerie II (`/?depuis=aile`). Chaque
+première victoire dans une œuvre vivante rapporte 80 Éclats (15 en revanche), comme les
+défis des tableaux. **Fin secrète** : la « dernière porte », au fond de l'impasse la plus
+lointaine, reste scellée tant que les 7 œuvres jouables ne sont pas gagnées ; ouverte, elle
+mène à la Nuit Blanche (`/quete/fin`). Le code `NUITDELINFO` marche aussi dans l'aile.
+
 
 Une aile en 3D (Three.js) à visiter à la première personne, pensée comme une vraie salle
 de musée : cloisons vert-de-gris, plinthes, couvre-joints en laiton, béton ciré, rails de

@@ -129,8 +129,8 @@ export const AGENT = {
   role: 'Guide du labyrinthe, au service d’Ada',
   accueil: [
     'Mon nom est Info. Agent Zéro-Zéro-Info.',
-    'Ada m’a confié une mission : vous guider dans ce labyrinthe sans que vous perdiez la raison… ni le Wi-Fi.',
-    'Les toiles vivantes dorment au fond des impasses, dans leurs cadres dorés. Approchez-vous, appuyez sur E, et entrez dedans. Le reste — tableaux et reliques — se regarde de près, mais ne se touche pas.',
+    'Là-haut, le Musée des Réussites de l’Humanité expose les vraies inventions. Ici, c’est son aile secrète : les contrefaçons. Toutes garanties 100 % pas officielles. Ada, la conservatrice, m’a chargé de vous y guider.',
+    'Les toiles vivantes dorment au fond des impasses, dans leurs cadres dorés : appuyez sur E et entrez dedans. Chaque première victoire rapporte des Éclats, comme dans le musée. Et quand elles seront toutes tombées, la dernière porte, tout au bout, s’ouvrira.',
   ],
   choix: [
     {
@@ -148,11 +148,12 @@ export const AGENT = {
       id: 'sortie',
       question: 'Comment je m’oriente ?',
       reponse:
-        'Main gauche contre la cloison, et ne la lâchez jamais. Vieille technique d’espion : elle marche dans presque tous les labyrinthes. Et la carte en haut à droite aide un peu.',
+        'Main gauche contre la cloison, et ne la lâchez jamais. Vieille technique d’espion : elle marche dans presque tous les labyrinthes. Et la carte en haut à droite aide un peu : la porte bleue ramène au musée, la rouge est la dernière.',
     },
   ],
   progression: 'Rapport de mission : {n} œuvre(s) vivante(s) terminée(s) sur {total}.',
   fin: 'Mission accomplie, agent. Toutes les œuvres sont tombées. La dernière porte vous attend.',
+  scellee: 'Scellée, agent. Encore {n} œuvre(s) vivante(s) à terminer. À moins que vous ne connaissiez le mot de passe de la nuit…',
   aurevoir: 'À votre service. Et rappelez-vous : on ne vit que deux fois… sauf si on sauvegarde.',
   bientot: 'Ce tableau est encore sous un drap. Mes sources disent que l’équipe y installe un casino. Revenez plus tard.',
 }

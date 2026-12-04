@@ -78,7 +78,7 @@ const champ = (aspect) =>
 /** Plus court chemin angulaire de a vers b. */
 const versAngle = (a, b) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a))
 
-export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, onProche, onGalerie }) {
+export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, onProche, onGalerie, onAile }) {
   /* ------------------------------------------------------------ Rendu --- */
   const rendu = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
   rendu.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
@@ -154,6 +154,22 @@ export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, o
       ['Derrière vous · 2006 – 2026', 'Galerie I : les innovations réelles'],
     ],
   })
+
+  /* ------------------------ Passage vers l'Aile des contrefaçons (labyrinthe) --- */
+  // La double porte du mur du fond mène à l'aile : enseigne au-dessus, lumière sous la porte.
+  const enseigne = new THREE.Mesh(
+    garder(new THREE.PlaneGeometry(3.4, 0.62)),
+    garder(new THREE.MeshStandardMaterial({ map: garder(textureEnseigne()), roughness: 0.6 })),
+  )
+  enseigne.position.set(0, 4.05, -P + 0.04)
+  scene.add(enseigne)
+  const filet = new THREE.Mesh(garder(new THREE.PlaneGeometry(2.2, 0.035)), garder(new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 2.1, 1.3) })))
+  filet.position.set(0, 0.02, -P + 0.08)
+  scene.add(filet)
+  // Zone cliquable invisible sur la porte
+  const porteAile = new THREE.Mesh(garder(new THREE.PlaneGeometry(2.3, 3.3)), garder(new THREE.MeshBasicMaterial({ visible: false })))
+  porteAile.position.set(0, 1.65, -P + 0.09)
+  scene.add(porteAile)
 
   const diffuse = new THREE.HemisphereLight(0xfffaf2, 0xe2d6c4, 0.5)
   scene.add(diffuse)
@@ -264,6 +280,7 @@ export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, o
   let marche = 0 // pour le léger balancement de la tête en marchant
   let procheActuel = -2
   let galerieActuelle = 0
+  let devantAile = false
   const dir = new THREE.Vector3()
 
   const arreterTrajets = () => gsap.killTweensOf(v)
@@ -305,6 +322,12 @@ export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, o
       if (proche !== procheActuel) {
         procheActuel = proche
         onProche?.(proche < 0 ? null : proche)
+      }
+      // Devant la porte de l'aile (fond de la Galerie II)
+      const aile = v.z < -P + 6 && Math.abs(v.x) < 3.4
+      if (aile !== devantAile) {
+        devantAile = aile
+        onAile?.(aile)
       }
       const gal = galerieDe(v.z)
       if (gal !== galerieActuelle) {
@@ -377,7 +400,8 @@ export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, o
     const r = rendu.domElement.getBoundingClientRect()
     souris.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
     rayon.setFromCamera(souris, camera)
-    const tab = rayon.intersectObjects(tableaux)[0]
+    const tab = rayon.intersectObjects([...tableaux, porteAile])[0]
+    if (tab && tab.object === porteAile && tab.distance < 40) return { aile: true }
     if (tab && tab.distance < 28) return { tableau: tab.object.userData.oeuvre }
     if (rayon.ray.intersectPlane(sol, point) && point.distanceTo(camera.position) < 30) return { sol: point.clone() }
     return {}
@@ -414,7 +438,7 @@ export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, o
       curseur.position.set(x, 0.012, z)
       curseur.visible = true
     } else curseur.visible = false
-    onSurvol?.(cible.tableau !== undefined)
+    onSurvol?.(cible.tableau !== undefined || cible.aile === true)
   }
   const surRelache = (e) => {
     if (phase !== 'salle' || !appui) return
@@ -422,7 +446,8 @@ export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, o
     appui = null
     if (glisse) return
     const cible = viser(e)
-    if (cible.tableau !== undefined) allerTableau(cible.tableau, () => onTableau?.(cible.tableau))
+    if (cible.aile) allerA(0, -P + 4.6, 0, 0.06)
+    else if (cible.tableau !== undefined) allerTableau(cible.tableau, () => onTableau?.(cible.tableau))
     else if (cible.sol) {
       const [x, z] = borner(cible.sol.x, cible.sol.z)
       allerA(x, z, v.yaw, v.pitch)
@@ -506,6 +531,20 @@ export function creerMusee(conteneur, { oeuvres, onPhase, onSurvol, onTableau, o
     allerTableau(i, fin) {
       if (phase === 'salle') allerTableau(i, fin)
     },
+    /** Retour de l'Aile des contrefaçons : on réapparaît dans la galerie, dos à la porte du fond. */
+    revenirDeAile() {
+      if (phase !== 'porte') return
+      diffuse.intensity = 1.9
+      for (const l of [].concat(entree.lumieres)) l.intensity = 0
+      Object.assign(v, { x: 0, z: -P + 2.4, yaw: Math.PI, pitch: 0 })
+      changerPhase('salle')
+      galerieActuelle = 2
+      onGalerie?.(2)
+    },
+    /** Se rend devant la porte de l'aile. */
+    allerAile() {
+      if (phase === 'salle') allerA(0, -P + 4.6, 0, 0.06)
+    },
     /** Revient au centre de l'allée, un peu en retrait du tableau, regard vers le fond. */
     reculer() {
       if (phase !== 'salle') return
@@ -577,6 +616,29 @@ function halo() {
   ctx.fillRect(0, 0, 256, 256)
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+/** Enseigne gravée au-dessus de la porte du fond. */
+function textureEnseigne() {
+  const c = document.createElement('canvas')
+  c.width = 1100
+  c.height = 200
+  const x = c.getContext('2d')
+  x.fillStyle = '#2b2420'
+  x.fillRect(0, 0, 1100, 200)
+  x.strokeStyle = '#c9a24f'
+  x.lineWidth = 4
+  x.strokeRect(12, 12, 1076, 176)
+  x.fillStyle = '#e9d6a6'
+  x.textAlign = 'center'
+  x.font = '300 74px "Cormorant Garamond", Georgia, serif'
+  x.fillText('Aile des contrefaçons', 550, 100)
+  x.font = 'italic 400 34px "Cormorant Garamond", Georgia, serif'
+  x.fillText('Labyrinthe des œuvres vivantes · 100 % pas officiel →', 550, 156)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 8
   return t
 }
 

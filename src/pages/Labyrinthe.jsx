@@ -2,11 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { OEUVRES, remplir } from '../quete/oeuvres.js'
 import { Toile } from '../quete/Visuels.jsx'
-import { lireProgression, finAtteinte } from '../quete/outils.js'
+import { lireProgression, finAtteinte, debloquerFin, useCodeSecret, ECLATS_QUETE } from '../quete/outils.js'
+import { CODE_SECRET } from './QueteFin.jsx'
+import { useBanque } from '../banque/contexte.js'
 import { TABLEAUX, RELIQUES, AGENT } from '../musee3d/pieces.js'
 import '../styles/labyrinthe.css'
 
 const CLE_POSITION = 'labyrinthe-position'
+
 const JOUABLES = OEUVRES.filter((o) => o.disponible !== false).map((o) => o.id)
 
 /** Vignettes SVG des œuvres vivantes (rendues cachées dans la page), converties en images
@@ -47,6 +50,9 @@ export default function Labyrinthe() {
   const [fenetre, setFenetre] = useState(null) // { type, id }
   const [message, setMessage] = useState(null)
   const actions = useRef({})
+  const banque = useBanque()
+  const minuteur = useRef(null)
+  useEffect(() => () => clearTimeout(minuteur.current), [])
 
   /* Création de la scène (chargée à la demande, polices d'abord pour les cartels) */
   useEffect(() => {
@@ -61,6 +67,7 @@ export default function Labyrinthe() {
           oeuvres: OEUVRES,
           vignettes: vignettes(sources.current),
           gagnees: p.gagnees,
+          finOuverte: finAtteinte(p, JOUABLES),
           carte: carte.current,
           depart: lirePosition(),
           onCible: setCible,
@@ -88,11 +95,41 @@ export default function Labyrinthe() {
     setTimeout(() => api.current?.verrouiller(), 0)
   }
 
+  const dire = (texte) => {
+    setMessage(texte)
+    clearTimeout(minuteur.current)
+    minuteur.current = setTimeout(() => setMessage(null), 5000)
+  }
+  const ouvrirFin = () => {
+    sessionStorage.removeItem(CLE_POSITION)
+    api.current?.figer(true)
+    navigate('/quete/fin', { state: { depuis: 'labyrinthe' } })
+  }
+  // Code secret de démonstration : taper NUITDELINFO dans l'aile ouvre la dernière porte.
+  useCodeSecret(CODE_SECRET, () => {
+    debloquerFin()
+    ouvrirFin()
+  })
+
   const agir = (c) => {
+    if (c.type === 'sortie') {
+      sessionStorage.removeItem(CLE_POSITION)
+      api.current?.figer(true)
+      navigate('/?depuis=aile')
+      return
+    }
+    if (c.type === 'fin') {
+      if (c.ouverte) ouvrirFin()
+      else {
+        const p = lireProgression()
+        const reste = JOUABLES.filter((id) => !p.gagnees.includes(id)).length
+        dire(remplir(AGENT.scellee, { n: reste }))
+      }
+      return
+    }
     if (c.type === 'quete') {
       if (!c.disponible) {
-        setMessage(AGENT.bientot)
-        setTimeout(() => setMessage(null), 4500)
+        dire(AGENT.bientot)
         return
       }
       try {
@@ -149,10 +186,13 @@ export default function Labyrinthe() {
       </div>
 
       <header className="laby__entete">
-        <Link to="/quete" className="laby__retour">
-          ← Galerie de la quête
+        <Link to="/?depuis=aile" className="laby__verre" onClick={() => sessionStorage.removeItem(CLE_POSITION)}>
+          ← Musée
         </Link>
-        <span className="laby__titre">Le Labyrinthe des Œuvres</span>
+        <span className="laby__titre">Aile des contrefaçons</span>
+        <span className="laby__verre laby__solde" title="Éclats de Mémoire">
+          <span className="laby__piece" aria-hidden="true" /> {banque.solde.toLocaleString('fr-FR')}
+        </span>
       </header>
 
       {!accueil && !fenetre && <div className={`laby__viseur${cible ? ' laby__viseur--actif' : ''}`} aria-hidden="true" />}
@@ -192,12 +232,13 @@ export default function Labyrinthe() {
       {accueil && (
         <section className="laby__accueil">
           <div className="laby__carton">
-            <p className="laby__surtitre">Aile secrète · prototype non officiel</p>
-            <h1>Le Labyrinthe des Œuvres</h1>
+            <p className="laby__surtitre">Musée des Réussites de l’Humanité · aile secrète</p>
+            <h1>Aile des contrefaçons</h1>
             <p>
-              Des cloisons vert-de-gris, des projecteurs, et au fond des impasses, les <strong>œuvres vivantes</strong> de la quête : entrez
-              dedans pour jouer. En chemin, des tableaux détournés et, dans la Rotonde, des reliques sous vitrine… gardées par un certain{' '}
-              <strong>Agent 00-Info</strong>.
+              Derrière la porte du fond de la Galerie II, un labyrinthe. Au fond des impasses, les <strong>œuvres vivantes</strong> : entrez
+              dedans pour jouer (+{ECLATS_QUETE.premiere} Éclats par première victoire). En chemin, des tableaux détournés et, dans la Rotonde, des
+              reliques sous vitrine gardées par l’<strong>Agent 00-Info</strong>. Tout au bout, une dernière porte reste scellée… tant que
+              toutes les œuvres ne sont pas tombées.
             </p>
             <ul className="laby__touches">
               <li>
@@ -209,7 +250,7 @@ export default function Labyrinthe() {
               <li>Souris : regarder · <kbd>E</kbd> ou clic : interagir · <kbd>Échap</kbd> : libérer la souris</li>
               <li>Sur écran tactile : glisser pour regarder, ▲ ▼ pour avancer, toucher une œuvre pour agir</li>
             </ul>
-            <button type="button" className="btn btn--plein" onClick={commencer} disabled={!pret}>
+            <button type="button" className="laby__verre laby__verre--plein" onClick={commencer} disabled={!pret}>
               {!pret ? 'Accrochage des tableaux…' : retour ? 'Reprendre la visite' : 'Commencer la visite'}
             </button>
           </div>
@@ -254,13 +295,17 @@ function FicheTableau({ tableau, fermer }) {
           {src && <img src={src} alt={`${tableau.titre}, pastiche peint par le code`} style={zoom ? { transformOrigin: zoom } : undefined} />}
         </div>
         <div className="laby__cartel">
-          <p className="laby__surtitre">{tableau.annee}</p>
+          {/* Ordre d'un cartel du musée : auteur, titre en italique, date et technique, texte, crédit */}
+          <p className="laby__surtitre">Aile des contrefaçons · tableau</p>
+          <p className="laby__auteur">{tableau.artiste}</p>
           <h2 id="fiche-titre">{tableau.titre}</h2>
-          <p className="laby__artiste">{tableau.artiste}</p>
-          <p className="laby__technique">{tableau.technique}</p>
+          <p className="laby__date">
+            {tableau.annee} · {tableau.technique}
+          </p>
+          <hr className="laby__filet" />
           <p>{tableau.texte}</p>
-          <p className="laby__inspire">D’après : {tableau.inspire}</p>
-          <button ref={bouton} type="button" className="btn btn--plein" onClick={fermer}>
+          <p className="laby__inspire">D’après : {tableau.inspire} · Musée des Réussites de l’Humanité, aile des contrefaçons</p>
+          <button ref={bouton} type="button" className="laby__verre laby__verre--plein" onClick={fermer}>
             Retour au labyrinthe
           </button>
         </div>
@@ -290,11 +335,13 @@ function FicheRelique({ relique, fermer }) {
       <article className="laby__fiche laby__fiche--relique" role="dialog" aria-modal="true" aria-labelledby="fiche-titre" onClick={(e) => e.stopPropagation()}>
         <div ref={vue} className="laby__inspecteur" aria-label="Relique en 3D : glisser pour tourner, molette ou pincer pour zoomer" />
         <div className="laby__cartel">
-          <p className="laby__surtitre">Relique · {relique.epoque}</p>
+          <p className="laby__surtitre">Aile des contrefaçons · relique</p>
           <h2 id="fiche-titre">{relique.titre}</h2>
+          <p className="laby__date">{relique.epoque}</p>
+          <hr className="laby__filet" />
           <p>{relique.texte}</p>
           <p className="laby__inspire">Glisser pour tourner · molette ou pincer pour zoomer</p>
-          <button ref={bouton} type="button" className="btn btn--plein" onClick={fermer}>
+          <button ref={bouton} type="button" className="laby__verre laby__verre--plein" onClick={fermer}>
             Remettre sous vitrine
           </button>
         </div>
@@ -328,22 +375,22 @@ function DialogueAgent({ fermer }) {
           {accueilFini && !reponse && <p className="laby__rapport">{fini ? AGENT.fin : rapport}</p>}
           <div className="laby__choix">
             {!accueilFini ? (
-              <button ref={bouton} type="button" className="btn btn--plein" onClick={() => setReplique((r) => r + 1)}>
+              <button ref={bouton} type="button" className="laby__verre laby__verre--plein" onClick={() => setReplique((r) => r + 1)}>
                 Continuer
               </button>
             ) : (
               <>
                 {AGENT.choix.map((c, i) => (
-                  <button key={c.id} ref={i === 0 ? bouton : undefined} type="button" className={i === 0 ? 'btn btn--plein' : 'btn'} onClick={() => setReponse(c.reponse)}>
+                  <button key={c.id} ref={i === 0 ? bouton : undefined} type="button" className={i === 0 ? 'laby__verre laby__verre--plein' : 'laby__verre'} onClick={() => setReponse(c.reponse)}>
                     {c.question}
                   </button>
                 ))}
                 {fini && (
-                  <Link to="/quete/fin" className="btn btn--plein">
+                  <Link to="/quete/fin" state={{ depuis: 'labyrinthe' }} className="laby__verre laby__verre--plein">
                     Ouvrir la dernière porte
                   </Link>
                 )}
-                <button type="button" className="btn btn--lien" onClick={fermer}>
+                <button type="button" className="laby__verre laby__verre--discret" onClick={fermer}>
                   « {AGENT.aurevoir} »
                 </button>
               </>

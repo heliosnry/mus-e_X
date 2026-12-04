@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Dialogue from '../quete/Dialogue.jsx'
 import { OEUVRES } from '../quete/oeuvres.js'
 import { debloquerFin, effacerProgression, finAtteinte, lireProgression, useBoucle, useCodeSecret } from '../quete/outils.js'
@@ -83,6 +83,7 @@ export default function QueteFin() {
 
 function NuitBlanche({ parCode }) {
   const navigate = useNavigate()
+  const depuisAile = useLocation().state?.depuis === 'labyrinthe'
   const [lancee, setLancee] = useState(false)
   const [h, setH] = useState(DEBUT)
   const [bug, setBug] = useState({ coups: 0, x: 62, y: 38 })
@@ -209,8 +210,8 @@ function NuitBlanche({ parCode }) {
             </div>
           </div>
           <div className="generique__actions">
-            <button type="button" className="btn btn--plein" onClick={() => navigate('/quete')}>
-              Retour à la galerie
+            <button type="button" className="btn btn--plein" onClick={() => navigate(depuisAile ? '/labyrinthe' : '/quete')}>
+              {depuisAile ? 'Retour à l’Aile des contrefaçons' : 'Retour à la galerie'}
             </button>
             <button
               type="button"

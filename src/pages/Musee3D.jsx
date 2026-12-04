@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { INVENTIONS, MUSEE } from '../data/index.js'
 import { useBanque } from '../banque/contexte.js'
 import TcgCard from '../components/TcgCard.jsx'
@@ -35,6 +35,9 @@ export default function Musee3D() {
   const [progression, setProgression] = useState(lireProgression)
   const [pieces, setPieces] = useState(null) // petite animation « +20 Éclats »
   const [quiz, setQuiz] = useState(null) // numéro de la galerie dont on passe le quiz
+  const [aile, setAile] = useState(false) // devant la porte de l'Aile des contrefaçons
+  const navigate = useNavigate()
+  const depuisAile = useRef(params.get('depuis') === 'aile') // lu une fois, à la création de la scène
 
   /* Création de la scène 3D (une fois les polices chargées pour les cartels). */
   useEffect(() => {
@@ -51,8 +54,11 @@ export default function Musee3D() {
           onProche: setProche,
           onGalerie: setGalerie,
           onTableau: (i) => actions.current.tableau?.(i),
+          onAile: setAile,
         })
         setPhase('porte')
+        // Retour du labyrinthe : on réapparaît devant la porte de l'aile, sans repasser l'entrée
+        if (depuisAile.current) api.current.revenirDeAile()
       })
     return () => {
       annule = true
@@ -253,10 +259,24 @@ export default function Musee3D() {
                 </>
               )}
             </nav>
+          ) : aile ? (
+            <nav className="musee3d__barre verre" aria-label="Aile des contrefaçons">
+              <span className="musee3d__barre-titre">
+                <small>Aile secrète · labyrinthe 3D</small>
+                <cite>Aile des contrefaçons</cite>
+              </span>
+              <span aria-hidden="true" />
+              <button type="button" className="musee3d__jouer" onClick={() => navigate('/labyrinthe')}>
+                Entrer dans l’aile →
+              </button>
+            </nav>
           ) : null}
           <div className="musee3d__commandes">
             <button type="button" className="verre" onClick={() => setPlan(true)}>
               ◫ Plan
+            </button>
+            <button type="button" className="verre" onClick={() => (aile ? navigate('/labyrinthe') : api.current?.allerAile())} title="La porte au fond de la Galerie II">
+              🗝 Aile des contrefaçons
             </button>
             {gal &&
               (quizOuvert(galerie) ? (
@@ -568,6 +588,10 @@ function Plan({ api, progression, fermer, aller }) {
             <path d="M5.7 0 h2.6" stroke="#f4efe6" strokeWidth="0.5" />
             <text x="7" y="15.5" fontSize="1.3" textAnchor="middle" fill="#9a8d7a">GALERIE I</text>
             <text x="7" y="46.5" fontSize="1.3" textAnchor="middle" fill="#9a8d7a">GALERIE II</text>
+            <rect x="5.7" y="61.7" width="2.6" height="0.6" fill="#c9a24f" />
+            <text x="7" y="60.6" fontSize="0.95" textAnchor="middle" fill="#8a6a2a">
+              ↓ Aile des contrefaçons
+            </text>
             {INVENTIONS.map((o, i) => {
               const e = emplacement(i)
               const fait = progression.lus.includes(o.id)

@@ -104,6 +104,9 @@ const CLE = 'quete-oeuvres-v1'
 const VIDE = () => ({ explorees: [], records: {}, gagnees: [], finDebloquee: false })
 
 /** Progression locale : œuvres explorées, terminées, meilleurs scores et fin secrète. */
+/** Éclats gagnés en terminant une œuvre vivante (mêmes montants que les défis du musée). */
+export const ECLATS_QUETE = { premiere: 80, revanche: 15 }
+
 export function lireProgression() {
   try {
     return { ...VIDE(), ...JSON.parse(localStorage.getItem(CLE)) }

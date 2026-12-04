@@ -3,7 +3,8 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-route
 import Dialogue from '../quete/Dialogue.jsx'
 import { Etiquette, Toile } from '../quete/Visuels.jsx'
 import { OEUVRES, remplir } from '../quete/oeuvres.js'
-import { enregistrerPartie } from '../quete/outils.js'
+import { ECLATS_QUETE, enregistrerPartie, lireProgression } from '../quete/outils.js'
+import { useBanque } from '../banque/contexte.js'
 import Plateforme from '../quete/jeux/Plateforme.jsx'
 import Spatial from '../quete/jeux/Spatial.jsx'
 import Donjon from '../quete/jeux/Donjon.jsx'
@@ -44,13 +45,21 @@ function Oeuvre({ oeuvre }) {
   const suivante = jouables[(jouables.findIndex((o) => o.id === oeuvre.id) + 1) % jouables.length]
   const Jeu = JEUX[oeuvre.id]
 
+  const banque = useBanque()
   const terminer = useCallback(
     (r) => {
+      const dejaGagnee = lireProgression().gagnees.includes(oeuvre.id)
       const { record, nouveau } = enregistrerPartie(oeuvre.id, r.score, r.victoire)
-      setResultat({ ...r, record, nouveau })
+      // Victoire = Éclats de Mémoire, comme les défis des tableaux du musée
+      let eclats = 0
+      if (r.victoire) {
+        eclats = dejaGagnee ? ECLATS_QUETE.revanche : ECLATS_QUETE.premiere
+        banque.crediter(eclats, `Aile des contrefaçons : ${oeuvre.titre}${dejaGagnee ? ' (revanche)' : ''}`)
+      }
+      setResultat({ ...r, record, nouveau, eclats })
       setPhase('resultat')
     },
-    [oeuvre.id],
+    [oeuvre.id, oeuvre.titre, banque],
   )
 
   const entrer = () => {
@@ -160,6 +169,7 @@ function Oeuvre({ oeuvre }) {
             {resultat.score} <span>pts</span>
           </p>
           <p className="resultat__record">{resultat.nouveau ? 'Nouveau record !' : `Record : ${resultat.record} pts`}</p>
+          {resultat.eclats > 0 && <p className="resultat__record">+{resultat.eclats} Éclats de Mémoire</p>}
           <dl className="resultat__details">
             {resultat.details.map(([k, v]) => (
               <div key={k}>
