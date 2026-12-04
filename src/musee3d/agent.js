@@ -176,10 +176,10 @@ export function construireAgent() {
   bouche.rotation.z = 0.05 // demi-sourire en coin
   tete.add(bouche)
   // Cheveux courts, raie sur le côté, coiffés en arrière
-  const coiffe = new THREE.Mesh(new THREE.SphereGeometry(0.103, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.52), cheveux)
+  const coiffe = new THREE.Mesh(new THREE.SphereGeometry(0.103, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.47), cheveux)
   coiffe.scale.set(1.02, 1.16, 1.1)
-  coiffe.position.set(0, 0.118, -0.006)
-  coiffe.rotation.x = -0.18
+  coiffe.position.set(0, 0.122, -0.012)
+  coiffe.rotation.x = -0.34
   coiffe.castShadow = true
   tete.add(coiffe)
   for (const s of [-1, 1]) {

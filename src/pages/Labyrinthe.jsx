@@ -41,6 +41,7 @@ export default function Labyrinthe() {
   const navigate = useNavigate()
   const [pret, setPret] = useState(false)
   const [accueil, setAccueil] = useState(true)
+  const [retour] = useState(() => lirePosition() !== null) // de retour d'une œuvre
   const [verrou, setVerrou] = useState(false)
   const [cible, setCible] = useState(null)
   const [fenetre, setFenetre] = useState(null) // { type, id }
@@ -209,7 +210,7 @@ export default function Labyrinthe() {
               <li>Sur écran tactile : glisser pour regarder, ▲ ▼ pour avancer, toucher une œuvre pour agir</li>
             </ul>
             <button type="button" className="btn btn--plein" onClick={commencer} disabled={!pret}>
-              {pret ? 'Commencer la visite' : 'Accrochage des tableaux…'}
+              {!pret ? 'Accrochage des tableaux…' : retour ? 'Reprendre la visite' : 'Commencer la visite'}
             </button>
           </div>
         </section>

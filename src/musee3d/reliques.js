@@ -79,8 +79,8 @@ const MODELES = {
     g.add(gaine)
     g.userData.lueur = 0x46ff8a
     g.rotation.z = 0.35
-    g.scale.setScalar(0.85)
-    g.position.y = -0.1
+    g.scale.setScalar(0.6) // doit tenir dans la vitrine (56 cm), même en tournant
+    g.position.y = -0.08
     return g
   },
 

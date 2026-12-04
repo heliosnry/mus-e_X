@@ -101,6 +101,34 @@ sert de chute à la blague.
   pour que la nuit continue. Au lever du jour : un faux trophée « 100 % pas officiel » et un
   générique de fin. Un bouton remet la quête à zéro.
 
+## Le Labyrinthe des Œuvres (3D, `/labyrinthe`)
+
+Une aile en 3D (Three.js) à visiter à la première personne, pensée comme une vraie salle
+de musée : cloisons vert-de-gris, plinthes, couvre-joints en laiton, béton ciré, rails de
+projecteurs et dalles lumineuses au plafond.
+
+- **Plan** (`src/musee3d/plan.js`) : grille de 7 × 7 cases de 4,5 m, labyrinthe creusé avec
+  une graine fixe (même plan à chaque visite) et carré central vidé pour la **Rotonde**.
+- **Œuvres vivantes** : au fond des 10 impasses, dans l'ordre de la quête, cadre doré et
+  plaque gravée. `E` (ou clic) ouvre `/quete/:id` ; la position est gardée en
+  `sessionStorage` et le jeu propose « Retour au labyrinthe ». Le casino reste sous un drap.
+- **Tableaux** (`pieces.js`, peints par `peintures.js`) : pastiches détournés d'œuvres du
+  domaine public (Vinci, Van Gogh, Munch, Hokusai, Vermeer, Delacroix) et une œuvre
+  imaginée (« Nature morte aux pizzas froides »). Fiche avec zoom et cartel humoristique.
+- **Reliques** (`reliques.js`) : six objets modélisés par le code sous vitrine dans la
+  Rotonde ; l'inspecteur (`inspecteur.js`) permet de les faire tourner et de zoomer.
+- **Le guide : Agent 00-Info** (`agent.js`). Espion en smoking, archétype des films de
+  casino : nœud papillon, pochette, cocktail « secoué, pas remué », table de jeu. Personnage
+  original : aucun acteur, nom ni logo repris. **Choix** : il ne remplace pas Ada. Ada reste
+  la conservatrice de la galerie 2D ; l'agent travaille « au service d'Ada » et a ses propres
+  répliques dans le labyrinthe (accueil, cocktail, table de jeu, orientation, rapport de
+  mission, porte finale une fois la quête terminée).
+- **Performances** : cloisons instanciées, 4 projecteurs qui suivent le visiteur et se
+  posent sur les œuvres les plus proches (les autres gardent un halo peint), ombres limitées
+  à 3 lumières, bloom léger désactivé sur petit écran.
+- **Commandes** : ZQSD / WASD ou flèches, Maj pour courir, souris capturée au clic, `E` pour
+  interagir ; sur écran tactile, glisser pour regarder, ▲ ▼ et « Agir ».
+
 ## Ce qui reste pour plus tard
 
 - La page de chaque œuvre dans le musée (cartel complet, zoom sur la toile).

@@ -126,7 +126,7 @@ export const RELIQUES = [
  *  Personnage original : aucun acteur, nom ou logo repris. */
 export const AGENT = {
   nom: 'Agent 00-Info',
-  role: 'Guide du labyrinthe, au service de Ada',
+  role: 'Guide du labyrinthe, au service d’Ada',
   accueil: [
     'Mon nom est Info. Agent Zéro-Zéro-Info.',
     'Ada m’a confié une mission : vous guider dans ce labyrinthe sans que vous perdiez la raison… ni le Wi-Fi.',

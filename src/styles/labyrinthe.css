@@ -139,7 +139,7 @@
 .laby__message {
   position: absolute;
   left: 50%;
-  bottom: 64px;
+  bottom: 84px;
   transform: translateX(-50%);
   max-width: min(92vw, 620px);
   margin: 0;
@@ -307,7 +307,7 @@
 /* Commandes tactiles */
 .laby__tactile { display: none; }
 @media (hover: none) and (pointer: coarse) {
-  .laby__aide-souris { display: none; }
+  .laby__aide { display: none; }
   .laby__tactile {
     position: absolute;
     left: 16px;
@@ -328,7 +328,6 @@
   }
   .laby__tactile .laby__tactile-agir { width: auto; padding: 0 18px; border-radius: 999px; font-size: var(--fs-sm); }
   .laby__tactile .laby__tactile-agir:disabled { opacity: 0.4; }
-  .laby__aide { bottom: 90px; }
 }
 
 @media (max-width: 760px) {

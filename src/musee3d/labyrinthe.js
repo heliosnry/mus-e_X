@@ -384,7 +384,7 @@ export function creerLabyrinthe(conteneur, { oeuvres, vignettes = {}, gagnees = 
         new THREE.MeshStandardMaterial({
           map: garder(
             canvasTexture(
-              plaqueCanvas(o.titre, o.disponible === false ? 'Sous un drap · bientôt' : 'Œuvre vivante · on peut y entrer', gagne ? '✓ MISSION ACCOMPLIE' : 'E · ENTRER DANS L’ŒUVRE'),
+              plaqueCanvas(o.titre, o.disponible === false ? 'Sous un drap · bientôt' : 'Œuvre vivante · on peut y entrer', gagne ? '✓ MISSION ACCOMPLIE' : o.disponible === false ? 'OUVERTURE PROCHAINE' : 'E · ENTRER DANS L’ŒUVRE'),
             ),
           ),
           metalness: 0.6,

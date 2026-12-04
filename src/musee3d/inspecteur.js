@@ -28,7 +28,7 @@ export function creerInspecteur(conteneur, id) {
   pmrem.dispose()
 
   const camera = new THREE.PerspectiveCamera(35, l() / h(), 0.01, 20)
-  camera.position.set(0.18, 0.12, 0.7)
+  camera.position.set(0.22, 0.16, 0.95)
 
   // Éclairage de studio : clé chaude, contre-jour froid, débouchage doux
   const cle = new THREE.DirectionalLight(0xfff0dc, 2.4)
@@ -45,7 +45,7 @@ export function creerInspecteur(conteneur, id) {
     new THREE.CylinderGeometry(0.22, 0.24, 0.03, 64),
     new THREE.MeshPhysicalMaterial({ color: 0x5a1220, roughness: 0.9, sheen: 1, sheenColor: 0xc04a5a, sheenRoughness: 0.6 }),
   )
-  coussin.position.y = -0.14
+  coussin.position.y = -0.16
   coussin.receiveShadow = true
   scene.add(coussin)
 
@@ -62,7 +62,7 @@ export function creerInspecteur(conteneur, id) {
   controles.enableDamping = true
   controles.enablePan = false
   controles.minDistance = 0.28
-  controles.maxDistance = 1.4
+  controles.maxDistance = 1.6
   controles.autoRotate = true
   controles.autoRotateSpeed = 1.6
   controles.update()
