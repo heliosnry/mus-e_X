@@ -18,6 +18,12 @@ import Coulisses from './pages/Coulisses.jsx'
 
 // Le musée 3D (Three.js) est chargé à part : le casino reste léger.
 const Musee3D = lazy(() => import('./pages/Musee3D.jsx'))
+// La quête (mini-jeux 2D) est elle aussi chargée à la demande.
+const Quete = lazy(() => import('./pages/Quete.jsx'))
+const QueteOeuvre = lazy(() => import('./pages/QueteOeuvre.jsx'))
+const QueteFin = lazy(() => import('./pages/QueteFin.jsx'))
+// Le labyrinthe 3D (Three.js), plein écran comme le musée.
+const Labyrinthe = lazy(() => import('./pages/Labyrinthe.jsx'))
 
 export default function App() {
   return (
@@ -31,6 +37,14 @@ export default function App() {
           </Suspense>
         }
       />
+      <Route
+        path="labyrinthe"
+        element={
+          <Suspense fallback={<div className="laby" />}>
+            <Labyrinthe />
+          </Suspense>
+        }
+      />
       <Route path="musee/*" element={<Navigate to="/" replace />} />
       <Route element={<Layout />}>
         <Route path="charte" element={<Charte />} />
@@ -41,6 +55,9 @@ export default function App() {
         <Route path="salon/brevets" element={<BatailleBrevets />} />
         <Route path="salon/gigawatts" element={<Gigawatts />} />
         <Route path="salon/mines" element={<Mines />} />
+        <Route path="quete" element={<Suspense fallback={null}><Quete /></Suspense>} />
+        <Route path="quete/fin" element={<Suspense fallback={null}><QueteFin /></Suspense>} />
+        <Route path="quete/:id" element={<Suspense fallback={null}><QueteOeuvre /></Suspense>} />
         <Route path="atelier" element={<Atelier />} />
         <Route path="profil" element={<Profil />} />
         <Route path="coulisses" element={<Coulisses />} />

@@ -12,6 +12,7 @@ import { COFFRE } from '../config/casino.js'
 
 // Charte : 2 à 3 liens à gauche, logotype centré, action unique à droite.
 const LIENS = [
+  { to: '/quete', label: 'Quête' },
   { to: '/salon', label: 'Salon' },
   { to: '/boutique', label: 'Boutique' },
   { to: '/album', label: 'Album' },

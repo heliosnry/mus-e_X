@@ -1,0 +1,48 @@
+{
+  "source": "Jeu de données Decathlon — Nuit de l'Info 2026 (velo.json)",
+  "produit": "Vélo gravel SRAM Apex 1x12v, GRVL AF Beige",
+  "marque": "VAN RYSEL",
+  "accroche": "En quête de liberté et de nature?\nSa transmission SRAM Apex mécanique 12 vitesses, ses pneus en 45mm de large et ses freins à disques hydrauliques vous porteront hors des sentiers battus en sécurité.",
+  "fiches": [
+    {
+      "id": "cadre",
+      "titre": "CADRE ALUMINIUM PERFORMANT ET CONFORTABLE",
+      "citation": "Le cadre du GRVL AF est en aluminium 6061 double épaisseur afin de réduire son poids et améliorer sa nervosité, ce qui en fait un vélo particulièrement joueur."
+    },
+    {
+      "id": "fourche",
+      "titre": "FOURCHE CARBONE",
+      "citation": "La fourche du GRVL AF est en carbone pour la rigidité et le dynamisme, avec un pivot aluminium pour garantir la robustesse.\nTrois inserts latéraux permettent de fixer des sacoches ou portes bidons additionnels pour partir à l'aventure."
+    },
+    {
+      "id": "transmission",
+      "titre": "TRANSMISSION SRAM APEX 1x12 VITESSES",
+      "citation": "Ce vélo est équipé d'une transmission SRAM APEX mono plateau et 12 vitesses."
+    },
+    {
+      "id": "cassette",
+      "titre": "TRANSMISSION SRAM APEX 1x12 VITESSES",
+      "citation": "Cassette SRAM APEX XPLR PG-1231 - 12S - 11/44T"
+    },
+    {
+      "id": "freins",
+      "titre": "FREINAGE HYDRAULIQUE A DISQUES",
+      "citation": "L'actionnement simultané de deux patins combinés à des possibilités de réglages très fin permettent un freinage puissant et précis."
+    },
+    {
+      "id": "pneus",
+      "titre": "PNEUS HUTCHINSON TOUAREG POLYVALENTS",
+      "citation": "Pneus Hutchinson Touareg 45x700mm\nPoids 590g par pneu."
+    },
+    {
+      "id": "tige",
+      "titre": "POSITION",
+      "citation": "Le flex naturel de la tige de selle permis par son diamètre de 27,2 permet de filtrer les vibrations et les chocs pour plus de confort"
+    },
+    {
+      "id": "entretien",
+      "titre": "CONSEILS D'ENTRETIEN",
+      "citation": "Par ailleurs, pensez à vérifier la pression de vos pneus ainsi que l'efficacité de vos freins avant chacune de vos sorties."
+    }
+  ]
+}
