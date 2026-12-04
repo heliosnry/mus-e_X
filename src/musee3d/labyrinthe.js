@@ -689,7 +689,7 @@ export function creerLabyrinthe(conteneur, { oeuvres, vignettes = {}, gagnees = 
     if (verrouille) {
       joueur.lacet -= e.movementX * 0.0022
       joueur.tangage -= e.movementY * 0.0022
-    } else if (glisse && e.pointerId === glisse.id) {
+    } else if (glisse && e.pointerId === glisse.id && (!glisse.souris || e.buttons & 1)) {
       joueur.lacet -= (e.clientX - glisse.x) * 0.005
       joueur.tangage -= (e.clientY - glisse.y) * 0.004
       glisse.x = e.clientX
@@ -699,18 +699,25 @@ export function creerLabyrinthe(conteneur, { oeuvres, vignettes = {}, gagnees = 
     joueur.tangage = THREE.MathUtils.clamp(joueur.tangage, -1.1, 1.1)
   }
   let glisse = null
+  // Capture de la souris ; refusée dans certains cadres (iframe, aperçu) : on reste en glisser
+  const capturer = () => {
+    try {
+      rendu.domElement.requestPointerLock?.()?.catch?.(() => {})
+    } catch {
+      // navigateur sans capture de souris : on garde le glisser
+    }
+  }
   const surAppui = (e) => {
     if (fige) return
-    if (e.pointerType === 'mouse' && !verrouille) {
-      rendu.domElement.requestPointerLock?.()
-      return
-    }
-    if (e.pointerType !== 'mouse') glisse = { id: e.pointerId, x: e.clientX, y: e.clientY, bouge: 0, t: performance.now() }
+    if (verrouille) return
+    if (e.pointerType === 'mouse') capturer()
+    // Glisser pour regarder : au doigt, ou à la souris si la capture est refusée
+    glisse = { id: e.pointerId, x: e.clientX, y: e.clientY, bouge: 0, t: performance.now(), souris: e.pointerType === 'mouse' }
   }
   const surLacher = (e) => {
     if (glisse && e.pointerId === glisse.id) {
       // Un simple tapotement (sans glisser) = interagir avec ce qu'on vise
-      if (glisse.bouge < 8 && performance.now() - glisse.t < 300) agir()
+      if (!glisse.souris && glisse.bouge < 8 && performance.now() - glisse.t < 300) agir()
       glisse = null
     }
   }
@@ -907,7 +914,7 @@ export function creerLabyrinthe(conteneur, { oeuvres, vignettes = {}, gagnees = 
       if (!oui) horloge.getDelta()
     },
     verrouiller() {
-      if (!fige) rendu.domElement.requestPointerLock?.()
+      if (!fige) capturer()
     },
     /** Boutons tactiles : 1 = avancer, -1 = reculer, 0 = arrêt. */
     avancer(v) {
